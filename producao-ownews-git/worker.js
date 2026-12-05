@@ -1074,7 +1074,7 @@ const SVG_IG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
    presença por heartbeat (Durable Object PresencaOnline, memória, TTL 120s)
    e visitas deduplicadas 1/sessão/dia (DO PageViews, SQLite), bots e
    navegador automatizado excluídos. Ver docs/MISSION-STATE.md. */
-const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/">Notícias</a><a href="/explica">OWNews Explica</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
+const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/">Notícias</a><a href="/explica">OWNews Explica</a><a href="/quiz-offshore">Quiz Offshore</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
 /* Central Offshore (AdSense 3.0): hub por necessidade real, só produtos
    fortes. Mesma fonte na Home (#carreiras) e em /central-offshore. */
 const CENTRAL_OFFSHORE_GRUPOS = [
@@ -1127,6 +1127,7 @@ const OG_IMAGEM_PADRAO = 'https://ownews.com.br/img/og-ownews.jpg';
    arquivo; tests/worker_size_test.js confere. Mudou o CSS -> atualizar aqui. */
 const CSS_PAGINAS_VERSAO = '242e2fe033';
 const VAGAS_JS_VERSAO = '0c88897059';
+const QUIZ_JS_VERSAO = 'e83339c18a'; // sha256(public/js/quiz.js)[0:10] — o teste confere
 const CSS_TEMA_CLARO = `
 /* ==== TEMA CLARO + MARCAS D'ÁGUA: INICIO ====
    Dark continua padrão. O tema claro NÃO é inversão automática: paleta
@@ -7515,7 +7516,7 @@ const SONDA_SLUGS_SET = new Set([
    todo o site); páginas de função/salário vêm do cadastro real
    (FUNCOES_OFFSHORE). Sem endpoint técnico, sem rota de teste. */
 const ROTAS_ESTATICAS_SITEMAP = [
-  "/", "/offshore-agora", "/aeroportos", "/mercado", "/comece-aqui", "/glossario", "/empresas",
+  "/", "/offshore-agora", "/aeroportos", "/mercado", "/comece-aqui", "/glossario", "/quiz-offshore", "/empresas",
   "/funcoes", "/guias", "/minha-escala", "/meus-certificados", "/checklist-embarque", "/central-offshore", "/radar",
   "/vagas", "/carreiras", "/carreiras/sonda-de-perfuracao", "/carreiras/cadastre-seu-curriculo", "/carreiras/modelo-curriculo",
   "/guias/escala-offshore", "/guias/erros-comuns-golpes",
@@ -17462,6 +17463,17 @@ function renderCorrecoes(paginaReportada) {
   );
 }
 
+/* Quiz Offshore (05/12/2026): perguntas só das Dicas Offshore validadas, com a fonte de cada resposta. O jogo roda
+   em /js/quiz.js (asset estático, fora do worker); aqui ficam o texto da página e o ponto de montagem. */
+function renderQuizOffshore() {
+  const conteudo = breadcrumb([{ nome: "Home", href: "/" }, { nome: "Quiz Offshore" }]) +
+    '<div class="hub-hero"><span class="eyebrow">Quiz Offshore</span><h1>Quiz Offshore</h1>' +
+    '<p class="hub-lead">Dez perguntas sobre segurança, normas e rotina a bordo: NR-37, NR-35, CIPLAT, POB, CIR, Lei 5.811 e o vocabulário do dia a dia. Cada resposta vem com a explicação e a fonte.</p></div>' +
+    '<div id="quizApp"><noscript><p class="area-desc">O quiz precisa de JavaScript. As mesmas informações estão no <a href="/explica">OWNews Explica</a> e no <a href="/glossario">Glossário Offshore</a>.</p></noscript></div>' +
+    '<p class="area-desc" style="margin-top:18px">As perguntas saem das Dicas Offshore que o OWNews publica no Telegram, conferidas com a fonte oficial (normas do Ministério do Trabalho, Marinha do Brasil, Planalto, DECEA) ou com boa prática de segurança. Normas mudam: na dúvida, vale o procedimento da sua unidade.</p>' +
+    '<script src="/js/quiz.js?v=' + QUIZ_JS_VERSAO + '" defer></script>';
+  return paginaChrome("Quiz Offshore", "Teste o que você sabe sobre segurança, normas e rotina offshore: NR-37, NR-35, CIPLAT, POB, CIR e Lei 5.811, com explicação e fonte em cada resposta.", conteudo, "/quiz-offshore");
+}
 function renderTermosDeUso() {
   const conteudo =
     breadcrumb([{ nome: "Home", href: "/" }, { nome: "Termos de Uso" }]) +
@@ -23052,6 +23064,7 @@ export default {
       });
     }
 
+    if (url.pathname === "/quiz-offshore") return new Response(renderQuizOffshore(), { headers: { "Content-Type": "text/html; charset=UTF-8" } });
     if (url.pathname === "/termos-de-uso") {
       return new Response(renderTermosDeUso(), {
         headers: { "Content-Type": "text/html; charset=UTF-8" }
