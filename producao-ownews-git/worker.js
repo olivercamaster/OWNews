@@ -155,6 +155,11 @@ function classificarPaginaParaAds(caminho) {
    seleção nem nesta contagem — tests/aconteceu_offshore_test.mjs. */
 const ACONTECEU_NOTICIAS_VISIVEIS = 4;
 const ACONTECEU_SECUNDARIAS = ACONTECEU_NOTICIAS_VISIVEIS - 1;
+/* 05/12/2026: a bordo, a rede da plataforma deixava passar ownews.com.br e não as fotos dos sites das fontes (Home
+   inteira sem imagem). Foto de fonte conhecida passa a ser entregue pelo próprio domínio (/img, cache de 7 dias na
+   Cloudflare); host fora da lista segue com a URL original. Não é proxy aberto: só estes hosts e só imagem. */
+const HOSTS_IMG_PROXY = /(^|\.)(eixos\.com\.br|offshore-energy\.biz|petronoticias\.com\.br|marinetechnologynews\.com|megawhat\.uol\.com\.br|megawhat\.energy|sindipetronf\.org\.br|portosenavios\.com\.br|petrobras\.com\.br|gov\.br|ebc\.com\.br|fup\.org\.br|sbmoffshore\.com|noticiasmacae\.com)$/;
+function viaOWNews(src) { try { const u = new URL(src); return u.protocol === 'https:' && HOSTS_IMG_PROXY.test(u.hostname) ? '/img?u=' + encodeURIComponent(src) : src; } catch (e) { return src; } }
 const HOME_SUB_RESERVA = 'Sem nova pauta offshore relevante nas últimas 24 h — as notícias mais recentes, com a data real.';
 // Home 3.0: resumo institucional da fonte nunca vira deck (Home, /noticia).
 const RE_LEAD_INSTITUCIONAL = /[Rr]evista fundada em [0-9]{4}|^[Ii]nforma[çc][ãa]o publicada (pela|por) |^[Nn]ot[ií]cias sobre [Pp]ortos, [Mm]arinha [Mm]ercante|^[a-zà-ú][a-zà-ú ]*(, [a-zà-ú ]+){2,}\.?$/;
@@ -3936,11 +3941,13 @@ function imagemInvalida(url){
       que não seja um ícone/arte de sistema (ver imagemInvalida);
    2) Biblioteca Editorial OWNews, por correspondência semântica de assunto;
    3) ilustração vetorial OWNews — só como último fallback técnico. */
+const HOSTS_IMG_PROXY = ${HOSTS_IMG_PROXY};
+function viaOWNews(src) { try { const u = new URL(src); return u.protocol === 'https:' && HOSTS_IMG_PROXY.test(u.hostname) ? '/img?u=' + encodeURIComponent(src) : src; } catch (e) { return src; } }
 function imagemDe(noticia){
   if (noticia.image_url && !imagemInvalida(noticia.image_url)) {
     // "&amp;" gravado na URL (atributo HTML não decodificado na coleta) quebra a foto.
     // ' " ( ) e espaço fecham o url('…') do background (ex.: "Eidesvik's"): vão codificados.
-    return { src: String(noticia.image_url).replace(/&amp;/gi, '&').replace(/&amp;/gi, '&').replace(/&#x0*27;|&#0*39;/gi, "'").replace(/['"() ]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase()), ilustracao: false, variant: '', credito: null };
+    return { src: viaOWNews(String(noticia.image_url).replace(/&amp;/gi, '&').replace(/&amp;/gi, '&').replace(/&#x0*27;|&#0*39;/gi, "'").replace(/['"() ]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())), ilustracao: false, variant: '', credito: null };
   }
   // Sem foto utilizável da fonte: capa editorial OWNews da editoria
   // (nunca foto de outra unidade/navio).
@@ -6840,7 +6847,7 @@ function imagemComFallbackServidor(artigo) {
     // URL gravada com entidade HTML ("&amp;amp;w=3840", offshore-energy.biz)
     // vira HTTP 400: normaliza na exibição — auditoria de 2026-10-18.
     // ' " ( ) e espaço quebram o url('…') do background (ex.: "Eidesvik's"): codifica.
-    return { src: String(artigo.image_url).replace(/&amp;/gi, '&').replace(/&amp;/gi, '&').replace(/&#x0*27;|&#0*39;/gi, "'").replace(/['"() ]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()), credito: artigo.image_credit || null, ilustrativa: false };
+    return { src: viaOWNews(String(artigo.image_url).replace(/&amp;/gi, '&').replace(/&amp;/gi, '&').replace(/&#x0*27;|&#0*39;/gi, "'").replace(/['"() ]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())), credito: artigo.image_credit || null, ilustrativa: false };
   }
   return imagemFallbackServidor(artigo);
 }
@@ -22474,6 +22481,14 @@ export default {
     if (/^\/radar-offshore(\/|$)/.test(new URL(request.url).pathname)) return rotaRadarOffshore(request, env);
     const url = new URL(request.url);
     futebolConfigurar(env);
+    if (url.pathname === "/img") {
+      let alvo; try { alvo = new URL(url.searchParams.get("u") || ""); } catch (e) { return new Response("url inválida", { status: 400 }); }
+      if (alvo.protocol !== "https:" || !HOSTS_IMG_PROXY.test(alvo.hostname)) return new Response("host não permitido", { status: 400 });
+      const r = await fetch(alvo.toString(), { headers: { "User-Agent": "Mozilla/5.0 (compatible; OWNews/1.0; +https://ownews.com.br)", Accept: "image/*" }, cf: { cacheEverything: true, cacheTtl: 604800 } });
+      const tipo = r.headers.get("content-type") || "application/octet-stream";
+      if (!r.ok || /html|json|javascript|xml(?!.*svg)/i.test(tipo)) return new Response(null, { status: r.ok ? 415 : 502 });
+      return new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=604800", "X-Robots-Tag": "noindex" } });
+    }
     // Vagas: páginas leem a lista viva (KV, memória de 5 min por isolate) antes
     // de renderizar — Home, /vagas, Carreiras, Offshore Agora, Minha Escala etc.
     if (request.method === "GET" && (!url.pathname.startsWith("/api/") || url.pathname === "/api/buddy/vagas") && !/\.[a-z0-9]{2,5}$/i.test(url.pathname)) await getVagasRadar(env, ctx);
@@ -23632,7 +23647,7 @@ export default {
         // anterior à publicação (antes: só a data, que podia ficar "antes").
         dateModified: (artigo.buddy_reviewed_at && artigo.published_at && Date.parse(artigo.buddy_reviewed_at) > Date.parse(artigo.published_at)) ? artigo.buddy_reviewed_at : (artigo.published_at || undefined),
         mainEntityOfPage: "https://ownews.com.br" + urlArtigo,
-        image: [imagemArtigo.src],
+        image: [imagemArtigo.src.startsWith('/') ? 'https://ownews.com.br' + imagemArtigo.src : imagemArtigo.src],
         // Autor/publisher refletem quem de fato publica esta página (OWNews);
         // a organização de origem fica em sourceOrganization/isBasedOn —
         // antes `author` apontava para a fonte, o que era incorreto.
@@ -23750,7 +23765,7 @@ export default {
           descricaoNoticia,
           conteudoNoticia,
           urlArtigo,
-          { tipo: 'article', imagemUrl: imagemArtigo.ilustrativa ? OG_IMAGEM_PADRAO : imagemArtigo.src, eventoAbertura: 'noticia_aberta', robots: robotsNoticia }
+          { tipo: 'article', imagemUrl: imagemArtigo.ilustrativa ? OG_IMAGEM_PADRAO : String(artigo.image_url).replace(/&amp;/gi, '&'), eventoAbertura: 'noticia_aberta', robots: robotsNoticia }
         ),
         { headers: Object.assign({ "Content-Type": "text/html; charset=UTF-8", "X-OWNews-Indexacao": indexacaoNoticia.estado }, robotsNoticia ? { "X-Robots-Tag": robotsNoticia } : {}) }
       );
