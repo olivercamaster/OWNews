@@ -11,5 +11,5 @@ t("direitos do art. 18 e ANPD", pag.includes("art. 18") && pag.includes("ANPD"))
 t("exclusão self-service da Conta OW", pag.includes("/excluir-conta"));
 t("nada inventado: sem DPO/encarregado, CNPJ ou e-mail de contato", !/\bDPO\b|[Ee]ncarregad|CNPJ|@ownews\.com\.br|@offshoreworks\.com\.br/.test(pag));
 t("anúncios: política diz que nenhum está ativo e será atualizada antes", /Nenhum anúncio está ativo hoje/.test(pag));
-t("formulário da newsletter continua existindo (senão a política está desatualizada)", W.includes('"/api/newsletter/subscribe"'));
+t("newsletter descontinuada (05/12/2026): política diz isso, inscrição recusada (410), cancelamento continua", /descontinuada/.test(pag) && W.includes('_jsonResp({ ok: false, erro: "A newsletter foi descontinuada." }, 410)') && W.includes('url.pathname === "/newsletter/cancelar"'));
 console.log(`\n${ok} passaram, ${f} falharam`); process.exit(f ? 1 : 0);

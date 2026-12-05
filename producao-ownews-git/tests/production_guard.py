@@ -339,7 +339,7 @@ def run_static():
     test("paginaChrome: boot script, CSS claro, botão #temaBtn, toggle (uma única definição de cada)", lambda: _check_tema_chrome())
     test("tema claro é paleta própria (não inversão): fundo off-white, texto navy, color-scheme:light", lambda: _check_tema_paleta())
     test("Buddy oficial: public/icons/buddy-head.png (Static Assets) + cache imutável", lambda: _check_buddy_asset())
-    test("Buddy só onde tem função (lista fechada: Buddy te explica, Ecossistema, /owbuddy, /newsletter) e sem animação", lambda: _check_buddy_usos())
+    test("Buddy só onde tem função (lista fechada: Buddy te explica, Ecossistema, /owbuddy) e sem animação", lambda: _check_buddy_usos())
     test("Buddy resume: pergunta oficial + Buddy pequeno + card de impacto separado (Editorial Original 4.0)", lambda: _check_buddy_explica_markup())
     test("Ecossistema: card OWBuddy com copy oficial e CTA para /owbuddy (sem loja/download)", lambda: _check_ecossistema())
     test("rota /owbuddy + renderOWBuddyLanding + sitemap; sem link de loja", lambda: _check_owbuddy_route())
@@ -617,7 +617,7 @@ def _check_buddy_usos():
         "eco-buddy-img": "Home — bloco Ecossistema OffshoreWorks",
         "buddy-explica-buddy": "notícia — bloco Buddy resume / Buddy te explica",
         "owb-hero-img": "/owbuddy — apresentação do OWBuddy",
-        "nl-buddy-img": "/newsletter — faixa da seção Buddy te explica",
+        # "nl-buddy-img" saiu com a landing /newsletter (newsletter descontinuada em 05/12/2026)
     }
     usos = re.findall(r'<img[^>]*src="/icons/buddy-head\.png"[^>]*>', w)
     classes = [(re.search(r'class="([^"]+)"', u) or [None, "?"])[1] for u in usos]

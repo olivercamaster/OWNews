@@ -46,7 +46,7 @@ test('aba Home da barra inferior leva ao topo (âncora existe)', () => {
 console.log('\nHome — hierarquia editorial (27/10/2026)');
 const MAIN = FRONT.slice(FRONT.indexOf('<main class="container" id="conteudo">'), FRONT.indexOf('</main>', FRONT.indexOf('<main class="container" id="conteudo">')));
 test('segunda metade: M&E → Operações → Últimas → Explica → Central → OffshoreWorks → Eventos → OWBuddy', () => {
-  const pos = ['id="destaque"', 'id="vagas-agora"', 'id="mercadoOffshore"', 'id="mercado"', 'id="operacoes"', 'id="ultimas"', 'id="baiaSocial"', 'id="carreiras"', 'id="loja"', 'id="homeAgenda"', 'id="ecossistema"'].map((m) => [m, MAIN.indexOf(m)]);
+  const pos = ['id="destaque"', 'id="vagas-agora"', 'id="mercadoOffshore"', 'id="mercado"', 'id="operacoes"', 'id="ultimas"', 'id="carreiras"', 'id="loja"', 'id="homeAgenda"', 'id="ecossistema"'].map((m) => [m, MAIN.indexOf(m)]);
   for (const [m, i] of pos) expect(i > 0, m + ' ausente');
   for (let i = 1; i < pos.length; i++) expect(pos[i][1] > pos[i - 1][1], pos[i][0] + ' fora de ordem');
   // Explica é injetado no SSR logo antes da Central
@@ -57,9 +57,15 @@ test('seleção das Últimas continua sequencial (Aconteceu → Últimas → M&E
   expect(i > 0 && i < FRONT.indexOf("selecionarEditorial(poolElegivelHoje, 'mercado', 4)") && FRONT.indexOf("selecionarEditorial(poolElegivelHoje, 'mercado', 4)") < FRONT.indexOf("selecionarEditorial(poolElegivelHoje, 'operacoes', 5)"));
   expect((FRONT.match(/function proximosUltimas\(/g) || []).length === 1, 'uma seleção só');
 });
-test('newsletter fora da Home (envio nunca ativado), /newsletter e API preservados', () => {
+test('newsletter descontinuada (05/12/2026): fora da Home, /newsletter → Home, inscrição 410, cancelamento preservado', () => {
   expect(!MAIN.includes('nlHomeForm') && !MAIN.includes('class="newsletter"') && !FRONT.includes('.nl-home-form{') && !FRONT.includes("getElementById('newsletterBtn')"));
-  expect(FRONT.includes('url.pathname === "/newsletter"') && FRONT.includes('url.pathname === "/api/newsletter/subscribe"'), 'rotas');
+  expect(FRONT.includes('if (url.pathname === "/newsletter" || url.pathname.startsWith("/newsletter/edicao/")) return Response.redirect("https://ownews.com.br/", 301);'), '/newsletter');
+  expect(FRONT.includes('url.pathname === "/newsletter/cancelar"') && !FRONT.includes('function nlRenderLanding('), 'cancelamento / landing');
+});
+// 05/12/2026: limpeza pedida pelo dono — duplicados do topo, bloco social repetido e OW Lab (projeto não publicado).
+test('topo sem Área Pessoal duplicada nem card Redes Sociais; sem "Siga o offshore de perto"; sem OW Lab', () => {
+  expect(!MAIN.includes('id="centralHomeCta"') && !MAIN.includes('access-card-social') && !MAIN.includes('id="baiaSocial"') && !FRONT.includes('OW <span>Lab</span>'));
+  expect(MAIN.includes('id="accessRow"') && MAIN.includes('id="radarHomeCta"'), 'atalhos e Radar continuam');
 });
 test('Central Offshore no celular: 2 colunas de links, toque ≥ 44 px, nada escondido', () => {
   expect(FRONT.includes('@media(min-width:360px) and (max-width:699px){#carreiras .cof-grid{gap:10px}') && FRONT.includes('#carreiras .cof-links a{align-items:center;min-height:44px;'));

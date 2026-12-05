@@ -2137,30 +2137,6 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
 .ow-vitrine-nome{font-family:var(--ui);font-weight:800;font-size:clamp(30px,6vw,42px);letter-spacing:-.01em;color:rgba(247,250,252,.9)}
 .ow-vitrine-works{color:var(--cyan-dim)}
 .ow-vitrine-tag{font-family:var(--ui);font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(201,163,92,.6)}
-/* ---------- Baia social: Instagram + Telegram + Modo Embarcado ----------
-   Substitui o antigo .ig-topo (só Instagram). Acesso direto — sem exigir
-   abrir o menu ☰ — ao canal do Telegram e ao Modo Embarcado, que saiu do
-   header (ver comentário na seção de .links acima). Mobile: 3 linhas
-   empilhadas, compactas; desktop: 3 blocos lado a lado numa faixa só. */
-.baia-social{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.baia-bloco{
-  display:flex;align-items:center;gap:10px;
-  background:var(--navy-900);border:1px solid var(--line-soft);border-radius:8px;
-  padding:9px 14px;
-}
-.baia-bloco > svg{width:17px;height:17px;flex:none;color:var(--cyan-dim)}
-.baia-corpo{min-width:56px;display:flex;flex-direction:column;gap:1px;flex:1}
-.baia-titulo{font-family:var(--ui);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-
-
-.ig-topo-perfis{font-family:var(--ui);font-size:12px;color:var(--muted-dim);display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ig-topo-perfil{font-weight:800;color:var(--cyan-dim);flex:none}
-.ig-topo-perfil:hover{color:var(--cyan)}
-.ig-topo-desc{color:var(--muted-dim)}
-.ig-topo-sep{color:var(--muted-dim);flex:none}
-.ig-topo-perfis-mobile{display:none}
-@media(max-width:480px){.ig-topo-perfis-desktop{display:none}.ig-topo-perfis-mobile{display:flex}}
 /* HOME + MINHA ESCALA 3.0 (2026-09-27, mockups aprovados): Minha Escala
    é o produto principal de utilidade/retenção do portal — hero completo
    .me-hero, maior hierarquia visual da Home, antes até da faixa social.
@@ -2217,7 +2193,9 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
 }
 /* 4 acessos rápidos: Telegram, Vagas, Modo Embarcado, Redes Sociais */
 .access-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
-@media(min-width:600px){.access-row{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:600px){.access-row{grid-template-columns:repeat(3,1fr)}}
+.access-row>:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:600px){.access-row>:last-child:nth-child(odd){grid-column:auto}}
 .access-card{
   display:flex;flex-direction:column;align-items:flex-start;gap:2px;
   background:var(--navy-900);border:1px solid var(--line-soft);border-radius:10px;
@@ -2233,11 +2211,7 @@ svg.access-ico{width:17px;height:17px;flex:none}
 .access-card-btn[aria-pressed="true"] .access-label{color:var(--green)}
 .access-sub{font-family:var(--ui);font-size:10.5px;color:var(--muted-dim);line-height:1.3}
 .access-cta{font-family:var(--ui);font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--cyan);margin-top:3px;text-decoration:none}
-.access-card-social{cursor:default}
 .access-sub-social{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
-.access-social-link{color:inherit;text-decoration:none;min-height:28px;display:inline-flex;align-items:center}
-.access-social-link:hover,.access-social-link:focus-visible{color:var(--cyan-dim)}
-.access-social-link:focus-visible{outline:2px solid var(--cyan-dim);outline-offset:2px;border-radius:3px}
 /* ── Carreiras Offshore 2.0 ─────────────────────────────────────────── */
 .carreiras-hero{padding:32px 0 20px}
 .carreiras-hero h1{font-family:var(--ui);font-size:clamp(22px,5vw,34px);font-weight:900;color:var(--white);margin:0 0 10px;letter-spacing:-.01em}
@@ -2326,7 +2300,7 @@ svg.access-ico{width:17px;height:17px;flex:none}
 .fn-sonda-back:hover{color:var(--cyan-dim);border-color:var(--cyan-dim)}
 /* 4 acessos rápidos (segundo bloco — mesmo CSS, contexto embarcado) */
 .access-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
-@media(min-width:600px){.access-row{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:600px){.access-row{grid-template-columns:repeat(3,1fr)}}
 .access-card{
   display:flex;flex-direction:column;align-items:flex-start;gap:2px;
   background:var(--navy-900);border:1px solid var(--line-soft);border-radius:10px;
@@ -2342,21 +2316,6 @@ svg.access-ico{width:17px;height:17px;flex:none}
 .access-card-btn[aria-pressed="true"] .access-label{color:var(--green)}
 .access-sub{font-family:var(--ui);font-size:10.5px;color:var(--muted-dim);line-height:1.3}
 .access-cta{font-family:var(--ui);font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--cyan);margin-top:3px;text-decoration:none}
-/* Card Redes Sociais: div sem cursor global, links individuais por handle */
-.access-card-social{cursor:default}
-.access-sub-social{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
-.access-social-link{color:inherit;text-decoration:none;min-height:28px;display:inline-flex;align-items:center}
-.access-social-link:hover,.access-social-link:focus-visible{color:var(--cyan-dim)}
-.access-social-link:focus-visible{outline:2px solid var(--cyan-dim);outline-offset:2px;border-radius:3px}
-/* Faixa social secundária: mesmo componente .baia-bloco de sempre, agora
-   uma faixa hierarquicamente menor (abaixo dos atalhos utilitários) —
-   zero funcionalidade removida, só posição/peso visual. */
-.baia-social-secundaria{opacity:.92}
-@media(min-width:760px){
-  .baia-social{flex-direction:row;gap:10px}
-  .baia-bloco{flex:1}
-  .baia-instagram{flex:1.4}
-}
 /* Corrigido em 2026-09-19: texto truncado com "..." em certas larguras
    (@ownewsradar cortado, "Versão leve para internet a..." cortada) — regra
    pedida é "ou aparece inteiro ou não aparece", nunca ellipsis ilegível.
@@ -2446,31 +2405,9 @@ a.eco-row:hover .eco-row-mark{color:var(--cyan-dim)}
   .ticker-viewport{overflow-x:auto}
 }
 
-/* /newsletter landing */
+/* /newsletter/cancelar (a newsletter foi descontinuada em 05/12/2026) */
 .nl-hero{padding:32px 0 8px}
 .nl-tagline{font-size:17px;color:var(--muted);margin:8px 0 0;line-height:1.5}
-
-.nl-desc{font-size:15px;color:var(--muted);margin:0 0 20px;line-height:1.6}
-.nl-form{margin:0}
-.nl-row{display:flex;max-width:480px}
-.nl-input{min-width:0;flex:1;padding:12px 14px;border:1px solid var(--line-soft);border-right:0;border-radius:6px 0 0 6px;background:var(--navy-900);color:var(--white);font-family:inherit;font-size:15px;outline:none}
-.nl-input:focus{border-color:var(--cyan)}
-.nl-cta{border:0;background:var(--cyan);color:var(--navy-950);font-weight:800;padding:0 20px;border-radius:0 6px 6px 0;font-family:var(--ui);font-size:13px;cursor:pointer;white-space:nowrap}
-.nl-consent{font-size:11px;color:var(--muted-dim);margin:10px 0 0;line-height:1.5;max-width:480px}
-.nl-msg{font-size:13px;margin:8px 0 0;padding:8px 12px;border-radius:4px}
-.nl-msg.ok{background:rgba(13,232,200,.1);color:var(--cyan);border:1px solid rgba(13,232,200,.2)}
-.nl-msg.err{background:rgba(220,50,50,.08);color:#e86060;border:1px solid rgba(220,50,50,.2)}
-.nl-archive{margin-top:32px}
-.nl-sec-titulo{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:block}
-.nl-ed-list{display:flex;flex-direction:column;gap:4px}
-.nl-ed-item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;border:1px solid var(--line-hair);border-radius:6px;text-decoration:none;color:inherit;background:transparent}
-.nl-ed-item:hover{background:var(--navy-900)}
-.nl-ed-titulo{font-size:14px;color:var(--white);font-weight:500}
-.nl-ed-data{font-size:11px;color:var(--muted-dim);white-space:nowrap;flex-shrink:0}
-
-
-
-
 /* edition page */
 .nl-edicao-header{padding:28px 0 8px;border-bottom:1px solid var(--line-hair);margin-bottom:24px}
 .nl-edicao-titulo{font-size:22px;line-height:1.3;margin:8px 0 4px}
@@ -2489,7 +2426,6 @@ a.eco-row:hover .eco-row-mark{color:var(--cyan-dim)}
 .nl-link{font-size:13px;color:var(--cyan);text-decoration:none}
 .nl-link:hover{text-decoration:underline}
 .nl-edicao-signup{margin-top:28px;padding:20px;background:var(--navy-900);border-radius:8px;text-align:center;border:1px solid var(--line-soft)}
-@media(max-width:540px){.nl-info-boxes{grid-template-columns:1fr}.nl-row{flex-direction:column}.nl-input{border-right:1px solid var(--line-soft);border-bottom:0;border-radius:6px 6px 0 0}.nl-cta{border-radius:0 0 6px 6px;padding:12px 20px}}
 
 footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;color:var(--muted-dim);font-size:12px}
 .footer-novo{display:grid;grid-template-columns:1fr;gap:28px;padding-bottom:28px}
@@ -3067,23 +3003,8 @@ ${CSS_TEMA_CLARO}
       <span class="access-sub" id="embarcadoBtnSub">Versão leve para internet a bordo</span>
       <span class="access-cta">ACESSAR →</span>
     </button>
-    <div class="access-card access-card-social">
-      <svg class="access-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c2.7 0 3.1 0 4.1.1 1.1 0 1.8.2 2.4.4a5 5 0 0 1 2 1.3 5 5 0 0 1 1.3 2c.2.6.4 1.3.4 2.4.1 1 .1 1.4.1 4.1s0 3.1-.1 4.1c0 1.1-.2 1.8-.4 2.4a5 5 0 0 1-1.3 2 5 5 0 0 1-2 1.3c-.6.2-1.3.4-2.4.4-1 .1-1.4.1-4.1.1s-3.1 0-4.1-.1c-1.1 0-1.8-.2-2.4-.4a5 5 0 0 1-2-1.3 5 5 0 0 1-1.3-2c-.2-.6-.4-1.3-.4-2.4C2 15.1 2 14.7 2 12s0-3.1.1-4.1c0-1.1.2-1.8.4-2.4a5 5 0 0 1 1.3-2 5 5 0 0 1 2-1.3c.6-.2 1.3-.4 2.4-.4C8.9 2 9.3 2 12 2zm0 1.8c-2.6 0-3 0-4 .1-.9 0-1.4.2-1.7.3-.4.2-.8.4-1.1.7-.3.3-.5.7-.7 1.1-.1.3-.3.8-.3 1.7-.1 1-.1 1.4-.1 4s0 3 .1 4c0 .9.2 1.4.3 1.7.2.4.4.8.7 1.1.3.3.7.5 1.1.7.3.1.8.3 1.7.3 1 .1 1.4.1 4 .1s3 0 4-.1c.9 0 1.4-.2 1.7-.3.4-.2.8-.4 1.1-.7.3-.3.5-.7.7-1.1.1-.3.3-.8.3-1.7.1-1 .1-1.4.1-4s0-3-.1-4c0-.9-.2-1.4-.3-1.7a3 3 0 0 0-.7-1.1 3 3 0 0 0-1.1-.7c-.3-.1-.8-.3-1.7-.3-1-.1-1.4-.1-4-.1zm0 3a5.2 5.2 0 1 1 0 10.4A5.2 5.2 0 0 1 12 6.8zm0 1.8a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm5.4-2a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0z"/></svg>
-      <span class="access-label">Redes Sociais</span>
-      <span class="access-sub access-sub-social"><a class="access-social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">@ownewsbr</a><span aria-hidden="true"> · </span><a class="access-social-link" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">@offshoreworks</a></span>
-      <a class="access-cta" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">SEGUIR ↗</a>
-    </div>
   </nav>
 
-  <a class="central-home-cta" href="/central-do-trabalhador" id="centralHomeCta" onclick="if(window.ownewsEvento)window.ownewsEvento('central_home_click')">
-    <span class="chc-accent" aria-hidden="true"></span>
-    <span class="chc-corpo">
-      <span class="chc-status"><span class="chc-status-dot"></span><span class="chc-status-lbl">ÁREA PESSOAL</span></span>
-      <span class="chc-main" id="chcMain">Sua área pessoal offshore</span>
-      <span class="chc-sub" id="chcSub">ESCALA · CERTIFICADOS · VAGAS · CARREIRA</span>
-    </span>
-    <span class="chc-btn" aria-hidden="true"><span class="cw-btn-arrow">→</span></span>
-  </a>
   <a class="central-home-cta" href="/radar-offshore" id="radarHomeCta" onclick="if(window.ownewsEvento)window.ownewsEvento('radar_opened')">
     <span class="chc-accent" aria-hidden="true"></span>
     <span class="chc-corpo">
@@ -3094,56 +3015,6 @@ ${CSS_TEMA_CLARO}
     <span class="chc-btn" aria-hidden="true"><span class="cw-btn-arrow">→</span></span>
   </a>
   <script>fetch("/radar-offshore/api/resumo").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.unidades_producao)return;var e=document.getElementById("radarHomeSub");if(e)e.textContent=d.unidades_producao+" UNIDADES · "+d.sondas+" SONDAS · "+d.campos_mar+" CAMPOS · "+d.operadores_campos+" OPERADORES"}).catch(function(){})</script>
-  <script>(function(){
-  try{
-    var LS_ESCALA="ownews_minha_escala";
-    var LS_CERTS="ownews_certificados";
-    var LS_SESSAO="ownews_auth_sessao";
-    var MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
-    var s=null;try{s=JSON.parse(localStorage.getItem(LS_SESSAO)||"null");}catch(e){}
-    var meta=(s&&s.user&&s.user.user_metadata)||{};
-    var nome=meta.nome?meta.nome.split(" ")[0]:"";
-    var rawEsc=localStorage.getItem(LS_ESCALA);
-    var esc=rawEsc?JSON.parse(rawEsc):null;
-    if(!esc&&meta.escala_config&&meta.escala_config.data)esc=meta.escala_config;
-    var rawCerts=localStorage.getItem(LS_CERTS);
-    var certs=rawCerts?JSON.parse(rawCerts):[];
-    var agora=new Date().setUTCHours(12,0,0,0);
-    var main=document.getElementById("chcMain");
-    var sub=document.getElementById("chcSub");
-    var icon=document.getElementById("chcIcon");
-    if(esc&&esc.data){
-      var d=esc;
-      var dEm=d.tipo==="14x14"||d.tipo==="14x21"||d.tipo==="14x28"?14:parseInt(d.diasEmbarcado,10);
-      var dFo=d.tipo==="14x14"?14:d.tipo==="14x21"?21:d.tipo==="14x28"?28:parseInt(d.diasFolga,10);
-      if(dEm&&dFo&&!isNaN(dEm)&&!isNaN(dFo)){
-        var refUTC=new Date(d.data).setUTCHours(12,0,0,0);
-        var anchor=d.tipoRef==="embarquei"?refUTC:refUTC-dEm*86400000;
-        var ciclo=dEm+dFo;
-        var fase=(Math.round((agora-anchor)/86400000)%ciclo+ciclo)%ciclo;
-        var embarcado=fase<dEm;
-        var diasRest=embarcado?dEm-fase:ciclo-fase;
-        var proxData=agora+diasRest*86400000;
-        var pd=new Date(proxData);
-        var pdStr=pd.getUTCDate()+" "+MESES[pd.getUTCMonth()]+".";
-        if(main)main.textContent=nome?"Olá, "+nome+" — "+(embarcado?"Embarcado":"Em folga"):(embarcado?"Você está embarcado":"Você está de folga");
-        if(sub)sub.textContent=(embarcado?"Desembarque em ":"Próximo embarque em ")+diasRest+" dias ("+pdStr+")";
-        if(icon)icon.textContent=embarcado?"⚓":"🏠";
-      }
-    } else if(certs.length>0){
-      var att=certs.filter(function(c){
-        if(!c.validade)return false;
-        var v=new Date(c.validade).setUTCHours(12,0,0,0);
-        return Math.round((v-agora)/86400000)<=90;
-      });
-      if(main&&nome)main.textContent="Olá, "+nome+" — sua área pessoal";
-      if(sub&&att.length>0)sub.textContent=att.length+" certificado"+(att.length===1?" vence":" vencem")+" em breve · Escala · Vagas";
-      else if(sub)sub.textContent="Escala · "+certs.length+" certificados · Vagas · Carreira";
-    } else if(nome&&main){
-      main.textContent="Olá, "+nome+" — sua área pessoal";
-    }
-  }catch(e){}
-  })();</script>
 
   <!-- Ajuste Visual Final da Home (2026-09-27): ordem do topo agora é
        Minha Escala → Atalhos → Giro 24h → Aeroportos → Mercado →
@@ -3210,24 +3081,6 @@ ${CSS_TEMA_CLARO}
     <div class="latest-body" id="ultimasBody"></div>
   </section>
 
-  <div class="baia-social baia-social-secundaria" id="baiaSocial">
-    <div class="baia-bloco baia-instagram">
-      ${SVG_IG}
-      <div class="baia-corpo">
-        <span class="baia-titulo">Siga o offshore de perto</span>
-        <span class="ig-topo-perfis ig-topo-perfis-desktop">
-          <a class="ig-topo-perfil" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">@ownewsbr</a><span class="ig-topo-desc">Notícias</span>
-          <span class="ig-topo-sep">·</span>
-          <a class="ig-topo-perfil" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">@offshoreworks</a><span class="ig-topo-desc">Comunidade</span>
-        </span>
-        <span class="ig-topo-perfis ig-topo-perfis-mobile">
-          <a class="ig-topo-perfil" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">@ownewsbr</a>
-          <span class="ig-topo-sep">·</span>
-          <a class="ig-topo-perfil" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">@offshoreworks</a>
-        </span>
-      </div>
-    </div>
-  </div>
 
   <section class="ed-section" id="carreiras">
     <div class="ed-head"><h2>Central Offshore</h2><span class="ed-sub">Os recursos do OWNews organizados pelo que você precisa</span></div>
@@ -3290,10 +3143,6 @@ ${CSS_TEMA_CLARO}
         <span class="eco-row-mark">Offshore<span>Works</span></span>
         <span class="eco-row-tag">Loja oficial</span>
       </a>
-      <div class="eco-row">
-        <span class="eco-row-mark">OW <span>Lab</span></span>
-        <span class="eco-row-tag">Ideias que ganham forma.</span>
-      </div>
     </div>
   </section>
 
@@ -17320,7 +17169,7 @@ function renderPrivacidade() {
     // 05/11/2026: seção LGPD só com o que o OWNews faz de fato (sem DPO, CNPJ ou e-mail que não existem).
     '<div class="area-group" id="lgpd">' +
     "<h2>Seus direitos (LGPD)</h2>" +
-    '<p class="area-desc">A OffshoreWorks é a controladora dos dados descritos nesta página, tratados conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018). Os únicos dados pessoais que saem do seu aparelho são: o e-mail de quem assina a newsletter <a href="/newsletter">Radar da Semana</a> (base legal: consentimento; cancele a qualquer momento pelo link de cada e-mail ou em <a href="/newsletter/cancelar">ownews.com.br/newsletter/cancelar</a>), os dados da Conta OW, que você cria se quiser, para sincronizar (execução do serviço que você pediu), e o código derivado do IP do Pergunte ao OWNews, usado só para limitar abusos (legítimo interesse). Eles ficam com a Cloudflare (hospedagem, IA e lista da newsletter) e o Supabase (Conta OW), que os processam por conta do OWNews; nada é vendido nem cedido para publicidade.</p>' +
+    '<p class="area-desc">A OffshoreWorks é a controladora dos dados descritos nesta página, tratados conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018). Os únicos dados pessoais que saem do seu aparelho são: o e-mail de quem se inscreveu na newsletter Radar da Semana enquanto ela existia (base legal: consentimento; a newsletter foi descontinuada em dezembro de 2026, não aceita novas inscrições e nenhuma edição chegou a ser enviada; quem se inscreveu pode cancelar pelo link do e-mail de boas-vindas, em <a href="/newsletter/cancelar">ownews.com.br/newsletter/cancelar</a>, ou pedir a exclusão pelo <a href="/contato">contato</a>), os dados da Conta OW, que você cria se quiser, para sincronizar (execução do serviço que você pediu), e o código derivado do IP do Pergunte ao OWNews, usado só para limitar abusos (legítimo interesse). Eles ficam com a Cloudflare (hospedagem, IA e lista da newsletter) e o Supabase (Conta OW), que os processam por conta do OWNews; nada é vendido nem cedido para publicidade.</p>' +
     '<p class="area-desc">Você pode pedir confirmação de que tratamos seus dados, acesso, correção, portabilidade, informação sobre com quem eles são compartilhados e a eliminação (art. 18 da LGPD). A eliminação da Conta OW é imediata em <a href="/excluir-conta">ownews.com.br/excluir-conta</a>; os demais pedidos, pelo canal abaixo, com resposta em até 15 dias. Os dados da conta ficam guardados enquanto ela existir; o e-mail da newsletter, enquanto houver assinatura — depois do cancelamento ele fica marcado como cancelado, para não receber mais nada, e pode ser apagado de vez a pedido; os contadores anônimos, pelos prazos descritos acima. Se não ficar satisfeito, você pode reclamar à Autoridade Nacional de Proteção de Dados (<a href="https://www.gov.br/anpd" target="_blank" rel="noopener">ANPD</a>).</p>' +
     "</div>" +
     '<div class="area-group">' +
@@ -22056,7 +21905,6 @@ const NL_EMAIL_PFX = 'nl_email:';
 const NL_ED_PFX = 'nl_ed:';
 const NL_ED_IDX = 'nl_ed_index';
 const NL_RATE_PFX = 'nl_rate:';
-const NL_CONSENT_VER = '1.0';
 
 function nlEmailKey(email) {
   try {
@@ -22077,10 +21925,6 @@ async function nlSaveSub(kv, token, data) {
   await kv.put(nlEmailKey(data.email), token);
 }
 
-async function nlGetTokenByEmail(kv, email) {
-  if (!kv || !email) return null;
-  try { return await kv.get(nlEmailKey(email)); } catch { return null; }
-}
 
 async function nlGetEdIndex(kv) {
   if (!kv) return [];
@@ -22101,16 +21945,6 @@ async function nlSaveEdition(kv, edition) {
   await kv.put(NL_ED_IDX, JSON.stringify(index.slice(0, 52)));
 }
 
-async function nlCheckRate(kv, ip) {
-  if (!kv) return false;
-  try {
-    const key = NL_RATE_PFX + (ip || 'x').replace(/[^0-9a-f.:]/gi, '').slice(0, 45);
-    const v = parseInt(await kv.get(key) || '0', 10);
-    if (v >= 5) return true;
-    await kv.put(key, String(v + 1), { expirationTtl: 3600 });
-    return false;
-  } catch { return false; }
-}
 
 async function nlListActiveTokens(kv) {
   const tokens = [];
@@ -22210,266 +22044,11 @@ async function nlEnviarParaTodos(kv, resendKey, edition) {
   return { ok: true, enviados, erros, erroLog };
 }
 
-function nlRenderLanding(edIndex) {
-  const sentEditions = (edIndex || []).filter(e => e.status === 'sent').slice(0, 6);
-  const archiveHtml = sentEditions.length
-    ? '<section class="nl-archive" aria-label="Edições anteriores">' +
-      '<span class="nl-sec-titulo">Edições anteriores</span>' +
-      '<div class="nl-ed-list">' +
-      sentEditions.map(e =>
-        '<a class="nl-ed-item" href="/newsletter/edicao/' + escaparHTML(e.slug) + '">' +
-        '<span class="nl-ed-titulo">' + escaparHTML(e.title) + '</span>' +
-        '<span class="nl-ed-data">' + nlFormatDate(e.sent_at || e.period_end) + '</span>' +
-        '</a>'
-      ).join('') +
-      '</div></section>'
-    : ''; // sem edição enviada ainda: a seção não aparece (nada de "em breve")
-
-  const nlCss =
-    '<style>' +
-    '.hub-main:has(.nl-landing) .compartilhar-bloco{display:none}' +
-    '.nl-vhide{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}' +
-    '.nl-hero-grid{display:grid;grid-template-columns:1fr;gap:0;margin:28px 0 0}' +
-    '.nl-hero{padding:8px 0 0}' +
-    '.nl-tagline{font-size:18px;color:var(--muted);margin:10px 0 0;line-height:1.5;font-weight:500}' +
-    '.nl-desc{font-size:14px;color:var(--muted-dim);margin:14px 0 30px;line-height:1.65;max-width:46ch}' +
-    '.nl-row{display:flex;max-width:480px;height:50px}' +
-    '.nl-input{min-width:0;flex:1;padding:0 16px;border:1.5px solid var(--line-soft);border-right:0;border-radius:8px 0 0 8px;background:var(--navy-800);color:var(--white);font-family:inherit;font-size:16px;outline:none;transition:border-color .2s}' +
-    '.nl-input:focus{border-color:var(--cyan)}' +
-    '.nl-input::placeholder{color:var(--muted-dim)}' +
-    '.nl-cta{border:0;background:var(--cyan);color:#061c2b;font-weight:800;padding:0 22px;border-radius:0 8px 8px 0;font-family:var(--ui);font-size:13px;cursor:pointer;white-space:nowrap;transition:background .15s;letter-spacing:.04em}' +
-    '.nl-cta:hover:not(:disabled){background:#0fc3ff}' +
-    '.nl-cta:disabled{opacity:.6;cursor:wait}' +
-    '.nl-trust{font-size:12px;color:var(--muted-dim);margin:10px 0 0}' +
-    '.nl-consent{font-size:11px;color:var(--muted-dim);margin:14px 0 0;line-height:1.6;max-width:480px}' +
-    '.nl-msg{font-size:13px;margin:12px 0 0;padding:10px 14px;border-radius:6px;line-height:1.5;display:none}' +
-    '.nl-msg.visible{display:block}' +
-    '.nl-msg.ok{background:rgba(13,232,200,.1);color:var(--cyan);border:1px solid rgba(13,232,200,.25)}' +
-    '.nl-msg.err{background:rgba(220,50,50,.08);color:#e86060;border:1px solid rgba(220,50,50,.2)}' +
-    '.nl-preview-wrap{display:none}' +
-    '.nl-preview{background:#0d2c40;border:1px solid #1e4a65;border-radius:12px;padding:20px;font-size:13px;color:#7aa0b4;max-width:360px;box-shadow:0 4px 32px rgba(0,0,0,.4)}' +
-    '.nl-preview-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #1b3e55}' +
-    '.nl-preview-brand{font-family:var(--ui);font-size:14px;font-weight:800;color:#fff}' +
-    '.nl-preview-brand em{color:var(--cyan);font-style:normal}' +
-    '.nl-preview-badge{font-family:var(--ui);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#3a6a7a}' +
-    '.nl-preview-eye{font-family:var(--ui);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:0 0 8px}' +
-    '.nl-sk{background:#1b3a52;border-radius:3px;height:10px;margin-bottom:6px}' +
-    '.nl-sk-lg{height:14px;width:80%}' +
-    '.nl-sk-md{width:65%}' +
-    '.nl-sk-sm{width:45%}' +
-    '.nl-preview-cta-sk{background:rgba(13,232,200,.22);border-radius:3px;height:22px;width:90px;margin:10px 0 4px}' +
-    '.nl-preview-divhr{border:0;border-top:1px solid #1b3e55;margin:12px 0}' +
-    '.nl-preview-buddy{background:#071e2e;border-left:2px solid var(--cyan);border-radius:0 4px 4px 0;padding:8px 10px;margin-top:10px;font-size:10px;color:#4a7090;line-height:1.4}' +
-    '.nl-benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:44px 0 0}' +
-    '.nl-benefit{background:var(--navy-900);border:1px solid var(--line-hair);border-radius:10px;padding:18px 16px}' +
-    '.nl-benefit-title{font-family:var(--ui);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);display:block;margin:0 0 5px}' +
-    '.nl-benefit-desc{font-size:13px;color:var(--muted);line-height:1.45;margin:0}' +
-    '.nl-sections-wrap{margin:52px 0 0}' +
-    '.nl-sections-titulo,.nl-archive-titulo,.nl-como-titulo,.nl-sec-titulo{font-family:var(--ui);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 20px;display:block}' +
-    '.nl-sections-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}' +
-    '.nl-sec-card{background:var(--navy-900);border:1px solid var(--line-hair);border-radius:10px;padding:16px 14px}' +
-    '.nl-sec-card-title{font-family:var(--ui);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--white);display:block;margin:0 0 6px}' +
-    '.nl-sec-card-desc{font-size:12px;color:var(--muted);line-height:1.45;margin:0}' +
-    '.nl-sections-note{font-size:11px;color:var(--muted-dim);margin:14px 0 0;line-height:1.5}' +
-    '.nl-buddy-strip{display:flex;gap:20px;align-items:center;margin:52px 0 0;background:var(--navy-900);border:1px solid var(--line-hair);border-radius:10px;padding:20px 24px}' +
-    '.nl-buddy-img{flex-shrink:0;width:52px;height:54px;object-fit:contain}' +
-    '.nl-buddy-tag{font-family:var(--ui);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);display:block;margin:0 0 6px}' +
-    '.nl-buddy-text{font-size:14px;color:var(--muted);line-height:1.6;margin:0}' +
-    '.nl-como-wrap{margin:52px 0 0}' +
-    '.nl-como-steps{display:flex;flex-direction:column;gap:16px}' +
-    '.nl-como-step{display:flex;align-items:flex-start;gap:14px}' +
-    '.nl-como-num{font-family:var(--ui);font-size:26px;font-weight:800;color:var(--cyan);opacity:.28;line-height:1;flex-shrink:0;width:34px}' +
-    '.nl-como-h{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--white);margin:0 0 3px}' +
-    '.nl-como-p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}' +
-    '.nl-archive{margin:52px 0 0}' +
-    '.nl-ed-list{display:flex;flex-direction:column;gap:4px}' +
-    '.nl-ed-item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 16px;border:1px solid var(--line-hair);border-radius:8px;text-decoration:none;color:inherit;background:transparent;transition:background .15s}' +
-    '.nl-ed-item:hover{background:var(--navy-900)}' +
-    '.nl-ed-titulo{font-size:14px;color:var(--white);font-weight:500}' +
-    '.nl-ed-data{font-size:11px;color:var(--muted-dim);white-space:nowrap;flex-shrink:0}' +
-    '@media(min-width:900px){.nl-hero-grid{grid-template-columns:55fr 45fr;gap:48px;align-items:center}.nl-preview-wrap{display:block}}' +
-    '@media(min-width:640px){.nl-sections-grid{grid-template-columns:repeat(4,1fr)}.nl-como-steps{flex-direction:row;gap:0}.nl-como-step{flex:1;padding-right:20px}}' +
-    '@media(max-width:540px){.nl-benefits{grid-template-columns:1fr}.nl-row{flex-direction:column;height:auto}.nl-input{border-right:1.5px solid var(--line-soft);border-bottom:0;border-radius:8px 8px 0 0;height:50px}.nl-cta{border-radius:0 0 8px 8px;padding:14px 20px}}' +
-    'html[data-theme="light"] .nl-preview{background:#e4edf7;border-color:#bdd0e3}' +
-    'html[data-theme="light"] .nl-preview-top{border-bottom-color:#ccdaeb}' +
-    'html[data-theme="light"] .nl-sk{background:#ccdaeb}' +
-    'html[data-theme="light"] .nl-preview-cta-sk{background:rgba(10,102,179,.18)}' +
-    'html[data-theme="light"] .nl-preview-buddy{background:#e8f3fc;color:#3a607a}' +
-    'html[data-theme="light"] .nl-benefit,html[data-theme="light"] .nl-sec-card,html[data-theme="light"] .nl-buddy-strip{box-shadow:0 1px 2px rgba(11,35,64,.05),0 4px 14px rgba(11,35,64,.05)}' +
-    '</style>';
-
-  const previewHtml =
-    '<div class="nl-preview-wrap" aria-hidden="true">' +
-    '<div class="nl-preview">' +
-    '<div class="nl-preview-top">' +
-    '<span class="nl-preview-brand">OW<em>News</em></span>' +
-    '<span class="nl-preview-badge">Radar da Semana</span>' +
-    '</div>' +
-    '<div class="nl-preview-eye">O QUE MARCOU A SEMANA</div>' +
-    '<div class="nl-sk nl-sk-lg"></div>' +
-    '<div class="nl-sk nl-sk-md"></div>' +
-    '<div class="nl-sk nl-sk-sm"></div>' +
-    '<div class="nl-preview-cta-sk"></div>' +
-    '<hr class="nl-preview-divhr">' +
-    '<div class="nl-preview-eye">DESTAQUES DA SEMANA</div>' +
-    '<div class="nl-sk nl-sk-md"></div>' +
-    '<div class="nl-sk nl-sk-sm"></div>' +
-    '<div class="nl-sk nl-sk-md"></div>' +
-    '<div class="nl-sk nl-sk-sm"></div>' +
-    '<div class="nl-preview-buddy">Buddy te explica o assunto mais importante da semana</div>' +
-    '</div>' +
-    '</div>';
-
-  const conteudo = nlCss +
-    '<div class="nl-landing">' +
-    '<div class="nl-hero-grid">' +
-    '<div class="nl-hero">' +
-    '<span class="eyebrow">Newsletter Semanal</span>' +
-    '<h1>Radar da Semana</h1>' +
-    '<p class="nl-tagline">O que movimentou o offshore, em poucos minutos.</p>' +
-    '<p class="nl-desc">Uma seleção do que realmente importou no offshore durante a semana — notícias, mercado, unidades e oportunidades.</p>' +
-    '<form id="nlForm" class="nl-form" novalidate>' +
-    '<label for="nlEmail" class="nl-vhide">Endereço de e-mail</label>' +
-    '<div class="nl-row">' +
-    '<input type="email" id="nlEmail" name="email" placeholder="Seu melhor e-mail" required autocomplete="email" inputmode="email" class="nl-input">' +
-    '<button type="submit" id="nlBtn" class="nl-cta">QUERO RECEBER</button>' +
-    '</div>' +
-    '<p id="nlMsg" class="nl-msg" role="status" aria-live="polite"></p>' +
-    '<p class="nl-consent">Ao se inscrever, você concorda em receber o Radar da Semana por e-mail. Conforme a LGPD. Cancele quando quiser.</p>' +
-    '</form>' +
-    '<p class="nl-trust">Gratuito · Todo domingo · Cancele quando quiser</p>' +
-    '</div>' +
-    previewHtml +
-    '</div>' +
-    '<div class="nl-benefits">' +
-    '<div class="nl-benefit"><span class="nl-benefit-title">Todo Domingo</span><p class="nl-benefit-desc">Às 18h, direto na sua caixa de entrada.</p></div>' +
-    '<div class="nl-benefit"><span class="nl-benefit-title">Curadoria Editorial</span><p class="nl-benefit-desc">Só o que realmente importou na semana.</p></div>' +
-    '<div class="nl-benefit"><span class="nl-benefit-title">Gratuito</span><p class="nl-benefit-desc">Sem limite de edições. Cancele quando quiser.</p></div>' +
-    '</div>' +
-    '<section class="nl-sections-wrap">' +
-    '<span class="nl-sections-titulo">O que você recebe</span>' +
-    '<div class="nl-sections-grid">' +
-    '<div class="nl-sec-card"><span class="nl-sec-card-title">Notícias</span><p class="nl-sec-card-desc">Os acontecimentos mais importantes da semana.</p></div>' +
-    '<div class="nl-sec-card"><span class="nl-sec-card-title">Mercado</span><p class="nl-sec-card-desc">Contratos e movimentos que merecem atenção.</p></div>' +
-    '<div class="nl-sec-card"><span class="nl-sec-card-title">Radar Offshore</span><p class="nl-sec-card-desc">Movimentações relevantes de unidades quando confirmadas.</p></div>' +
-    '<div class="nl-sec-card"><span class="nl-sec-card-title">Oportunidades</span><p class="nl-sec-card-desc">Vagas selecionadas quando disponíveis.</p></div>' +
-    '</div>' +
-    '<p class="nl-sections-note">As seções variam conforme o que realmente aconteceu na semana.</p>' +
-    '</section>' +
-    '<div class="nl-buddy-strip">' +
-    '<img src="/icons/buddy-head.png" alt="" class="nl-buddy-img" width="52" height="54" loading="lazy" aria-hidden="true">' +
-    '<div>' +
-    '<span class="nl-buddy-tag">Buddy te explica</span>' +
-    '<p class="nl-buddy-text">O assunto mais importante da semana, explicado de forma direta — para você entender o contexto mesmo que não tenha acompanhado o dia a dia.</p>' +
-    '</div>' +
-    '</div>' +
-    '<section class="nl-como-wrap">' +
-    '<span class="nl-como-titulo">Como funciona</span>' +
-    '<div class="nl-como-steps">' +
-    '<div class="nl-como-step"><span class="nl-como-num">01</span><div><p class="nl-como-h">Você se cadastra.</p><p class="nl-como-p">Grátis, sem compromisso.</p></div></div>' +
-    '<div class="nl-como-step"><span class="nl-como-num">02</span><div><p class="nl-como-h">O OWNews seleciona.</p><p class="nl-como-p">O que realmente importou no offshore durante a semana.</p></div></div>' +
-    '<div class="nl-como-step"><span class="nl-como-num">03</span><div><p class="nl-como-h">Domingo você recebe.</p><p class="nl-como-p">O Radar da Semana chega às 18h.</p></div></div>' +
-    '</div>' +
-    '</section>' +
-    archiveHtml +
-    '<scr' + 'ipt>(function(){' +
-    'var f=document.getElementById("nlForm");' +
-    'var inp=document.getElementById("nlEmail");' +
-    'var btn=document.getElementById("nlBtn");' +
-    'var msg=document.getElementById("nlMsg");' +
-    'function show(t,ok){msg.textContent=t;msg.className="nl-msg visible "+(ok?"ok":"err");}' +
-    'f.addEventListener("submit",function(e){e.preventDefault();' +
-    'var em=inp.value.trim();' +
-    'if(!em||em.indexOf("@")<1||em.split("@")[1].indexOf(".")<0){show("E-mail inválido.",false);return;}' +
-    'btn.disabled=true;btn.textContent="Aguarde…";' +
-    'fetch("/api/newsletter/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})})' +
-    '.then(function(r){return r.json();})' +
-    '.then(function(d){' +
-    'btn.disabled=false;btn.textContent="QUERO RECEBER";' +
-    'if(d.ok){f.style.display="none";show(d.ja_inscrito?"Você já está inscrito. O próximo Radar da Semana chegará no seu e-mail.":d.reativado?"Inscrição reativada. Bom ter você de volta!":"Inscrito! O próximo Radar da Semana chegará no seu e-mail.",true);}' +
-    'else{show(d.erro||"Ocorreu um erro. Tente novamente.",false);}})' +
-    '.catch(function(){show("Ocorreu um erro. Tente novamente.",false);btn.disabled=false;btn.textContent="QUERO RECEBER";});' +
-    '});' +
-    '})();</scr' + 'ipt>' +
-    '</div>';
-
-  return paginaChrome(
-    'Radar da Semana — Newsletter',
-    'A newsletter semanal do OWNews. O que movimentou o offshore, em poucos minutos.',
-    conteudo,
-    '/newsletter'
-  );
-}
-
-function nlRenderEdicao(edition) {
-  const esc = escaparHTML;
-  const mainSec   = (edition.sections || []).find(s => s.type === 'main');
-  const hlSec     = (edition.sections || []).find(s => s.type === 'highlights');
-  const buddySec  = (edition.sections || []).find(s => s.type === 'buddy');
-  const impactSec = (edition.sections || []).find(s => s.type === 'impact');
-
-  let corpo =
-    '<div class="nl-edicao-header">' +
-    '<span class="eyebrow">Radar da Semana</span>' +
-    '<h1 class="nl-edicao-titulo">' + esc(edition.title) + '</h1>' +
-    (edition.sent_at ? '<p class="nl-edicao-data">Publicado em ' + nlFormatDate(edition.sent_at) + '</p>' : '') +
-    '</div>';
-
-  if (edition.opening) corpo += '<div class="nl-edicao-abertura"><p>' + esc(edition.opening) + '</p></div>';
-
-  if (mainSec) {
-    const artId = new URLSearchParams((mainSec.url || '').split('?')[1] || '').get('id') || '';
-    corpo += '<div class="nl-edicao-sec">' +
-      '<span class="nl-sec-label">O que marcou a semana</span>' +
-      '<h2>' + esc(mainSec.headline) + '</h2>' +
-      '<p>' + esc(mainSec.summary) + '</p>' +
-      (artId ? '<a href="/noticia?id=' + esc(artId) + '" class="nl-link">Ler notícia completa →</a>' : '') +
-      '</div>';
-  }
-
-  if (hlSec && hlSec.items && hlSec.items.length) {
-    corpo += '<div class="nl-edicao-sec"><span class="nl-sec-label">Destaques da semana</span>';
-    hlSec.items.forEach(item => {
-      const itemId = new URLSearchParams((item.url || '').split('?')[1] || '').get('id') || '';
-      corpo += '<div class="nl-edicao-destaque">' +
-        (itemId ? '<a href="/noticia?id=' + esc(itemId) + '" class="nl-destaque-link">' + esc(item.headline) + '</a>' : '<span class="nl-destaque-link">' + esc(item.headline) + '</span>') +
-        '<p>' + esc(item.summary) + '</p>' +
-        '</div>';
-    });
-    corpo += '</div>';
-  }
-
-  if (buddySec) {
-    const buddyId = new URLSearchParams((buddySec.url || '').split('?')[1] || '').get('id') || '';
-    corpo += '<div class="nl-edicao-buddy">' +
-      '<span class="nl-sec-label">Buddy te explica</span>' +
-      '<p>' + esc(buddySec.content) + '</p>' +
-      (buddyId ? '<a href="/noticia?id=' + esc(buddyId) + '" class="nl-link">Ver notícia →</a>' : '') +
-      '</div>';
-  }
-
-  if (impactSec) {
-    corpo += '<div class="nl-edicao-impact">' +
-      '<span class="nl-sec-label">O que isso representa para o offshore?</span>' +
-      '<p>' + esc(impactSec.content) + '</p>' +
-      '</div>';
-  }
-
-  corpo += '<div class="nl-edicao-signup"><p>Gostou? <a href="/newsletter" class="nl-link">Assine o Radar da Semana</a> e receba todo domingo.</p></div>';
-
-  return paginaChrome(
-    esc(edition.title) + ' — OWNews',
-    'Edição do Radar da Semana OWNews. ' + (edition.opening || '').slice(0, 130),
-    corpo,
-    '/newsletter/edicao/' + edition.slug
-  );
-}
-
 function nlRenderCancelar(status) {
   const msgs = {
     ok: { h: 'Inscrição cancelada', p: 'Você não receberá mais o Radar da Semana. Pode se inscrever novamente quando quiser.' },
     already: { h: 'Já cancelado', p: 'Você já tinha cancelado sua inscrição anteriormente.' },
-    invalid: { h: 'Link inválido', p: 'O link de cancelamento é inválido ou expirou. Acesse a página da newsletter para cancelar.' }
+    invalid: { h: 'Link inválido', p: 'O link de cancelamento é inválido ou expirou. A newsletter foi descontinuada; para excluir seu e-mail, use a página de contato.' }
   };
   const m = msgs[status] || msgs.invalid;
   const conteudo = '<div class="nl-hero"><h1>' + escaparHTML(m.h) + '</h1><p class="nl-tagline">' + escaparHTML(m.p) + '</p><a href="/" style="display:inline-block;margin-top:20px" class="nl-link">Ir para o OWNews →</a></div>';
@@ -23952,22 +23531,9 @@ export default {
     // ── Newsletter 1.0 ────────────────────────────────────────────────────
 
     // Landing page — formulário de inscrição
-    if (url.pathname === "/newsletter") {
-      const edIndex = await nlGetEdIndex(env.PERGUNTE_IA_KV);
-      return new Response(nlRenderLanding(edIndex), { headers: { "Content-Type": "text/html; charset=UTF-8" } });
-    }
-
-    // Arquivo de edições — /newsletter/edicao/:slug
-    if (url.pathname.startsWith("/newsletter/edicao/")) {
-      const slug = url.pathname.slice("/newsletter/edicao/".length);
-      if (!slug) return Response.redirect("https://ownews.com.br/newsletter", 302);
-      const edIndex = await nlGetEdIndex(env.PERGUNTE_IA_KV);
-      const entry = edIndex.find(e => e.slug === slug && e.status === 'sent');
-      if (!entry) return pagina404();
-      const edition = await nlGetEdition(env.PERGUNTE_IA_KV, entry.id);
-      if (!edition) return pagina404();
-      return new Response(nlRenderEdicao(edition), { headers: { "Content-Type": "text/html; charset=UTF-8" } });
-    }
+    // 05/12/2026: newsletter descontinuada (nunca saiu uma edição). Página e arquivo voltam para a Home; o
+    // cancelamento continua funcionando para quem já tinha se inscrito.
+    if (url.pathname === "/newsletter" || url.pathname.startsWith("/newsletter/edicao/")) return Response.redirect("https://ownews.com.br/", 301);
 
     // Cancelamento de inscrição (token-based, sem login)
     if (url.pathname === "/newsletter/cancelar") {
@@ -23983,36 +23549,7 @@ export default {
     }
 
     // API — inscrição
-    if (url.pathname === "/api/newsletter/subscribe" && request.method === "POST") {
-      let body;
-      try { body = await request.json(); } catch { return _jsonResp({ ok: false, erro: "json inválido" }, 400); }
-      const email = (body.email || "").trim().toLowerCase();
-      if (!email || email.indexOf("@") < 1 || !email.split("@")[1].includes(".")) return _jsonResp({ ok: false, erro: "E-mail inválido." }, 400);
-      const ip = request.headers.get("CF-Connecting-IP") || "x";
-      const rateLimited = await nlCheckRate(env.PERGUNTE_IA_KV, ip);
-      if (rateLimited) return _jsonResp({ ok: false, erro: "Muitas tentativas. Aguarde e tente novamente." }, 429);
-      const tokenExistente = await nlGetTokenByEmail(env.PERGUNTE_IA_KV, email);
-      if (tokenExistente) {
-        const sub = await nlGetSub(env.PERGUNTE_IA_KV, tokenExistente);
-        if (sub && sub.status === "confirmed") return _jsonResp({ ok: true, ja_inscrito: true });
-        if (sub && sub.status === "unsubscribed") {
-          sub.status = "confirmed";
-          sub.subscribed_at = new Date().toISOString();
-          sub.confirmed_at = new Date().toISOString();
-          sub.unsubscribed_at = null;
-          await nlSaveSub(env.PERGUNTE_IA_KV, tokenExistente, sub);
-          return _jsonResp({ ok: true, reativado: true });
-        }
-      }
-      const token = crypto.randomUUID();
-      const sub = { email, status: "confirmed", source: "web", consent_version: NL_CONSENT_VER, subscribed_at: new Date().toISOString(), confirmed_at: new Date().toISOString(), unsubscribed_at: null };
-      await nlSaveSub(env.PERGUNTE_IA_KV, token, sub);
-      // Boas-vindas se Resend configurado
-      if (env.RESEND_API_KEY) {
-        ctx.waitUntil(nlEnviarEmail(env, email, "Bem-vindo ao Radar da Semana — OWNews", `<!doctype html><html><head><meta charset="utf-8"></head><body style="font-family:sans-serif;background:#071929;color:#ccc;padding:32px"><h2 style="color:#0de8c8">Bem-vindo ao Radar da Semana!</h2><p>Você está inscrito. Toda semana, você receberá o melhor do offshore direto na sua caixa de entrada.</p><p style="font-size:12px"><a href="https://ownews.com.br/newsletter/cancelar?token=${token}" style="color:#3a7090">Cancelar inscrição</a></p></body></html>`));
-      }
-      return _jsonResp({ ok: true });
-    }
+    if (url.pathname === "/api/newsletter/subscribe" && request.method === "POST") return _jsonResp({ ok: false, erro: "A newsletter foi descontinuada." }, 410);
 
     // API pública — lista de edições (OWBuddy)
     if (url.pathname === "/api/newsletter/edicoes") {
