@@ -3,7 +3,7 @@
    OWNews — poller de renderização Instagram (VPS)
    =========================================================================
    Rodado via cron (a cada minuto, com flock -n pra nunca sobrepor execuções
-   — ver crontab do usuário offshore, install via `crontab -l`). NUNCA abre
+   — hoje acionado pelo GitHub Actions, instagram-arte.yml). NUNCA abre
    porta nenhuma: só faz chamadas de SAÍDA pro Worker (que já é público em
    workers.dev). Uma execução = no máximo um job processado, depois sai.
    Idempotente: se o Worker já marcou o job como concluído/outro id, o POST
@@ -23,7 +23,6 @@ const fs = require('fs');
 const path = require('path');
 
 const WORKER_BASE = 'https://ownews-instagram-publisher.olivercamaster.workers.dev';
-const SECRET_PATH = '/home/offshore/.config/ownews/render-shared-secret';
 const LOG_PATH = path.join(__dirname, 'poll.log');
 const MAX_LINHAS_LOG = 500;
 const WATCHDOG_MS = 50000; // menor que o intervalo de 1 min do cron
@@ -47,7 +46,9 @@ function rotacionarLogSeNecessario() {
 
 async function main() {
   // 28/11/2026: roda no GitHub Actions (segredo do repositório em RENDER_SHARED_SECRET) ou, como antes, com o arquivo local.
-  const secret = (process.env.RENDER_SHARED_SECRET || fs.readFileSync(SECRET_PATH, 'utf8')).trim();
+  // Roda no GitHub Actions (segredo do repositório RENDER_SHARED_SECRET). Sem servidor próprio desde 28/11/2026.
+  const secret = String(process.env.RENDER_SHARED_SECRET || '').trim();
+  if (!secret) { log('ERRO: RENDER_SHARED_SECRET ausente no ambiente'); process.exitCode = 1; return; }
 
   const respPending = await fetch(`${WORKER_BASE}/render-jobs/pending`, {
     headers: { Authorization: `Bearer ${secret}` },

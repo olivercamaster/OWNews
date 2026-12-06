@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Ingestão do Radar Offshore (VPS, crontab). Uso:
+ * Ingestão do Radar Offshore (GitHub Actions, radar-ingestao.yml, acionado pela Cloudflare). Uso:
  *   node ingestao/run.mjs              → baixa, valida, normaliza e envia ao worker
  *   node ingestao/run.mjs --seco       → tudo, menos o envio (gera state/saida/*.json)
  *   node ingestao/run.mjs --so-noticias → reaproveita as bases e só refaz notícias relacionadas
