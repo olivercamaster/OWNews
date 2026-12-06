@@ -2726,7 +2726,7 @@ async function avaliarSaudeOffVoos(env) {
   };
 }
 
-/* Radar Offshore (05/11/2026): a ingestão roda no VPS (crontab) — de 31/10 a 04/11 o cron simplesmente
+/* Radar Offshore (05/11/2026; desde 28/11 no GitHub Actions, acionado pela Cloudflare): de 31/10 a 04/11 o agendamento simplesmente
    não existia e ninguém viu. Aqui: quando o snapshot foi gerado (última execução real) e a competência
    dos dados (mês de produção da ANP). > 30 h sem snapshot novo = desatualizado. */
 async function avaliarRadarOffshore() {
@@ -3099,6 +3099,14 @@ function calcularSaudeEditorial({ agora, artigos, gate, automacao, tecnicas }) {
     if (fontesErro.length) { status = 'AMARELO'; motivos.push('fonte com erro: ' + fontesErro.join(', ')); }
     if (tecnicas && tecnicas.pendentes && tecnicas.mais_antiga_h >= 6) { status = 'AMARELO'; motivos.push(tecnicas.pendentes + ' pauta(s) em falha técnica há ' + Math.round(tecnicas.mais_antiga_h) + 'h'); }
     if (tecnicas && tecnicas.esgotadas_24h) { status = 'AMARELO'; motivos.push(tecnicas.esgotadas_24h + ' pauta(s) desistida(s) por falha técnica repetida em 24h'); }
+  }
+  // 06/12/2026: a Offshore Energy respondeu HTTP 429 em 100% das execuções por 8 dias e o painel ficou verde
+  // ("sem pauta"). Fonte sem nenhum dado e com erro na janela inteira de 24 h é alerta, não silêncio editorial.
+  const errosFonte24 = g24.ultimo_erro_fonte || {};
+  const semDados24 = Object.keys(errosFonte24).filter((f) => !(g24.fontes || {})[f] && !/^DESATIVADO/.test(String((errosFonte24[f] || {}).erro || '')));
+  if (semDados24.length) {
+    if (status === 'VERDE') status = 'AMARELO';
+    motivos.push('FONTE SEM DADOS EM 24 h: ' + semDados24.map((f) => f + ' (' + String(errosFonte24[f].erro || '').slice(-40) + ')').join(', '));
   }
   const mix = diagnosticarMix(artigos, agora);
   if (mix.estado !== 'ok' && status === 'VERDE') { status = 'AMARELO'; }
@@ -4638,7 +4646,7 @@ function dicasReescritaIA(motivos) {
   const m = String(motivos || '');
   return BUDDY_IA_DICAS_REESCRITA.filter(([re]) => re.test(m)).map(([, d]) => '- ' + d).join('\n');
 }
-const SINAL_OFFSHORE_FORTE = { test: (t) => /\b(offshore|plataformas?|fpsos?|sondas?|navios? de apoio|pr[ée]-sal|po[çc]os? (de petr|de g|explorat|produtor)|subsea|perfura[çc][ãa]o|águas profundas|ultraprofundas|plsvs?|psvs?|ahts|rovs?|concess[ãa]o (de|do|dos) campos?)\b/i.test(t) || /\b(Polo|POLO|Campos?|CAMPOS?|Bloco|BLOCO|Bacia|BACIA) (de |do |da )?[A-ZÀ-Ú]/.test(t) };
+const SINAL_OFFSHORE_FORTE = { test: (t) => /\b(offshore|plataformas?|fpsos?|sondas?|navios? de apoio|pr[ée]-sal|po[çc]os? (de petr|de g|explorat|produtor)|subsea|perfura[çc][ãa]o|águas profundas|ultraprofundas|plsvs?|psvs?|ahts|rovs?|concess[ãa]o (de|do|dos) campos?|produ[çc][ãa]o (de|do) (petr[óo]leo|[óo]leo|g[áa]s)|barris|boe)\b/i.test(t) || /\b(Polo|POLO|Campos?|CAMPOS?|Bloco|BLOCO|Bacia|BACIA) (de |do |da )?[A-ZÀ-Ú]/.test(t) };
 async function gerarCamadaEditorialIA(env, artigo, materialFonte, tentativa, opcoes) {
   if (!BUDDY_IA_ATIVO || !env || !env.AI) return { ok: false, erro: 'ia_indisponivel' };
   const t = tentativa || 1;
