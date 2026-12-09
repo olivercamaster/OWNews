@@ -268,6 +268,16 @@ const FONTES_REGISTRY = [
     dominio: "marinetechnologynews.com", tipo: "imprensa", categoria: "imprensa internacional (subsea/tecnologia marinha)", pais: "US", idioma: "en",
     prioridade: "media", confiabilidade: "imprensa especializada — não é fonte primária", metodo_coleta: "RSS",
     endpoint: MARINE_TECH_NEWS_FEED_URL, grupo: "E", imagem_permitida: false, fonte_primaria: false
+  },
+  {
+    id: "oe_digital", nome: "OE Digital", dominio: "oedigital.com", tipo: "imprensa", categoria: "imprensa internacional especializada em offshore (Offshore Engineer)", pais: "US", idioma: "en",
+    prioridade: "alta", confiabilidade: "imprensa especializada — não é fonte primária", metodo_coleta: "RSS",
+    endpoint: OE_DIGITAL_FEED_URL, grupo: "D", imagem_permitida: false, fonte_primaria: false
+  },
+  {
+    id: "world_oil", nome: "World Oil", dominio: "worldoil.com", tipo: "imprensa", categoria: "imprensa internacional de petróleo e gás", pais: "US", idioma: "en",
+    prioridade: "media", confiabilidade: "imprensa especializada — não é fonte primária", metodo_coleta: "RSS",
+    endpoint: WORLD_OIL_FEED_URL, grupo: "D", imagem_permitida: false, fonte_primaria: false
   }
 ];
 
@@ -730,6 +740,8 @@ export default {
       return executarTeste(() => coletarMegaWhat(env));
     }
 
+    if (url.pathname === "/run-oe-digital") return executarTeste(() => coletarOEDigital(env));
+    if (url.pathname === "/run-world-oil") return executarTeste(() => coletarWorldOil(env));
     if (url.pathname === "/run-offshore-energy") {
       return executarTeste(() => coletarOffshoreEnergy(env));
     }
@@ -1404,6 +1416,16 @@ async function executarAtualizacaoInternacional(env) {
     resultados.offshore_energy = await comSaldoFonte(env, "offshore_energy", () => coletarOffshoreEnergy(env));
   } catch (erro) {
     resultados.offshore_energy = { ok: false, erro: erro.message };
+  }
+  try {
+    resultados.oe_digital = await comSaldoFonte(env, "oe_digital", () => coletarOEDigital(env));
+  } catch (erro) {
+    resultados.oe_digital = { ok: false, erro: erro.message };
+  }
+  try {
+    resultados.world_oil = await comSaldoFonte(env, "world_oil", () => coletarWorldOil(env));
+  } catch (erro) {
+    resultados.world_oil = { ok: false, erro: erro.message };
   }
 
   return {
@@ -2184,6 +2206,30 @@ async function coletarMarineTechnologyNews(env) {
     .slice(0, 10);
 
   return processarNoticiasComDedupe(env, "Marine Technology News", noticias, { brutos: brutos.length });
+}
+
+/* OE Digital (Offshore Engineer) e World Oil (09/12/2026): imprensa internacional especializada com RSS aberto, para
+   cobrir a madrugada brasileira (a Home ficava ~20 h sem nada novo) e substituir a Offshore Energy, que responde 429
+   desde 29/11. As duas também publicam negócio em terra nos EUA ("US$ 1,2 bi" passa no filtro de grande evento): antes
+   da seleção normal, o título precisa ter ativo offshore, Brasil, empresa do setor offshore ou tema do trabalhador. */
+const OE_DIGITAL_FEED_URL = "https://www.oedigital.com/rss";
+const WORLD_OIL_FEED_URL = "https://www.worldoil.com/rss?feed=news";
+const tituloOffshoreEn = (t) => SEL_BRASIL.test(t) || SEL_ATIVO_OG.test(t) || SEL_ATIVO_OG2.test(t) || SEL_EMPRESA_BR.test(t) || SEL_TRABALHADOR.test(t);
+async function coletarOEDigital(env) {
+  validarAmbiente(env);
+  const brutos = extrairItensRSSGenerico(await baixarPagina(OE_DIGITAL_FEED_URL), "OE Digital");
+  const noticias = brutos.filter((item) => tituloOffshoreEn(item.title)).slice(0, 10);
+  return processarNoticiasComDedupe(env, "OE Digital", noticias, { brutos: brutos.length });
+}
+async function coletarWorldOil(env) {
+  validarAmbiente(env);
+  // O RSS da World Oil não traz pubDate: a data está na própria URL (/news/2026/12/9/...).
+  const brutos = extrairItensRSSGenerico(await baixarPagina(WORLD_OIL_FEED_URL), "World Oil").map((item) => {
+    const m = !item.publishedAt && String(item.url || '').match(/\/news\/(\d{4})\/(\d{1,2})\/(\d{1,2})\//);
+    return m ? Object.assign({}, item, { publishedAt: `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}T12:00:00Z` }) : item;
+  });
+  const noticias = brutos.filter((item) => tituloOffshoreEn(item.title)).slice(0, 10);
+  return processarNoticiasComDedupe(env, "World Oil", noticias, { brutos: brutos.length });
 }
 
 async function coletarNoticiasMacae(_env) {
@@ -3566,7 +3612,7 @@ const LIMIAR_SIMILARIDADE_DUPLICATA_FONTE_SECUNDARIA = 0.2;
    neurons/dia free-tier Cloudflare. */
 
 const FONTES_IDIOMA_EN = new Set([
-  "Offshore Energy", "Marine Technology News", "Transocean", "SBM Offshore"
+  "Offshore Energy", "Marine Technology News", "Transocean", "SBM Offshore", "OE Digital", "World Oil"
 ]);
 
 /* Precisa traduzir? Fonte 100% em inglês: tudo que não for claramente PT
@@ -5268,7 +5314,7 @@ async function listarMemoriaPautas(env) {
    portal), ou passaram muitas horas sem nenhuma matéria brasileira/indexável. Também mede
    imagem: publicação sem imagem própria vai para o fallback institucional. */
 const LIGACAO_BRASIL_PT = /\bbrasil|brasileir|petrobras|\banp\b|pr[ée]-sal|bacia (de |do |potiguar)(campos|santos|esp[ií]rito santo|sergipe|foz)|margem equatorial|foz do amazonas|maca[ée]|rio de janeiro|niter[óo]i|b[úu]zios|\bmero\b|\bprio\b|\bppsa\b|amap[áa]/i;
-const FONTES_INTERNACIONAIS_NOMES = new Set(['Offshore Energy', 'Marine Technology News', 'Transocean', 'SBM Offshore']);
+const FONTES_INTERNACIONAIS_NOMES = new Set(['Offshore Energy', 'Marine Technology News', 'Transocean', 'SBM Offshore', 'OE Digital', 'World Oil']);
 function diagnosticarMix(proprias, agora) {
   const ord = (proprias || []).filter((a) => a.buddy_source === 'ownews').slice().sort((a, b) => new Date(b.created_at || b.published_at) - new Date(a.created_at || a.published_at));
   const brasileira = (a) => !FONTES_INTERNACIONAIS_NOMES.has(a.image_credit) || LIGACAO_BRASIL_PT.test(String(a.title || ''));
