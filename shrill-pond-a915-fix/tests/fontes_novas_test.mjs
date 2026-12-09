@@ -10,7 +10,7 @@ const PORTAL = fs.readFileSync(new URL('../../producao-ownews-git/worker.js', im
 let W;
 before(async () => {
   let src = SRC.replace(/^const ([A-Z_0-9]+) = /gm, 'var $1 = ');
-  src += '\nexport { coletarOEDigital, coletarWorldOil, FONTES_IDIOMA_EN, FONTES_INTERNACIONAIS_NOMES };\n';
+  src += '\nexport { coletarOEDigital, coletarWorldOil, FONTES_IDIOMA_EN, FONTES_INTERNACIONAIS_NOMES, escolherDataEditorial };\n';
   src = src.replace('async function processarNoticiasComDedupe(', 'async function processarNoticiasComDedupe(...a) { return globalThis.__PROC(...a); }\nasync function __procOriginal(');
   const f = path.join(os.tmpdir(), `fontesnovas-${process.pid}.mjs`);
   fs.writeFileSync(f, src);
@@ -51,4 +51,12 @@ test('as fontes novas são internacionais em inglês no coletor e no portal (ín
   assert.match(PORTAL, /HOSTS_IMG_PROXY = \/[^\n]*oedigital\\\.com\|worldoil\\\.com/);
   assert.match(SRC, /resultados\.oe_digital = await comSaldoFonte\(env, "oe_digital"/);
   assert.match(SRC, /resultados\.world_oil = await comSaldoFonte\(env, "world_oil"/);
+});
+
+test('data: fuso rotulado errado na página (horas cheias, mesmos min:s) → vale o RSS; demais casos, a página', () => {
+  assert.equal(W.escolherDataEditorial('2026-12-09T09:11:31.000Z', '2026-12-09T14:11:31.000Z'), '2026-12-09T14:11:31.000Z', 'OE Digital real');
+  assert.equal(W.escolherDataEditorial('2026-12-09T09:11:31.000Z', '2026-12-09T09:40:02.000Z'), '2026-12-09T09:11:31.000Z', 'diferença que não é fuso');
+  assert.equal(W.escolherDataEditorial('2026-12-08T15:20:10Z', '2026-12-08T12:00:00Z'), '2026-12-08T15:20:10Z', 'RSS sem hora própria (World Oil, URL)');
+  assert.equal(W.escolherDataEditorial(null, '2026-12-09T14:11:31Z'), '2026-12-09T14:11:31Z');
+  assert.equal(W.escolherDataEditorial('2026-12-09T09:11:31Z', null), '2026-12-09T09:11:31Z');
 });

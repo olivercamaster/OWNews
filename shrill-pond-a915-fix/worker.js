@@ -2215,6 +2215,17 @@ async function coletarMarineTechnologyNews(env) {
 const OE_DIGITAL_FEED_URL = "https://www.oedigital.com/rss";
 const WORLD_OIL_FEED_URL = "https://www.worldoil.com/rss?feed=news";
 const tituloOffshoreEn = (t) => SEL_BRASIL.test(t) || SEL_ATIVO_OG.test(t) || SEL_ATIVO_OG2.test(t) || SEL_EMPRESA_BR.test(t) || SEL_TRABALHADOR.test(t);
+/* 09/12/2026: a página da OE Digital (e da Marine Technology News, mesmo grupo) marca a hora dos EUA como se fosse
+   UTC ("09:11:31Z" para um item que o RSS dá como "14:11:31 Z"): a matéria entrava 5 h mais velha. Diferença de horas
+   cheias, com os mesmos minutos e segundos, é rótulo de fuso errado — vale a data do RSS. Só quando o RSS tem hora
+   própria (não a meia-noite/meio-dia sintéticos de quem só tem dia). */
+function escolherDataEditorial(daPagina, doRss) {
+  if (!daPagina || !doRss) return daPagina || doRss;
+  const p = new Date(daPagina).getTime(), r = new Date(doRss).getTime();
+  if (!Number.isFinite(p) || !Number.isFinite(r) || r % 3600000 === 0) return daPagina;
+  const dif = Math.abs(r - p);
+  return dif >= 3600000 && dif <= 14 * 3600000 && dif % 3600000 === 0 ? doRss : daPagina;
+}
 async function coletarOEDigital(env) {
   validarAmbiente(env);
   const brutos = extrairItensRSSGenerico(await baixarPagina(OE_DIGITAL_FEED_URL), "OE Digital");
@@ -5969,7 +5980,7 @@ async function processarNoticias(env, fonte, noticias, contexto = {}) {
       reservado = custo;
       gasto.n++;
       const detalhes = await lerNoticia(item.url, fonte);
-      let dataEditorial = detalhes.publishedAt || item.publishedAt;
+      let dataEditorial = escolherDataEditorial(detalhes.publishedAt, item.publishedAt);
       if (!dataEditorial || !Number.isFinite(new Date(dataEditorial).getTime())) {
         resultado.rejeitadas_data++;
         throw new Error("ERRO_DATA: fonte sem data editorial verificável");
