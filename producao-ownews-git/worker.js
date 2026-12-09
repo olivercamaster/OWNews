@@ -158,7 +158,7 @@ const ACONTECEU_SECUNDARIAS = ACONTECEU_NOTICIAS_VISIVEIS - 1;
 /* 05/12/2026: a bordo, a rede da plataforma deixava passar ownews.com.br e não as fotos dos sites das fontes (Home
    inteira sem imagem). Foto de fonte conhecida passa a ser entregue pelo próprio domínio (/img, cache de 7 dias na
    Cloudflare); host fora da lista segue com a URL original. Não é proxy aberto: só estes hosts e só imagem. */
-const HOSTS_IMG_PROXY = /(^|\.)(eixos\.com\.br|offshore-energy\.biz|petronoticias\.com\.br|marinetechnologynews\.com|megawhat\.uol\.com\.br|megawhat\.energy|sindipetronf\.org\.br|portosenavios\.com\.br|petrobras\.com\.br|gov\.br|ebc\.com\.br|fup\.org\.br|sbmoffshore\.com|noticiasmacae\.com)$/;
+const HOSTS_IMG_PROXY = /(^|\.)(eixos\.com\.br|offshore-energy\.biz|petronoticias\.com\.br|marinetechnologynews\.com|oedigital\.com|worldoil\.com|megawhat\.uol\.com\.br|megawhat\.energy|sindipetronf\.org\.br|portosenavios\.com\.br|petrobras\.com\.br|gov\.br|ebc\.com\.br|fup\.org\.br|sbmoffshore\.com|noticiasmacae\.com)$/;
 function viaOWNews(src) { try { const u = new URL(src); return u.protocol === 'https:' && HOSTS_IMG_PROXY.test(u.hostname) ? '/img?u=' + encodeURIComponent(src) : src; } catch (e) { return src; } }
 const HOME_SUB_RESERVA = 'Sem nova pauta offshore relevante nas últimas 24 h — as notícias mais recentes, com a data real.';
 // Home 3.0: resumo institucional da fonte nunca vira deck (Home, /noticia).
@@ -3900,7 +3900,7 @@ function classificar(n){
    checados antes de operações/mercado (mais genéricos), que são
    checados antes de energia; BRASIL é o fallback (a esmagadora maioria
    do conteúdo é sobre o setor no Brasil). */
-const FONTES_INTERNACIONAIS = new Set(['Transocean', 'SBM Offshore', 'Offshore Energy', 'Marine Technology News']);
+const FONTES_INTERNACIONAIS = new Set(['Transocean', 'SBM Offshore', 'Offshore Energy', 'Marine Technology News', 'OE Digital', 'World Oil']);
 const PALAVRAS_CARREIRAS = [
   // "oportunidade(s)" deliberadamente FORA (achado ao vivo 2026-09-19):
   // homógrafo real, bate em "oportunidades de negócio/mercado" tanto
@@ -5376,7 +5376,7 @@ function classificarImagemServidor(artigo) {
    (mesma ordem/vocabulário) — mantidas em paralelo porque uma roda no
    navegador (dentro do template da Home) e a outra aqui, na renderização
    server-side da página de artigo/"leia também"/busca. */
-const FONTES_INTERNACIONAIS_SERVIDOR = new Set(['Transocean', 'SBM Offshore', 'Offshore Energy', 'Marine Technology News']);
+const FONTES_INTERNACIONAIS_SERVIDOR = new Set(['Transocean', 'SBM Offshore', 'Offshore Energy', 'Marine Technology News', 'OE Digital', 'World Oil']);
 const PALAVRAS_CARREIRAS_SERVIDOR = [
   // "oportunidade(s)" fora de propósito — mesmo achado do classificador
   // client-side (homógrafo com "oportunidade de negócio/mercado").
@@ -6245,7 +6245,7 @@ function classificarIndexacaoNoticia(artigo, camada) {
 /* Índice de busca (AdSense — baixo valor, 31/10/2026): nota de fonte internacional em inglês sem nenhuma
    ligação com o Brasil (161 de 568 no levantamento) é tradução/adaptação sem valor próprio para o público
    do OWNews. Continua publicada (página, Home, Buddy), mas fica fora do índice e dos sitemaps. */
-const FONTES_INTERNACIONAIS_EN = new Set(['Offshore Energy', 'Marine Technology News', 'Transocean', 'SBM Offshore']);
+const FONTES_INTERNACIONAIS_EN = new Set(['Offshore Energy', 'Marine Technology News', 'Transocean', 'SBM Offshore', 'OE Digital', 'World Oil']);
 const LIGACAO_BRASIL = /\bbrasil|brasileir|petrobras|\banp\b|pr[ée]-sal|bacia (de |do |potiguar)(campos|santos|esp[ií]rito santo|sergipe|foz)|margem equatorial|foz do amazonas|maca[ée]|rio de janeiro|niter[óo]i|b[úu]zios|\bmero\b|\bprio\b|\bppsa\b|sapinho[áa]|\blibra\b|\btupi\b|guanabara|amap[áa]/i;
 /* AdSense — baixo valor (15/11/2026): o índice fica com o que é do escopo offshore (E&P, plataformas, apoio
    marítimo, leilões de áreas, segurança operacional, trabalho embarcado). Varejo de combustíveis, subsídios,
@@ -12081,7 +12081,7 @@ function renderOffshoreAgora(){
     'var PALAVRAS_CARREIRAS=["vaga","vagas","emprego","empregos","contratação","contratacao","greve","assembleia","assembléia","sindicato","sindical","contraproposta","termo aditivo","acordo coletivo","convenção coletiva","convencao coletiva"];' +
     'var PALAVRAS_CONTRATOS=["contrato","contratos","adjudicação","adjudicacao","firma contrato","assina contrato","afretamento","afretado","afretada"];' +
     'var PALAVRAS_ENERGIA=["combustível","combustivel","combustíveis","combustiveis","gasolina","diesel","etanol","glp","biocombustível","biocombustivel","biodiesel","hidrogênio","hidrogenio","transição energética","transicao energetica","matriz energética","matriz energetica","biometano"];' +
-    'var FONTES_INTERNACIONAIS=["Transocean","SBM Offshore","Offshore Energy","Marine Technology News"];' +
+    'var FONTES_INTERNACIONAIS=["Transocean","SBM Offshore","Offshore Energy","Marine Technology News","OE Digital","World Oil"];' +
     // Editoria visível (2026-09-19, sem propaganda de fonte — ver cardTexto):
     // mesma ordem de prioridade do classificador principal da Home.
     materiaInternacional.toString() + selecionarGiroOA.toString() + quandoBrtOA.toString() +
@@ -12814,7 +12814,7 @@ function scriptBuscaGlobal() {
     'var PALAVRAS_OPERACOES_B=["plataforma","navio-plataforma","fpso","sonda","poço","poco","perfuração","perfuracao","descomissionamento","pré-sal","pre-sal","margem equatorial","búzios","buzios","campo","águas profundas","aguas profundas","uep","mero","tupi"];' +
     'var PALAVRAS_MERCADO_B=["royalties","participação especial","participacao especial","licitação","licitacao","leilão","leilao","concessão","concessao","oferta permanente","bloco","bacia","gás natural","gas natural","eólica offshore","eolica offshore","exportação","exportacao","hidrocarbonetos","gasoduto","mercado"];' +
     'var PALAVRAS_ENERGIA_B=["combustível","combustivel","combustíveis","combustiveis","gasolina","diesel","etanol","glp","biocombustível","biocombustivel","biodiesel","hidrogênio","hidrogenio","transição energética","transicao energetica","matriz energética","matriz energetica","biometano"];' +
-    'var FONTES_INTERNACIONAIS_B=["Transocean","SBM Offshore","Offshore Energy","Marine Technology News"];' +
+    'var FONTES_INTERNACIONAIS_B=["Transocean","SBM Offshore","Offshore Energy","Marine Technology News","OE Digital","World Oil"];' +
     materiaInternacional.toString() +
     'function editoriaDe(n){if(n&&materiaInternacional((n.title||"")+" "+(n.summary||""),FONTES_INTERNACIONAIS_B.indexOf(n.image_credit)!==-1))return "INTERNACIONAL";var t=((n.title||"")+" "+(n.summary||"")).toLowerCase();for(var i=0;i<PALAVRAS_CARREIRAS.length;i++){if(t.indexOf(PALAVRAS_CARREIRAS[i])!==-1)return "CARREIRAS";}for(var i2=0;i2<PALAVRAS_CONTRATOS.length;i2++){if(t.indexOf(PALAVRAS_CONTRATOS[i2])!==-1)return "CONTRATOS";}for(var i3=0;i3<PALAVRAS_OPERACOES_B.length;i3++){if(t.indexOf(PALAVRAS_OPERACOES_B[i3])!==-1)return "OPERAÇÕES";}for(var j=0;j<PALAVRAS_MERCADO_B.length;j++){if(t.indexOf(PALAVRAS_MERCADO_B[j])!==-1)return "MERCADO";}for(var k=0;k<PALAVRAS_ENERGIA_B.length;k++){if(t.indexOf(PALAVRAS_ENERGIA_B[k])!==-1)return "ENERGIA";}return "BRASIL";}' +
     'function render(lista){' +
