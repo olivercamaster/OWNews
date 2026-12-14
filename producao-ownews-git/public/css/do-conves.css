@@ -1,0 +1,76 @@
+/* Do Convés: editoria autoral do OWNews. Tokens próprios (cobre = só assinatura
+   editorial); o resto reaproveita os tokens do site, que já invertem no tema claro. */
+:root{--dc-cobre:#c49a5e;--dc-ardosia:#7f98ab;--dc-leitura:#e8eef3}
+html[data-theme="light"]{--dc-cobre:#8a5e2c;--dc-ardosia:#4d6678;--dc-leitura:#12202c}
+.dc-marca,.dc-eyebrow{font-family:var(--ui);font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dc-cobre)}
+.dc-ass{font-family:var(--editorial);font-size:15px;color:var(--dc-ardosia)}
+.dc-meta{font-family:var(--ui);font-size:12.5px;font-weight:500;color:var(--muted);margin:0}
+.dc-meta b{color:var(--white);font-weight:600}
+
+/* ---------- Home ---------- */
+.dc-home{margin:34px 0 30px;padding:22px 0 26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
+.dc-home:before{content:"";position:absolute;left:0;top:-2px;width:56px;height:3px;background:var(--dc-cobre)}
+.dc-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:18px}
+.dc-top a.dc-marca{text-decoration:none}
+.dc-home h2,.dc-home h3{font-family:var(--editorial);color:var(--white);margin:0;letter-spacing:-.012em;line-height:1.1}
+.dc-home h2,.dc-home h3{margin-top:10px}
+.dc-home h2 a,.dc-home h3 a{color:inherit;text-decoration:none}
+.dc-home h2 a:hover,.dc-home h3 a:hover{text-decoration:underline;text-decoration-color:var(--dc-cobre);text-underline-offset:5px}
+.dc-fina{font-family:var(--editorial);font-size:17px;line-height:1.5;color:var(--muted);margin:12px 0 0}
+.dc-cita{margin:0;padding:2px 0 2px 20px;border-left:3px solid var(--dc-cobre);font-family:var(--editorial);font-weight:500;font-size:clamp(21px,3.4vw,28px);line-height:1.3;color:var(--white)}
+.dc-cita small{display:block;margin-top:10px;font-family:var(--ui);font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.dc-ler{display:inline-block;margin-top:18px;font-family:var(--ui);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-dim);text-decoration:none}
+.dc-ler:hover{color:var(--white)}
+.dc-todos{display:inline-block;margin-top:22px;font-family:var(--ui);font-weight:800;font-size:13px;letter-spacing:.06em;color:var(--cyan-dim);text-decoration:none}
+.dc-n1{display:grid;gap:22px}
+.dc-n1 h2{font-size:clamp(32px,8.4vw,52px)}
+.dc-n2,.dc-n3{display:grid;gap:26px}
+.dc-n2 h3,.dc-n3 .dc-a1 h3{font-size:clamp(26px,6.6vw,36px)}
+.dc-n3 .dc-a2 h3,.dc-n3 .dc-a3 h3{font-size:22px}
+.dc-n3 .dc-a2,.dc-n3 .dc-a3{padding-top:20px;border-top:1px solid var(--line)}
+.dc-n2 .dc-fina,.dc-n3 .dc-a2 .dc-fina,.dc-n3 .dc-a3 .dc-fina{font-size:15.5px}
+@media(min-width:760px){
+  .dc-n1{grid-template-columns:1.35fr 1fr;gap:48px;align-items:center}
+  .dc-n2{grid-template-columns:1fr 1fr;gap:48px}
+  .dc-n2 .dc-a2{padding-left:48px;border-left:1px solid var(--line)}
+  .dc-n3{grid-template-columns:1.45fr 1fr;gap:0 44px}
+  .dc-n3 .dc-a1{grid-row:span 2}
+  .dc-n3 .dc-a2{padding-top:0;border-top:0}
+}
+
+/* ---------- Páginas e artigo ---------- */
+.dc-pg{max-width:880px;margin:0 auto}
+.dc-pg .dc-cab{padding:18px 0 26px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.dc-pg .dc-cab{background:none}
+.dc-pg .dc-cab h1{font-family:var(--editorial);font-weight:700;font-size:clamp(38px,10vw,64px);line-height:1.02;letter-spacing:-.02em;color:var(--white);margin:10px 0 8px}
+.dc-pg .dc-cab p{font-family:var(--editorial);font-size:18px;line-height:1.55;color:var(--muted);margin:10px 0 0;max-width:40rem}
+.dc-lista{list-style:none;margin:0;padding:0}
+.dc-lista li{padding:26px 0;border-bottom:1px solid var(--line)}
+.dc-lista h2{font-family:var(--editorial);font-weight:700;font-size:clamp(26px,6vw,36px);line-height:1.12;letter-spacing:-.012em;margin:8px 0 0}
+.dc-lista h2 a{color:var(--white);text-decoration:none}
+.dc-lista h2 a:hover{text-decoration:underline;text-decoration-color:var(--dc-cobre);text-underline-offset:5px}
+.dc-autor{margin:34px 0 8px;padding-top:20px;border-top:3px solid var(--dc-cobre);max-width:40rem}
+.dc-autor h2{font-family:var(--ui);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--dc-cobre);margin:0 0 10px}
+.dc-autor p{font-family:var(--editorial);font-size:17px;line-height:1.6;color:var(--white);margin:0 0 12px}
+.dc-trilha{list-style:none;margin:12px 0 0;padding:0;font-family:var(--ui);font-size:14px;color:var(--muted)}
+.dc-trilha li{display:flex;gap:14px;padding:7px 0;border-top:1px solid var(--line-hair)}
+.dc-trilha b{flex:0 0 78px;color:var(--dc-cobre);font-weight:700}
+.dc-art{max-width:40rem;margin:0 auto;padding-bottom:12px}
+.dc-art .dc-cab{padding:20px 0 6px}
+.dc-art h1{font-family:var(--editorial);font-weight:700;font-size:clamp(36px,9.4vw,58px);line-height:1.04;letter-spacing:-.02em;color:var(--white);margin:12px 0 0;text-wrap:balance}
+.dc-art .dc-fina{font-size:clamp(18px,4.6vw,21px);margin:16px 0 0}
+.dc-art .dc-meta{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.dc-corpo{margin-top:30px}
+.dc-corpo p{font-family:var(--editorial);font-size:clamp(18.5px,4.9vw,20.5px);line-height:1.72;color:var(--dc-leitura);margin:0 0 1.15em}
+.dc-corpo blockquote{margin:1.6em 0 1.7em;padding:4px 0 4px 20px;border-left:3px solid var(--dc-cobre);font-family:var(--editorial);font-weight:600;font-size:clamp(24px,6.4vw,31px);line-height:1.28;letter-spacing:-.008em;color:var(--white)}
+.dc-corpo p.dc-fecho{font-weight:700;color:var(--white);margin-top:1.6em;padding-top:1em;border-top:1px solid var(--line)}
+.dc-nota{margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line);font-family:var(--ui);font-size:13.5px;line-height:1.6;color:var(--muted)}
+.dc-bio{margin:22px 0 0;font-family:var(--ui);font-size:14.5px;line-height:1.55;color:var(--white)}
+.dc-bio b{font-weight:800}
+.dc-bio span{display:block;color:var(--muted);margin-top:2px}
+.dc-mais{margin-top:38px}
+.dc-mais h2{font-family:var(--ui);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--dc-cobre);margin:0 0 4px}
+.dc-links{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:8px}
+.dc-links span{font-family:var(--ui);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.dc-links a{font-family:var(--ui);font-weight:700;font-size:15px;color:var(--cyan-dim);text-decoration:none}
+.dc-links a:hover{color:var(--white)}
