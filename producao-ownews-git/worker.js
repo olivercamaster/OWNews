@@ -5727,6 +5727,12 @@ function blocoRadarNoticia(ctx) {
    processo (IA, checagens, limites) fica UMA vez em /politica-editorial.
    A URL original segue no banco (original_url), no JSON-LD (isBasedOn) e no
    arquivo interno da fonte; na página, só fonte primária ganha link. */
+/* E-mail editorial: PENDENTE — Oliver define o endereço (não inventar). Enquanto
+   vazio, nada é exibido; preenchido, aparece em Contato e Correções. */
+const EMAIL_EDITORIAL = '';
+function emailEditorialTexto() {
+  return EMAIL_EDITORIAL ? ' Também por e-mail: <a href="mailto:' + EMAIL_EDITORIAL + '">' + EMAIL_EDITORIAL + '</a>.' : '';
+}
 function blocoProvenienciaNoticia(artigo, camada) {
   let host = '';
   try { host = new URL(artigo.original_url).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
@@ -5745,7 +5751,7 @@ function blocoProvenienciaNoticia(artigo, camada) {
     '<p class="materia-fonte-nome">Fonte: <strong>' + nome + '</strong>' +
     (externo ? ' · <a href="' + escaparHTML(externo.url) + '" target="_blank" rel="noopener nofollow">' + externo.rotulo + '</a>' : '') + '</p>' +
     '<p>' + (ownews
-      ? 'Conteúdo elaborado pelo OWNews a partir das informações da fonte citada.'
+      ? 'Conteúdo elaborado pelo OWNews a partir das informações da fonte citada. Assinatura: <a href="/politica-editorial#autoria">Redação OWNews</a> (coleta, redação com apoio de IA e checagens automáticas; não é reportagem própria).'
       : 'Registro da pauta: esta página não tem texto editorial do OWNews.') + '</p>' +
     (correcao ? '<p class="materia-fonte-correcao"><strong>Correção (' + escaparHTML(formatarDataCurtaServidor(correcao.data)) + '):</strong> ' + escaparHTML(correcao.texto) + '</p>' : '') +
     '<p class="materia-fonte-meta">' + (publicado ? 'Publicado em ' + escaparHTML(publicado) + ' · ' : '') +
@@ -17248,7 +17254,7 @@ function renderContato() {
     '</div>' +
     '<div class="area-group" style="margin-top:8px">' +
     "<h2>Editorial e correções</h2>" +
-    '<p class="area-desc">Encontrou uma informação errada ou desatualizada em uma notícia, em um verbete do Explica ou em uma ficha do Radar Offshore? Mande o link e o que está errado pelo Instagram <a href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener">@ownewsbr</a> — corrigimos o quanto antes. Como tratamos erros está descrito na <a href="/correcoes">Política de Correções</a>.</p>' +
+    '<p class="area-desc">Encontrou uma informação errada ou desatualizada em uma notícia, em um verbete do Explica ou em uma ficha do Radar Offshore? Mande o link e o que está errado pelo Instagram <a href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener">@ownewsbr</a>.' + emailEditorialTexto() + ' Corrigimos o quanto antes. Como tratamos erros está descrito na <a href="/correcoes">Política de Correções</a>.</p>' +
     "</div>" +
     '<div class="area-group">' +
     '<p class="area-desc">Para agilizar uma correção, envie: o link da página, o trecho que está errado e, se possível, a fonte que mostra a informação correta. Correções relevantes ficam registradas na página de <a href="/correcoes">Correções</a>.</p>' +
@@ -17454,7 +17460,7 @@ function renderPoliticaEditorial() {
 
     '<div class="area-group" id="autoria">' +
     "<h2>Autoria</h2>" +
-    '<p class="area-desc">O conteúdo do OWNews é assinado institucionalmente como OWNews (OffshoreWorks). Não publicamos nomes de redatores fictícios nem perfis de "equipe" inventados. Quando houver autoria individual em um texto, ela será identificada com nome real.</p>' +
+    '<p class="area-desc"><strong>Redação OWNews</strong> é a assinatura das notícias: conteúdo elaborado a partir de fontes identificadas, com coleta automatizada, redação com apoio de inteligência artificial e checagens automáticas do OWNews (OffshoreWorks). Não significa reportagem própria nem revisão humana de cada nota, e não é uma equipe de jornalistas. Não publicamos nomes de redatores fictícios nem perfis de "equipe" inventados. A autoria individual é identificada com nome real e só existe onde a pessoa de fato escreveu: a editoria <a href="/do-conves">Do Convés</a> é de Oliver Camacam, que atua no offshore desde 2009; ele não assina as notícias automáticas.</p>' +
     "</div>" +
 
     '<div class="area-group" id="correcoes">' +
