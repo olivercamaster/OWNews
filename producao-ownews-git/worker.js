@@ -5765,6 +5765,7 @@ function blocoProvenienciaNoticia(artigo, camada) {
    próprio. Página thin continua acessível, mas fora do índice e da Home. */
 function ehMateriaThin(artigo, _camada) {
   if (!artigo || artigo.buddy_source !== MATERIA_OWNEWS) return true;
+  if (typeof DUPLICATAS_CONFIRMADAS !== 'undefined' && DUPLICATAS_CONFIRMADAS[artigo.id]) return true;
   const corpo = String(artigo.content || '').trim();
   return corpo.length < 320 || paragrafosCorpo(corpo).length < 2;
 }
@@ -6147,9 +6148,11 @@ function validarCorpoOWNews(corpo, artigo, buddy, impacto, opcoes) {
   }
   return { ok: m.length === 0, motivos: m };
 }
-/* Gate completo da matéria OWNews (geração, backfill e testes). Os três
-   blocos são obrigatórios: sem Buddy, sem impacto ou sem corpo válidos a
-   matéria não é publicada (editorial_incomplete). */
+/* Gate completo da matéria OWNews (geração, backfill e testes). Buddy e
+   corpo são obrigatórios. O impacto é OPCIONAL (16/12/2026): o prompt já
+   manda devolver impacto "" sem consequência concreta sustentada pela
+   matéria, mas o gate reprovava esse vazio — só passava a nota que
+   inventava impacto. Impacto presente continua passando pelo gate inteiro. */
 function validarMateriaOWNews(mat, artigo, fonte) {
   const f = String(fonte || '');
   const base = [artigo && artigo.title, artigo && artigo.summary, f].join(' ');
@@ -6157,7 +6160,7 @@ function validarMateriaOWNews(mat, artigo, fonte) {
   const impacto = mat && mat.why_it_matters ? sanearTextoPublicacao(mat.why_it_matters) : '';
   const corpo = mat && mat.corpo ? String(mat.corpo).split(/\n\s*\n/).map(sanearTextoPublicacao).filter(Boolean).join('\n\n') : '';
   const vb = buddy ? validarBuddyPublicavel(buddy, artigo, { fonte: f }) : { motivos: ['vazio'] };
-  const vi = impacto ? validarImpactoPublicavel(impacto, artigo, buddy, { fonte: f }) : { motivos: ['vazio'] };
+  const vi = impacto ? validarImpactoPublicavel(impacto, artigo, buddy, { fonte: f }) : { motivos: [] };
   const vc = validarCorpoOWNews(corpo, artigo, buddy, impacto, { fonte: f });
   const motivos = vb.motivos.map((x) => 'buddy:' + x)
     .concat(vi.motivos.map((x) => 'impacto:' + x), vc.motivos.map((x) => 'corpo:' + x));
@@ -6241,7 +6244,6 @@ function classificarIndexacaoNoticia(artigo, camada) {
   if (artigo.buddy_source !== MATERIA_OWNEWS) return { estado: 'EDITORIAL_INCOMPLETE', motivos: ['sem_materia_ownews'] };
   if (tituloEmIngles(titulo)) motivos.push('titulo_ingles');
   if (!camada || !camada.buddy_summary) motivos.push('sem_buddy_valido');
-  if (!camada || !camada.why_it_matters) motivos.push('sem_impacto_valido');
   if (!camada || !camada.corpo) motivos.push('sem_corpo_ownews');
   if (motivos.length) return { estado: 'EDITORIAL_INCOMPLETE', motivos };
   return { estado: 'INDEXABLE', motivos: [] };
@@ -6270,7 +6272,23 @@ function noticiaNoEscopo(titulo, texto) {
   const n = (c.match(ESCOPO_OFF) || []).length;
   return n >= 2 || (n >= 1 && (c.match(ESCOPO_APOIO) || []).length >= 2);
 }
+/* Duplicatas por FATO confirmadas por leitura (auditoria AdSense 16/12/2026): mesma notícia a partir de
+   outra fonte que o dedupe por evento do collector não pegou. duplicata → canônica (a mais completa/correta).
+   A rota /noticia responde 301 para a canônica e a duplicata sai do índice e dos sitemaps. Nada é apagado
+   do banco. Registro completo (motivo de cada par) em docs/ADSENSE-AUDITORIA-2026-12-16.md. */
+const DUPLICATAS_CONFIRMADAS = {
+  '4c8c7dd7-7154-43a5-a4f8-e87d6966a352': '8a7af7a0-8834-42aa-892c-da4d4239a3ce', // Albacora P-25/P-31
+  '8a06ba81-f0ba-439c-94d0-45c162dd4c42': '8a7af7a0-8834-42aa-892c-da4d4239a3ce', // Albacora (OE Digital)
+  '5f1c0e8a-95cb-40ac-afa9-0fe19b919d50': 'e8b4014c-57c0-4f99-9e01-1175842ed825', // fusão Constellation/Foresea
+  'f029a595-2a4a-4319-9b08-cd3894210a10': '7942ee2f-3455-4d16-bde0-607345f9105e', // ExxonMobil, 11º Leilão Spot
+  '9b79c9ec-bdfa-491d-a857-001b0e82d22e': 'd4c6d9ea-4cf1-4c43-8769-c34496fe049a', // Equinor+Galp, Rodocrosita
+  '13a1147e-249a-44c8-8b19-172b0c706471': 'a7fb4ca3-cc05-47b6-9cb4-4ad06262904c', // EPE, gás em Pelotas
+  '997c14fa-18f5-4ed0-9b59-ad2dbc5decdf': 'ea68f9ad-c14f-40b9-a622-15b31f7a3f74', // Morpho, 3ª descoberta
+  '5b5e64f9-8a60-4a55-88f5-92aedc3b6b72': '5327d7e4-4320-420b-953a-c32c09fbc26c', // Oeste de Jubarte
+  'f83ad146-14e8-44bf-9773-f217b1393de0': 'd2778353-34e2-4e80-8bd7-bc7517f9bb5e'  // Chambriard, gas release
+};
 function noticiaNoIndice(artigo, camada) {
+  if (artigo && DUPLICATAS_CONFIRMADAS[artigo.id]) return false;
   if (classificarIndexacaoNoticia(artigo, camada).estado !== 'INDEXABLE') return false;
   if (!noticiaNoEscopo(artigo.title, [camada && camada.corpo, camada && camada.buddy_summary].join(' '))) return false;
   if (!FONTES_INTERNACIONAIS_EN.has(artigo.image_credit)) return true;
@@ -17418,7 +17436,7 @@ function renderPoliticaEditorial() {
     '<ol class="hub-lista">' +
     '<li><strong>Pauta</strong> — software monitora um conjunto fixo de fontes: órgãos públicos, operadoras e empresas do setor, imprensa especializada do Brasil e do exterior e sindicatos.</li>' +
     '<li><strong>Seleção</strong> — cada item recebe uma pontuação automática de relevância para o offshore e de atualidade. O que está fora do setor é descartado, e o mesmo fato vindo de outra fonte não vira uma segunda nota no índice. O OWNews é brasileiro: de fontes estrangeiras, só viram nota os fatos com ligação com o Brasil, acidentes e temas do trabalhador offshore, grandes eventos do setor (descoberta, início de produção, decisão de investimento) e contratos de empresas com operação forte no Brasil. Nota internacional sem ligação com o Brasil continua publicada, mas não é destaque da Home nem entra nos índices de busca. O mesmo vale para nota de tema vizinho ao offshore (varejo de combustíveis, subsídios, biometano, tarifas de gás, portos, cotação diária do petróleo) e de agenda (assembleias, eventos, consultas públicas): fica acessível, mas fora do índice.</li>' +
-    '<li><strong>Redação</strong> — um modelo de inteligência artificial escreve, a partir do material da fonte e seguindo as regras do OWNews, os três blocos da nota: o Buddy resume, o texto e o impacto para o offshore. Fonte em inglês é lida e reescrita em português, não traduzida frase a frase.</li>' +
+    '<li><strong>Redação</strong> — um modelo de inteligência artificial escreve, a partir do material da fonte e seguindo as regras do OWNews, o Buddy resume e o texto da nota e, só quando a fonte sustenta uma consequência concreta, o bloco de impacto para o offshore; sem consequência concreta, a nota sai sem esse bloco. Fonte em inglês é lida e reescrita em português, não traduzida frase a frase.</li>' +
     '<li><strong>Checagens</strong> — antes de publicar, regras automáticas conferem cópia e paráfrase da fonte, números, nomes, idioma, frases genéricas e repetição entre os blocos (detalhes abaixo). Reprovou, não publica; quando a falha é só de redação, o texto é reescrito, num número pequeno e fixo de tentativas, e passa de novo pelas mesmas regras.</li>' +
     '<li><strong>Fidelidade à fonte</strong> — por último, o título, o Buddy resume, o texto e o impacto são comparados com a fonte, não entre si: regras automáticas procuram inversões (oferta × demanda, alta × queda, previsto × realizado, confirmado × não confirmado, milhão × bilhão) e um segundo modelo confere cada afirmação, número, nome e atribuição. Contradição ou afirmação sem apoio na fonte bloqueia a publicação; se essa checagem falhar, a nota também não sai. Instagram e Telegram usam os mesmos textos já conferidos. Fidelidade vem antes de velocidade.</li>' +
     '<li><strong>Contexto e imagem</strong> — quando a nota cita uma unidade, um campo ou um operador do <a href="/radar-offshore">Radar Offshore</a>, a página mostra os dados públicos da ANP sobre eles (operador, bacia, produção do último mês), escolhidos automaticamente pelo nome citado no título ou na primeira frase — sem relação clara, não há bloco. Quando a fonte é um órgão oficial, há link para o comunicado original. A foto da fonte só é usada se for uma foto de verdade (testamos tamanho e formato); senão, a nota usa a capa editorial do OWNews, que não representa o fato.</li>' +
@@ -17435,7 +17453,7 @@ function renderPoliticaEditorial() {
 
     '<div class="area-group" id="fontes">' +
     "<h2>Fontes e atribuição</h2>" +
-    '<p class="area-desc">A fonte é matéria-prima factual; a nota publicada é do OWNews. <strong>O OWNews não republica o texto das matérias de terceiros.</strong> Para cada notícia selecionada, o OWNews escreve três blocos próprios a partir dos fatos da fonte: o <strong>Buddy resume</strong> (o que aconteceu, em poucas palavras), o <strong>texto da nota</strong> (fatos e contexto, organizados e redigidos pelo OWNews) e <strong>O que isso impacta para o offshore</strong>. O texto coletado da fonte é guardado internamente só para produção, conferência e auditoria — não é exibido ao leitor. Citação direta da fonte, quando usada, é curta, entre aspas e atribuída. Ao final de cada notícia, o rodapé "Fonte" diz quem publicou os fatos originalmente. Quando a fonte é primária (órgão público, operadora ou empresa citada) e há um comunicado ou documento específico, o rodapé traz o link para ele. Quando a fonte é outro veículo, citamos o nome do veículo; o endereço da matéria original fica registrado internamente, para auditoria, checagem e correções. O OWNews não faz apuração própria das notícias: quando um fato vem de uma fonte, a nota diz de onde veio — não se apresenta como reportagem própria. Imagens: quando a fonte oferece foto utilizável, ela aparece com crédito; quando não oferece (ou bloqueia a exibição em outros sites), usamos uma capa editorial genérica do OWNews, identificada como tal — nunca a foto de outra unidade ou navio como se fosse do fato. No Radar Offshore, todo dado técnico publicado (IMO, MMSI, dimensões, operador) tem fonte pública citada na própria ficha.</p>' +
+    '<p class="area-desc">A fonte é matéria-prima factual; a nota publicada é do OWNews. <strong>O OWNews não republica o texto das matérias de terceiros.</strong> Para cada notícia selecionada, o OWNews escreve blocos próprios a partir dos fatos da fonte: o <strong>Buddy resume</strong> (o que aconteceu, em poucas palavras), o <strong>texto da nota</strong> (fatos e contexto, organizados e redigidos pelo OWNews) e, quando há consequência concreta sustentada pela fonte, <strong>O que isso impacta para o offshore</strong>. O texto coletado da fonte é guardado internamente só para produção, conferência e auditoria — não é exibido ao leitor. Citação direta da fonte, quando usada, é curta, entre aspas e atribuída. Ao final de cada notícia, o rodapé "Fonte" diz quem publicou os fatos originalmente. Quando a fonte é primária (órgão público, operadora ou empresa citada) e há um comunicado ou documento específico, o rodapé traz o link para ele. Quando a fonte é outro veículo, citamos o nome do veículo; o endereço da matéria original fica registrado internamente, para auditoria, checagem e correções. O OWNews não faz apuração própria das notícias: quando um fato vem de uma fonte, a nota diz de onde veio — não se apresenta como reportagem própria. Imagens: quando a fonte oferece foto utilizável, ela aparece com crédito; quando não oferece (ou bloqueia a exibição em outros sites), usamos uma capa editorial genérica do OWNews, identificada como tal — nunca a foto de outra unidade ou navio como se fosse do fato. No Radar Offshore, todo dado técnico publicado (IMO, MMSI, dimensões, operador) tem fonte pública citada na própria ficha.</p>' +
     "</div>" +
 
     '<div class="area-group" id="producao-automatizada">' +
@@ -17445,7 +17463,7 @@ function renderPoliticaEditorial() {
 
     '<div class="area-group" id="buddy-te-explica">' +
     '<h2>Como cada nota é escrita e conferida</h2>' +
-    '<p class="area-desc"><strong>Buddy resume</strong> responde "em poucas palavras, o que aconteceu?" em 2 a 4 frases. <strong>O texto da nota</strong> reúne, em 2 a 5 parágrafos, o que aconteceu, quem está envolvido, onde, quando, números, estágio e próximo passo — só o que a fonte sustenta; fonte curta gera nota curta. <strong>O que isso impacta para o offshore</strong> explica por que o fato interessa a quem trabalha ou acompanha o setor (operação, campanha, cronograma, logística, fornecedores, produção, regulação); quando o efeito é indireto, a nota diz isso, sem especular sobre vagas, salários ou "oportunidades". Antes de publicar, regras automáticas conferem: nenhum trecho longo igual ao texto da fonte e nenhuma paráfrase colada a ela; todo número citado existe na fonte; frases completas, em português, sem restos de página; sem fórmulas genéricas ou de "texto de IA"; e os três blocos não repetem uns aos outros. Se qualquer bloco reprova, a notícia não é publicada. Quando a fonte não traz fatos suficientes para uma nota própria, a página antiga continua acessível só com título e link para a origem, fora dos buscadores. Textos escritos com IA podem conter imprecisões: a fonte está sempre identificada e erros podem ser reportados em <a href="/correcoes">Correções</a>.</p>' +
+    '<p class="area-desc"><strong>Buddy resume</strong> responde "em poucas palavras, o que aconteceu?" em 2 a 4 frases. <strong>O texto da nota</strong> reúne, em 2 a 5 parágrafos, o que aconteceu, quem está envolvido, onde, quando, números, estágio e próximo passo — só o que a fonte sustenta; fonte curta gera nota curta. <strong>O que isso impacta para o offshore</strong> explica por que o fato interessa a quem trabalha ou acompanha o setor (operação, campanha, cronograma, logística, fornecedores, produção, regulação); quando o efeito é indireto, a nota diz isso, sem especular sobre vagas, salários ou "oportunidades". Esse bloco não é obrigatório: se a fonte não sustenta uma consequência concreta, a nota sai sem ele, em vez de inventar uma. Antes de publicar, regras automáticas conferem: nenhum trecho longo igual ao texto da fonte e nenhuma paráfrase colada a ela; todo número citado existe na fonte; frases completas, em português, sem restos de página; sem fórmulas genéricas ou de "texto de IA"; e os blocos não repetem uns aos outros. Se qualquer bloco escrito reprova, a notícia não é publicada. Quando a fonte não traz fatos suficientes para uma nota própria, a página antiga continua acessível só com título e link para a origem, fora dos buscadores. Textos escritos com IA podem conter imprecisões: a fonte está sempre identificada e erros podem ser reportados em <a href="/correcoes">Correções</a>.</p>' +
     "</div>" +
 
     '<div class="area-group" id="conteudo-original">' +
@@ -17455,7 +17473,7 @@ function renderPoliticaEditorial() {
 
     '<div class="area-group" id="indexacao">' +
     "<h2>O que entra nos mecanismos de busca</h2>" +
-    '<p class="area-desc">Usamos uma regra única e automática, aplicada tanto à marcação de cada página quanto aos sitemaps. <strong>Notícias</strong>: só são indexáveis quando têm os três blocos do OWNews aprovados (Buddy resume, texto próprio e impacto para o offshore); as demais continuam acessíveis por link, com a fonte, mas marcadas com noindex, fora dos sitemaps e sem anúncios. <strong>Salários</strong>: a área está fora do ar enquanto é refeita com dados mais confiáveis; as páginas antigas continuam acessíveis por link, com noindex, fora dos sitemaps e dos menus. <strong>Funções, Radar, Empresas e Agenda</strong>: fichas com pouco conteúdo próprio ficam fora do índice até serem enriquecidas com informação verificável — nunca com texto genérico. Formulários (como o envio de eventos para a Agenda) não são indexados.</p>' +
+    '<p class="area-desc">Usamos uma regra única e automática, aplicada tanto à marcação de cada página quanto aos sitemaps. <strong>Notícias</strong>: só são indexáveis quando têm Buddy resume e texto próprio do OWNews aprovados, tratam de tema do escopo offshore e não repetem um fato já publicado a partir de outra fonte (nesse caso, só uma nota fica no índice e a repetida redireciona para ela); as demais continuam acessíveis por link, com a fonte, mas marcadas com noindex, fora dos sitemaps e sem anúncios. <strong>Salários</strong>: a área está fora do ar enquanto é refeita com dados mais confiáveis; as páginas antigas continuam acessíveis por link, com noindex, fora dos sitemaps e dos menus. <strong>Funções, Radar, Empresas e Agenda</strong>: fichas com pouco conteúdo próprio ficam fora do índice até serem enriquecidas com informação verificável — nunca com texto genérico. Formulários (como o envio de eventos para a Agenda) não são indexados.</p>' +
     "</div>" +
 
     '<div class="area-group" id="autoria">' +
@@ -23245,6 +23263,8 @@ export default {
       if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
         return pagina404();
       }
+      const canonicaDuplicata = DUPLICATAS_CONFIRMADAS[id.toLowerCase()];
+      if (canonicaDuplicata) return Response.redirect('https://ownews.com.br/noticia?id=' + canonicaDuplicata, 301);
 
       const supabaseUrl = 'https://awyowuhwkqfyhwgdpepp.supabase.co';
       const supabaseKey = 'sb_publishable_9cRatirjls8SQIoHdTUkLQ_8jt6psGt';

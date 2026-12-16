@@ -487,8 +487,10 @@ def _check_thin_noindex():
     expect_in("classificarIndexacaoNoticia(artigo, camadaEditorial)", bloco, "critério único na rota")
     expect_in("robots: robotsNoticia", w, "noindex fora de INDEXABLE")
     q = w.split("function classificarIndexacaoNoticia(artigo, camada)", 1)[1].split("\nfunction ", 1)[0]
-    for m in ("sem_buddy_valido", "sem_impacto_valido", "sem_corpo_ownews", "sem_materia_ownews", "material_insuficiente"):
+    for m in ("sem_buddy_valido", "sem_corpo_ownews", "sem_materia_ownews", "material_insuficiente"):
         expect_in(m, q, m)
+    # Impacto é opcional (16/12/2026): sem consequência concreta, sem seção — nunca critério de índice.
+    expect("sem_impacto_valido" not in q, "impacto não pode voltar a ser obrigatório para indexar")
 
 
 def _check_buddy_footer_fallback():

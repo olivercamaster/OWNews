@@ -207,10 +207,12 @@ test("publicado sem Buddy = não indexável", () => {
   const r = M.classificarIndexacaoNoticia(a, M.resolverCamadaEditorial(a));
   expect(r.estado === "EDITORIAL_INCOMPLETE", JSON.stringify(r));
 });
-test("publicado sem Impacto = não indexável", () => {
+test("publicado sem Impacto continua indexável (impacto é opcional: sem consequência concreta, sem seção)", () => {
   const a = Object.assign({}, MAT_OWNEWS, { why_it_matters: null });
-  const r = M.classificarIndexacaoNoticia(a, M.resolverCamadaEditorial(a));
-  expect(r.estado === "EDITORIAL_INCOMPLETE" && r.motivos.includes("sem_impacto_valido"), JSON.stringify(r));
+  const c = M.resolverCamadaEditorial(a);
+  const r = M.classificarIndexacaoNoticia(a, c);
+  expect(r.estado === "INDEXABLE", JSON.stringify(r));
+  expect(c && !c.why_it_matters, "sem impacto não pode virar seção");
 });
 test("publicado sem corpo OWNews = não indexável", () => {
   const a = Object.assign({}, MAT_OWNEWS, { content: "Uma frase só." });
@@ -260,9 +262,11 @@ test("corpo = texto integral da fonte é proibido (republicação)", () => {
 test("Buddy vazio / whitespace é inválido", () => {
   ["", "   ", null].forEach((b) => { const r = M.validarMateriaOWNews(Object.assign({}, MAT_OK, { buddy_summary: b }), ARTIGO_ANP, ARTIGO_ANP.content); expect(!r.ok && r.motivos.includes("buddy:vazio"), JSON.stringify(r.motivos)); });
 });
-test("Impacto vazio é inválido (obrigatório)", () => {
+test("Impacto vazio é aceito (opcional) e impacto especulativo continua reprovado", () => {
   const r = M.validarMateriaOWNews(Object.assign({}, MAT_OK, { why_it_matters: "" }), ARTIGO_ANP, ARTIGO_ANP.content);
-  expect(!r.ok && r.motivos.includes("impacto:vazio"), JSON.stringify(r.motivos));
+  expect(r.ok && !r.why_it_matters, JSON.stringify(r.motivos));
+  const r2 = M.validarMateriaOWNews(Object.assign({}, MAT_OK, { why_it_matters: "Não altera operações offshore; a ANP só divulgou os 5,851 milhões de boe/d de julho." }), ARTIGO_ANP, ARTIGO_ANP.content);
+  expect(!r2.ok, "impacto presente continua passando pelo gate inteiro");
 });
 test("corpo vazio ou de 1 parágrafo é inválido", () => {
   expect(M.validarMateriaOWNews(Object.assign({}, MAT_OK, { corpo: "" }), ARTIGO_ANP, ARTIGO_ANP.content).motivos.includes("corpo:vazio"));

@@ -393,7 +393,8 @@ await test("anti-paráfrase: limiar 0,3 (reescrita colada em fonte em português
 });
 await test("dedup de evento entre idiomas: Buddy >= 0,4 e corpo >= 0,4 (BP/TechnipFMC 21/10)", () => {
   const src = fs.readFileSync(SRC, "utf8");
-  expect(src.includes("return sb >= 0.6 || (sb >= 0.4 && !!r.content && simMin(camadaIA.corpo, r.content) >= 0.4);"));
+  expect(src.includes("if (sb >= 0.6) return true;") && src.includes("if (sb >= 0.4 && !!r.content && simMin(nova.content, r.content) >= 0.4) return true;"));
+  expect(src.includes("mesmoEventoRedigido(novaRedigida, r)"), "gêmea usa a regra com âncoras factuais (16/12/2026)");
   expect(/select=id,title,image_credit,original_url,buddy_summary,buddy_source,content&status=eq\.published/.test(src), "recentes sem content");
 });
 
