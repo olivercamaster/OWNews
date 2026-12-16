@@ -4407,9 +4407,11 @@ function validarCorpoOWNews(corpo, artigo, buddy, impacto, opcoes) {
   }
   return { ok: m.length === 0, motivos: m };
 }
-/* Gate completo da matéria OWNews (geração, backfill e testes). Os três
-   blocos são obrigatórios: sem Buddy, sem impacto ou sem corpo válidos a
-   matéria não é publicada (editorial_incomplete). */
+/* Gate completo da matéria OWNews (geração, backfill e testes). Buddy e
+   corpo são obrigatórios. O impacto é OPCIONAL (16/12/2026): o prompt já
+   manda devolver impacto "" sem consequência concreta sustentada pela
+   matéria, mas o gate reprovava esse vazio — só passava a nota que
+   inventava impacto. Impacto presente continua passando pelo gate inteiro. */
 function validarMateriaOWNews(mat, artigo, fonte) {
   const f = String(fonte || '');
   const base = [artigo && artigo.title, artigo && artigo.summary, f].join(' ');
@@ -4417,7 +4419,7 @@ function validarMateriaOWNews(mat, artigo, fonte) {
   const impacto = mat && mat.why_it_matters ? sanearTextoPublicacao(mat.why_it_matters) : '';
   const corpo = mat && mat.corpo ? String(mat.corpo).split(/\n\s*\n/).map(sanearTextoPublicacao).filter(Boolean).join('\n\n') : '';
   const vb = buddy ? validarBuddyPublicavel(buddy, artigo, { fonte: f }) : { motivos: ['vazio'] };
-  const vi = impacto ? validarImpactoPublicavel(impacto, artigo, buddy, { fonte: f }) : { motivos: ['vazio'] };
+  const vi = impacto ? validarImpactoPublicavel(impacto, artigo, buddy, { fonte: f }) : { motivos: [] };
   const vc = validarCorpoOWNews(corpo, artigo, buddy, impacto, { fonte: f });
   const motivos = vb.motivos.map((x) => 'buddy:' + x)
     .concat(vi.motivos.map((x) => 'impacto:' + x), vc.motivos.map((x) => 'corpo:' + x));
@@ -4501,7 +4503,6 @@ function classificarIndexacaoNoticia(artigo, camada) {
   if (artigo.buddy_source !== MATERIA_OWNEWS) return { estado: 'EDITORIAL_INCOMPLETE', motivos: ['sem_materia_ownews'] };
   if (tituloEmIngles(titulo)) motivos.push('titulo_ingles');
   if (!camada || !camada.buddy_summary) motivos.push('sem_buddy_valido');
-  if (!camada || !camada.why_it_matters) motivos.push('sem_impacto_valido');
   if (!camada || !camada.corpo) motivos.push('sem_corpo_ownews');
   if (motivos.length) return { estado: 'EDITORIAL_INCOMPLETE', motivos };
   return { estado: 'INDEXABLE', motivos: [] };
@@ -5723,6 +5724,44 @@ async function garantirBuddyIAPollerAtivo(env) {
 }
 /* ==== CAMADA IA 2.1: FIM ==== */
 
+/* Mesmo acontecimento depois da redação (gêmea). Regra original (2026-10-17):
+   Buddy >= 0,6, ou Buddy >= 0,4 E corpo >= 0,4. Auditoria de 16/12/2026:
+   8 pares reais do mesmo fato escaparam porque as redações divergem
+   (ExxonMobil/Búzios, Equinor+Galp/Rodocrosita, Morpho/FZA-M-59…). O que
+   eles têm em comum são ÂNCORAS FACTUAIS: números específicos (690 km²,
+   15,52%, 2.886 m) e códigos de unidade/bloco (P-77, FZA-M-59). Cláusula
+   nova, calibrada em 307 pares do acervo com zero falso positivo: Buddy
+   >= 0,4 com >= 2 âncoras em comum, ou Buddy >= 0,25 com título >= 0,5 e
+   >= 2 âncoras. Afrouxar só o limiar (0,38/0,38) foi descartado: casava
+   blocos diferentes do mesmo leilão. Anos e números de 1 dígito não contam. */
+function ancorasFato(m) {
+  const t = [m.title, m.buddy_summary, m.content].join(' ');
+  const s = new Set();
+  for (const x of t.match(/\b[PF]-?\s?\d{2,3}\b/gi) || []) s.add('P' + x.replace(/\D/g, ''));
+  for (const x of t.match(/\b[A-Z]{2,4}-[A-Z]-\d+\b/g) || []) s.add(x.toUpperCase());
+  for (const bruto of t.match(/\d+(?:[.,]\d+)*/g) || []) {
+    const x = bruto.replace(/[.,]/g, '');
+    if (x.length < 2) continue;
+    const n = Number(x);
+    if (n >= 2015 && n <= 2035) continue;
+    if (n <= 31 && x.length <= 2) continue;
+    s.add(x);
+  }
+  return s;
+}
+function mesmoEventoRedigido(nova, r) {
+  const simMin = (x, y) => Math.min(similaridadeTextos(x, y).contencao, similaridadeTextos(y, x).contencao);
+  const sb = simMin(nova.buddy_summary, r.buddy_summary);
+  if (sb >= 0.6) return true;
+  if (sb >= 0.4 && !!r.content && simMin(nova.content, r.content) >= 0.4) return true;
+  if (sb < 0.25) return false;
+  const an = ancorasFato(nova), ar = ancorasFato(r);
+  let comuns = 0;
+  for (const a of an) if (ar.has(a)) comuns++;
+  if (comuns < 2) return false;
+  return sb >= 0.4 || simMin(nova.title, r.title) >= 0.5;
+}
+
 async function processarNoticiasComDedupe(env, fonte, noticias, contexto = {}) {
   const recentes = await buscarTitulosRecentes(env, 5);
   const filtradas = [];
@@ -6225,11 +6264,8 @@ slug: criarSlug(tituloPublicado),
         // Mesmo fato em fontes de idiomas diferentes (BP/TechnipFMC, 21/10:
         // Buddy 0,45 e corpo 0,40) não chegava a 0,6 no Buddy: Buddy >= 0,4
         // E corpo >= 0,4 também é gêmea (nenhum par distinto no acervo de 45).
-        const simMin = (x, y) => Math.min(similaridadeTextos(x, y).contencao, similaridadeTextos(y, x).contencao);
-        const gemea = (contexto.recentes || []).find((r) => r.buddy_source === MATERIA_OWNEWS && r.buddy_summary && (() => {
-          const sb = simMin(camadaIA.buddy_summary, r.buddy_summary);
-          return sb >= 0.6 || (sb >= 0.4 && !!r.content && simMin(camadaIA.corpo, r.content) >= 0.4);
-        })());
+        const novaRedigida = { title: artigo.title, buddy_summary: camadaIA.buddy_summary, content: camadaIA.corpo };
+        const gemea = (contexto.recentes || []).find((r) => r.buddy_source === MATERIA_OWNEWS && r.buddy_summary && mesmoEventoRedigido(novaRedigida, r));
         if (gemea) { artigo.buddy_source = 'duplicada'; resultado.duplicadas_evento = (resultado.duplicadas_evento || 0) + 1; }
       }
 
