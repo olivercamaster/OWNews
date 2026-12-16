@@ -75,13 +75,53 @@ que inventava impacto. Agora o impacto é opcional nos dois Workers (bloco de pa
 continua passando pelo gate inteiro (especulativo, clichê, número sem fonte, "não afeta o offshore" → reprova).
 A página já só renderiza "O que isso impacta" quando o campo existe. Política Editorial atualizada nos 4 trechos.
 
-## 5. Pendências humanas / próximos passos
+## 5. Transparência — "equipe"
+
+Funcionamento real verificado: os 274 commits de `owbuddy/dev` desde setembro vêm de uma única conta humana (Oliver
+Camacam), escritos com assistentes de IA; o monitoramento é automático (`/saude`, alerta de fonte parada); auditorias
+do acervo são pontuais (sessões como esta), não rotina de amostragem. Não há equipe. Corrigidos: "Somos uma equipe
+pequena" (/sobre), "a equipe acompanha os indicadores… audita amostras" e "operado por uma equipe pequena" e
+"tratadas pela equipe" (/politica-editorial), "Nossa equipe editorial analisará" (/agenda/submeter); "Quem faz" agora
+diz que as notícias são Redação OWNews e o Do Convés é do autor.
+
+## 6. PIPELINE V2 — CANDIDATO FUTURO (não ativado)
+
+Simulação controlada, só leitura, com a função real `montarPacoteContexto` sobre as 40 últimas notas publicadas
+(API de contexto do Radar em produção + acervo do Supabase). A redação com contexto (Workers AI) e o documento
+primário (download do site da fonte) não rodam fora do Worker: só `/admin/simular-pauta` mede essa parte.
+
+| Medida | Resultado |
+|---|---|
+| Pautas com algum contexto | 4 de 40 (10%) |
+| Entidades do Radar corretamente citadas na matéria | 5 de 5 |
+| Itens de histórico | 7, dos quais 3 a ≤ 3 dias da pauta |
+
+Riscos encontrados (bloqueiam a ativação):
+1. Número conflitante: "Búzios ultrapassa 1,3 milhão de barris/dia" recebe do Radar "289,3 mil barris/dia em outubro"
+   (recorte ANP diferente). Lado a lado, confunde o leitor.
+2. Mesmo fato como "cobertura anterior": a pauta Albacora (PetroNotícias) recebe a nota do Eixos de 1 dia antes sobre o
+   mesmo fato → "o OWNews noticiou que…" repetiria a notícia.
+3. Histórico fraco: para Búzios entram leilão de cargas e sísmica 4D — mesma entidade, sem relação com o fato; convida
+   a enchimento.
+
+Antes de ligar: excluir do histórico o que `mesmoEventoRedigido` considera o mesmo fato e o que tem < 7 dias; não
+oferecer dado do Radar cuja métrica conflite com número da própria pauta; exigir relação de fato (não só de entidade)
+para o histórico; e então rodar `/admin/simular-pauta` em ≥ 20 pautas comparando com e sem contexto (fidelidade,
+repetição, texto genérico, tamanho, impacto inventado). `PIPELINE_V2_ATIVO` continua `false`.
+
+## 7. Pendências humanas / próximos passos
 
 - **Deploy**: `ownews-git` (Do Convés, Redação OWNews e estas correções) e `shrill-pond-a915` (dedupe e impacto).
+  Diagnóstico da integração Git da Cloudflare (Workers Builds): existe só para `ownews-git`, roda a cada push e
+  **falhou em todos os commits desde pelo menos 09/12** (2762166, 42affaf, aff3d0c, 7535a31 e o PR #1); produção
+  ainda é a versão publicada à mão antes do VPS cair (tem OE Digital, não tem Do Convés). `wrangler deploy --dry-run`
+  na raiz do repositório monta o stub antigo `worker.js` de 24 KB sem nenhum binding; em `producao-ownews-git/` monta
+  o portal real (1.604 KiB, Durable Objects PRESENCA/PAGEVIEWS/PESQUISA, KV, AI, RADAR, assets). Causa provável: a
+  integração builda na raiz, e a Cloudflare recusa um deploy que apagaria os Durable Objects. Correção: no painel,
+  Root directory = `producao-ownews-git`. O collector `shrill-pond-a915` não tem integração Git.
 - **Pipeline v2 (contexto verificável)**: rodar `/admin/simular-pauta` com pautas reais e, aprovado, ligar
   `PIPELINE_V2_ATIVO`. É o que transformaria notícias C em B com contexto verificável.
 - **EMAIL_EDITORIAL**: segue vazio; o texto público só aparece quando houver valor. Não foi inventado.
-- **Política Editorial**: os trechos "equipe pequena" e "a equipe acompanha os indicadores e audita amostras" são
-  anteriores a esta auditoria; confirmar que descrevem a realidade.
+- **Política Editorial**: trechos sobre "equipe" corrigidos (seção 5).
 - Dois Radares (`/radar/<slug>` ficha da embarcação e `/radar-offshore/unidades/<slug>` produção ANP) têm 4 slugs em
   comum, com conteúdo complementar e canonical própria; avaliar ligação/consolidação numa missão própria.
