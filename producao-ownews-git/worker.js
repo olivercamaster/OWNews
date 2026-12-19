@@ -148,12 +148,13 @@ function classificarPaginaParaAds(caminho) {
    disciplina de fonte oficial → verificação → publicação. Nunca vaga
    inventada, nunca contador inflado.
    ========================================================================= */
-/* ACONTECEU NO OFFSHORE — quantidade fixa (2026-10-26). Bloco editorial:
-   1 manchete + 3 secundárias = 4 notícias. Única fonte deste número (SSR,
+/* ACONTECEU NO OFFSHORE — quantidade fixa (2026-10-26; 19/12/2026: Home
+   enxuta, de 4 para 3). Bloco editorial: 1 manchete + 2 secundárias = 3
+   notícias; o resto fica em /noticias (até 10). Única fonte deste número (SSR,
    /api/home-selecao e cliente). Serviços da Home (placares, Vagas,
    Aeroportos, Minha Escala, Agenda, Radar, AO VIVO…) não entram nesta
    seleção nem nesta contagem — tests/aconteceu_offshore_test.mjs. */
-const ACONTECEU_NOTICIAS_VISIVEIS = 4;
+const ACONTECEU_NOTICIAS_VISIVEIS = 3;
 const ACONTECEU_SECUNDARIAS = ACONTECEU_NOTICIAS_VISIVEIS - 1;
 /* 05/12/2026: a bordo, a rede da plataforma deixava passar ownews.com.br e não as fotos dos sites das fontes (Home
    inteira sem imagem). Foto de fonte conhecida passa a ser entregue pelo próprio domínio (/img, cache de 7 dias na
@@ -1074,7 +1075,7 @@ const SVG_IG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
    presença por heartbeat (Durable Object PresencaOnline, memória, TTL 120s)
    e visitas deduplicadas 1/sessão/dia (DO PageViews, SQLite), bots e
    navegador automatizado excluídos. Ver docs/MISSION-STATE.md. */
-const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/">Notícias</a><a href="/explica">OWNews Explica</a><a href="/quiz-offshore">Quiz Offshore</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
+const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/noticias">Notícias</a><a href="/explica">OWNews Explica</a><a href="/quiz-offshore">Quiz Offshore</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
 /* Central Offshore (AdSense 3.0): hub por necessidade real, só produtos
    fortes. Mesma fonte na Home (#carreiras) e em /central-offshore. */
 const CENTRAL_OFFSHORE_GRUPOS = [
@@ -1125,7 +1126,7 @@ const OG_IMAGEM_PADRAO = 'https://ownews.com.br/img/og-ownews.jpg';
    public/css/paginas.css (Topo Fresco, 2026-10-20 — eram ~118 KB de string
    dentro do worker, perto do guard de 2 MB). A versão é o sha256 (10 hex) do
    arquivo; tests/worker_size_test.js confere. Mudou o CSS -> atualizar aqui. */
-const CSS_PAGINAS_VERSAO = '242e2fe033';
+const CSS_PAGINAS_VERSAO = 'e0b4e1e8d4';
 const VAGAS_JS_VERSAO = '0c88897059';
 const QUIZ_JS_VERSAO = 'e83339c18a'; // sha256(public/js/quiz.js)[0:10] — o teste confere
 const CSS_TEMA_CLARO = `
@@ -1923,9 +1924,9 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
 .aconteceu-head h2::before{content:"";display:inline-block;width:4px;height:13px;margin-right:9px;border-radius:2px;background:var(--cyan);vertical-align:-1px}
 .aconteceu-head p{margin:0;font:13.5px/1.4 var(--editorial);color:var(--muted)}
 .aconteceu-head:has(+ .masthead[hidden]){display:none}
-/* Títulos longos: limite generoso só no bloco principal e em Mercado & Energia */
-#destaque .lead h1,#destaque .highlight h2,#mercado h3{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-#mercado .row-main h3{-webkit-line-clamp:3}
+.aconteceu-todas{justify-content:flex-end;margin:6px 0 4px}
+/* Títulos longos: limite generoso só no bloco principal */
+#destaque .lead h1,#destaque .highlight h2{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 @media(min-width:760px){.lead h1{font-size:clamp(26px,2.2vw,32px)}}
 
 /* ---------- seções editoriais ---------- */
@@ -1938,12 +1939,6 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
 .ed-sub{font-family:var(--ui);font-size:12px;color:var(--muted-dim)}
 @media(min-width:760px){ .ed-sub{white-space:nowrap} }
 
-/* Últimas Notícias: 1 item em destaque + lista tipográfica, sem caixas */
-.latest-body{display:grid;gap:28px}
-.latest-feature{display:grid;gap:14px;cursor:pointer;padding-bottom:22px;border-bottom:1px solid var(--line-hair)}
-.latest-feature .thumb{width:100%;aspect-ratio:16/8;border-radius:8px;background-size:cover;background-position:center;background-color:var(--navy-900);position:relative}
-.latest-feature h3{font-size:24px;line-height:1.15;font-weight:600}
-.latest-feature p{font-family:var(--editorial);font-size:15.5px;line-height:1.5;color:var(--muted);max-width:68ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .row-list{display:flex;flex-direction:column}
 .row{display:flex;gap:14px;align-items:center;padding-block:13px;border-top:1px solid var(--line-hair);cursor:pointer;transition:opacity .15s}
 .row:first-child{border-top:0}
@@ -1955,80 +1950,7 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
 .row-main{min-width:0}
 .row-main h3{font-size:16.5px;line-height:1.35;font-weight:600;transition:color .15s}
 .row-main .byline{margin-top:5px}
-
-@media(min-width:760px){
-  /* Últimas compacta (2026-10-18, pedido do proprietário): imagem do
-     destaque limitada e coluna de linhas a partir do topo (sem
-     space-between esticando 2 linhas até o fim do destaque). Com 1-2
-     secundárias o destaque fica horizontal e as linhas vão para baixo,
-     lado a lado: a seção encolhe em vez de abrir um vão. */
-  .latest-body{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:22px 32px}
-  .latest-feature{border-bottom:0;padding-bottom:0;gap:10px}
-  .latest-feature .thumb{aspect-ratio:16/9;max-height:230px}
-  .latest-feature h3{font-size:24px;line-height:1.2}
-  .latest-feature p{font-size:15px}
-  .latest-body .row-list{justify-content:flex-start}
-  .latest-body .row{padding-block:11px}
-  .latest-body .row-thumb{width:88px;height:62px}
-  .latest-body .row-main h3{font-size:16px}
-  .latest-body.latest-count-1,.latest-body.latest-count-2,.latest-body.latest-count-3{grid-template-columns:1fr}
-  .latest-count-1 .latest-feature,.latest-count-2 .latest-feature,.latest-count-3 .latest-feature{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto auto auto 1fr;column-gap:28px;row-gap:8px}
-  .latest-count-1 .latest-feature .thumb,.latest-count-2 .latest-feature .thumb,.latest-count-3 .latest-feature .thumb{grid-row:1/span 5;max-height:250px}
-  .latest-count-2 .latest-feature,.latest-count-3 .latest-feature{padding-bottom:20px;border-bottom:1px solid var(--line-hair)}
-  .latest-count-3 .row-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
-  .latest-count-3 .row{border-top:0}
-  .latest-body:has(.row-list>.row:nth-child(3):last-child) .latest-feature .thumb{max-height:200px}
-  .latest-body .row-list:has(>.row:nth-child(3):last-child)>.row{padding-block:16px}
-  .latest-body .row-list:has(>.row:nth-child(3):last-child) .row-thumb{width:112px;height:78px}
-}
-
-/* Mercado & Energia (Home 3.0): editoria especializada — destaque médio
-   horizontal + até 3 notas compactas em linha; nunca repete o hero. */
-.market-body{display:grid;gap:16px}
-.market-feature{display:grid;gap:12px;cursor:pointer}
-.market-feature .thumb{width:100%;aspect-ratio:16/9;max-height:190px;border-radius:8px;background-size:cover;background-position:center;background-color:var(--navy-900);position:relative}
-.market-feature .eyebrow{margin-bottom:6px}
-.market-feature h3{font-size:20px;line-height:1.22;font-weight:600}
-.market-feature p{font-family:var(--editorial);font-size:14.5px;line-height:1.5;color:var(--muted);margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.market-feature .byline{display:block;margin-top:8px}
-.market-feature.sem-foto{display:block}
-#mercado .sem-foto h3{-webkit-line-clamp:6}
-.market-body .row-list{border-top:1px solid var(--line-hair)}
-.market-body .row-list:empty{display:none}
-@media(min-width:760px){
-  .market-feature{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:26px;align-items:center}
-  .market-feature .thumb{aspect-ratio:16/10;max-height:250px}
-  .market-feature.sem-foto h3{font-size:26px;max-width:36em}
-  .market-feature.sem-foto p{max-width:80ch}
-  .market-feature h3{font-size:23px}
-  .market-body .row-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-top:18px}
-  .market-body .row{border-top:0;padding:0;align-items:flex-start}
-  .market-body .row-thumb{width:84px;height:62px}
-  .market-body .row-main h3{font-size:15px}
-}
-
-/* Operações Offshore: trilho horizontal cinematográfico */
-.ops-rail{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.ops-rail::-webkit-scrollbar{display:none}
-.ops-card{
-  width:min(360px,82vw);flex:0 0 auto;scroll-snap-align:start;border-radius:6px;overflow:hidden;
-  position:relative;min-height:340px;cursor:pointer;background:var(--navy-900);
-  transition:transform .18s ease;
-}
-.ops-card:hover{transform:translateY(-2px)}
-.ops-card .cover{position:absolute;inset:0;background-size:cover;background-position:center}
-.ops-card .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,12,18,0) 8%,rgba(4,12,18,.2) 32%,rgba(3,10,15,.6) 55%,rgba(3,10,15,.93) 100%)}
-.ops-card-copy{position:relative;z-index:2;padding:18px;display:flex;flex-direction:column;min-height:340px;pointer-events:none}\n.card-copy-inner{margin-top:auto}
-.ops-card h3{font-size:18px;line-height:1.25;font-weight:600;color:var(--white);text-shadow:0 1px 2px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.4)}
-@media(min-width:760px){
-  .ops-card{width:calc((100% - 48px)/4)}
-  .ops-rail.ops-count-1 .ops-card{width:100%}
-  .ops-rail.ops-count-2 .ops-card{width:calc((100% - 16px)/2)}
-  .ops-rail.ops-count-3 .ops-card{width:calc((100% - 32px)/3)}
-  .ops-rail.ops-count-5 .ops-card{width:calc((100% - 64px)/5)}
-  .ops-card{min-height:380px}
-  .ops-card-copy{min-height:380px}
-}
+.card-copy-inner{margin-top:auto}
 
 /* Carreiras: lista limpa, sem grade de caixas */
 /* ---------- Central Offshore: grade de atalhos, sistema de ícones SVG
@@ -2369,42 +2291,6 @@ a.eco-row:hover .eco-row-mark{color:var(--cyan-dim)}
    funcionalidade foi perdida: os 5 links continuam todos acessíveis via
    Central Offshore. */
 
-/* ---------- Giro de Notícias 24h: ticker contínuo ----------
-   Afinado em 2026-09-19 (subiu de posição na Home, precisa parecer mais
-   fino/elegante que um bloco de destaque). REGRA: nenhum texto pode
-   começar embaixo do selo "GIRO 24H" — .ticker-head e .ticker-viewport
-   são irmãos flex (nowrap explícito, flex-shrink:0 no selo), nunca
-   sobrepostos; o selo tem fundo sólido + z-index próprio como segunda
-   camada de segurança caso a faixa role por baixo dele em algum navegador. */
-.ticker-wrap{
-  margin-top:10px;border:1px solid var(--line-soft);border-radius:7px;
-  background:var(--navy-900);display:flex;flex-wrap:nowrap;align-items:stretch;overflow:hidden;
-}
-.ticker-head{
-  flex:0 0 auto;position:relative;z-index:2;display:flex;align-items:center;
-  font-family:var(--ui);font-size:10px;font-weight:800;letter-spacing:.07em;
-  color:var(--navy-950);background:var(--cyan-dim);padding:0 9px;white-space:nowrap;
-}
-.ticker-head::before{content:"";width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--navy-950);animation:giroPulso 2s ease-in-out infinite}
-@keyframes giroPulso{50%{opacity:.3}}
-.ticker-viewport{flex:1 1 auto;overflow:hidden;position:relative;height:30px;min-width:0}
-.ticker-track{
-  position:absolute;top:0;left:0;display:flex;align-items:center;height:30px;
-  white-space:nowrap;animation:tickerScroll 90s linear infinite;
-}
-.ticker-track:hover, .ticker-track:focus-within{animation-play-state:paused}
-.ticker-item{
-  padding:0 16px;font-family:var(--ui);font-size:11.5px;color:var(--muted);
-  white-space:nowrap;border-right:1px solid var(--line-hair);flex:none;
-}
-.ticker-item b{color:var(--cyan-dim);font-weight:700;margin-right:6px;letter-spacing:.02em}
-
-@keyframes tickerScroll{ from{transform:translateX(0)} to{transform:translateX(-50%)} }
-@media (prefers-reduced-motion: reduce){
-  .ticker-head::before{animation:none}
-  .ticker-track{animation:none;position:static;overflow-x:auto;max-width:100%}
-  .ticker-viewport{overflow-x:auto}
-}
 
 /* /newsletter/cancelar (a newsletter foi descontinuada em 05/12/2026) */
 .nl-hero{padding:32px 0 8px}
@@ -2869,9 +2755,6 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 h1,h2,h3,p,.ed-sub,.hub-lead,.breadcrumb,.campo-valor,.hub-continue a{overflow-wrap:anywhere}
 .topline .container{flex-wrap:wrap}
 .ops-detail-head{flex-wrap:wrap}
-.ticker-track{width:max-content;gap:0}
-.ticker-group{display:flex;flex:none;width:max-content;align-items:center}
-.ticker-item{padding-right:24px}
 [hidden]{display:none!important}
 @media(min-width:760px) and (max-width:1100px){
   /* Faixa mais apertada (ex.: 1024px): header fica numa linha só via gap/
@@ -2912,7 +2795,7 @@ h1,h2,h3,p,.ed-sub,.hub-lead,.breadcrumb,.campo-valor,.hub-continue a{overflow-w
 }
 ${CSS_TEMA_CLARO}
 /* Legibilidade no mobile (03/11/2026): texto de leitura ≥ 12px; rótulos em caixa alta continuam menores. */
-.ticker-item,.ops-mini-linha,.access-sub,.chc-sub,.cidade,.clima-mini{font-size:12px}.access-cta{font-size:11.5px}.chc-status-lbl{font-size:10.5px}.nav-subtitle{font-size:11px}.mo-cotacao-meta{font-size:11px}
+.ops-mini-linha,.access-sub,.chc-sub,.cidade,.clima-mini{font-size:12px}.access-cta{font-size:11.5px}.chc-status-lbl{font-size:10.5px}.nav-subtitle{font-size:11px}.mo-cotacao-meta{font-size:11px}
 </style>
 </head>
 <body>
@@ -2932,7 +2815,7 @@ ${CSS_TEMA_CLARO}
     </div>
     <nav class="links" id="navLinks">
       <div class="nav-editorial-cluster">
-        <a href="#destaque">NOTÍCIAS</a>
+        <a href="/noticias">NOTÍCIAS</a>
         <a class="nav-offshore-agora" href="/offshore-agora">OFFSHORE AGORA</a>
         <a href="/mercado">MERCADO</a>
         <a href="/carreiras">CARREIRAS</a>
@@ -3017,16 +2900,24 @@ ${CSS_TEMA_CLARO}
   </a>
   <script>fetch("/radar-offshore/api/resumo").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.unidades_producao)return;var e=document.getElementById("radarHomeSub");if(e)e.textContent=d.unidades_producao+" UNIDADES · "+d.sondas+" SONDAS · "+d.campos_mar+" CAMPOS · "+d.operadores_campos+" OPERADORES"}).catch(function(){})</script>
 
-  <!-- Ajuste Visual Final da Home (2026-09-27): ordem do topo agora é
-       Minha Escala → Atalhos → Giro 24h → Aeroportos → Mercado →
-       editorial — Instagram/Telegram (baia-social) desceram pra depois
-       do bloco editorial (ver mais abaixo, antes da Agenda), fora da
-       pilha de topo. -->
-  <section class="ticker-wrap" id="giro24h" aria-label="Giro de notícias 24 horas">
-    <span class="ticker-head" id="tickerHead">GIRO 24H</span>
-    <div class="ticker-viewport">
-      <div class="ticker-track" id="tickerTrack"></div>
-    </div>
+  <!-- Home enxuta (19/12/2026): Minha Escala → Atalhos → Do Convés →
+       Radar → Aconteceu (3 notícias) → Vagas → Central Offshore →
+       Aeroportos → Mercado → demais. O Giro 24h e as seções de notícias
+       Mercado & Energia / Operações / Últimas saíram da Home: o fluxo
+       completo (até 10 atuais) fica em /noticias. -->
+  <div class="aconteceu-head" id="aconteceuHead"><h2 id="aconteceuTitulo">Aconteceu no Offshore</h2><p>As principais movimentações do setor nas últimas horas.</p></div>
+  <section class="masthead" id="destaque" aria-labelledby="aconteceuTitulo">
+    <article class="lead" id="heroCard"></article>
+    <aside class="highlights" id="highlightsList"></aside>
+  </section>
+  <div class="mo-links aconteceu-todas"><a class="mo-ver-todos" href="/noticias">Ver todas as notícias →</a></div>
+
+  <!-- Vagas verificadas logo depois das notícias (SSR substitui). -->
+  <section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>
+
+  <section class="ed-section" id="carreiras">
+    <div class="ed-head"><h2>Central Offshore</h2><span class="ed-sub">Os recursos do OWNews organizados pelo que você precisa</span></div>
+    ${CENTRAL_OFFSHORE_INTENCOES}
   </section>
 
   <section class="ops" id="aeroportos" aria-label="Condições nos aeroportos offshore">
@@ -3043,49 +2934,11 @@ ${CSS_TEMA_CLARO}
     <div class="ma-strip" id="maStrip"></div>
   </section>
 
-  <div class="aconteceu-head" id="aconteceuHead"><h2 id="aconteceuTitulo">Aconteceu no Offshore</h2><p>As principais movimentações do setor nas últimas horas.</p></div>
-  <section class="masthead" id="destaque" aria-labelledby="aconteceuTitulo">
-    <article class="lead" id="heroCard"></article>
-    <aside class="highlights" id="highlightsList"></aside>
-  </section>
-
-  <!-- Home OWNews 2.0 (2026-09-27): Vagas sobe pra logo depois da
-       manchete principal — mesmo nível que "Mais Lidas" ocupava antes
-       (informação de alta utilidade/recorrência, por pedido explícito
-       do operador). "Mais Lidas" desceu pra perto do rodapé, onde passa
-       a funcionar como recirculação de conteúdo (ver mais abaixo). -->
-  <section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>
-
   <section class="ed-section mo-section" id="mercadoOffshore" aria-label="Mercado Offshore">
     <div class="ed-head"><h2>Mercado Offshore</h2><span class="ed-sub">Ações das empresas do ecossistema</span></div>
     <div class="mo-ticker-mobile" id="moTickerMobile"></div>
     <div class="mo-strip" id="moStrip"></div>
     <div class="mo-links"><a class="mo-ver-todos" href="/mercado">Ver Mercado Offshore completo →</a></div>
-  </section>
-
-  <section class="ed-section" id="mercado">
-    <div class="ed-head"><h2>Mercado &amp; Energia</h2><span class="ed-sub">Royalties, leilões e regulação</span></div>
-    <div class="market-body" id="mercadoBody"></div>
-  </section>
-
-  <section class="ed-section" id="operacoes">
-    <div class="ed-head"><h2>Operações Offshore</h2><span class="ed-sub">Plataformas, poços e campo</span></div>
-    <div class="ops-rail" id="operacoesBody"></div>
-  </section>
-
-  <!-- Hierarquia editorial (2026-10-27): Últimas Notícias depois de
-       Mercado & Energia e Operações, para o jornalismo voltar no meio dos
-       serviços. Só a posição mudou: a seleção (sequencial, sem repetir
-       Aconteceu/M&E/Operações) e o markup de renderUltimas são os mesmos. -->
-  <section class="ed-section" id="ultimas">
-    <div class="ed-head"><h2>Últimas Notícias</h2><span class="ed-sub">Direto das fontes oficiais</span></div>
-    <div class="latest-body" id="ultimasBody"></div>
-  </section>
-
-
-  <section class="ed-section" id="carreiras">
-    <div class="ed-head"><h2>Central Offshore</h2><span class="ed-sub">Os recursos do OWNews organizados pelo que você precisa</span></div>
-    ${CENTRAL_OFFSHORE_INTENCOES}
   </section>
 
   ${adSlot("home_after_editorial")}
@@ -3154,7 +3007,7 @@ ${FOOTER_HTML}
 
 <nav class="tabbar" aria-label="Navegação principal">
   <a href="#top" class="active"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
-  <a href="#destaque"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM6 7h8v2H6zm0 4h8v2H6zm0 4h4v2H6zm10-4h2v6h-2z"/></svg>Notícias</a>
+  <a href="/noticias"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM6 7h8v2H6zm0 4h8v2H6zm0 4h4v2H6zm10-4h2v6h-2z"/></svg>Notícias</a>
   <a href="https://t.me/ownewsradar" onclick="if(window.ownewsEvento)window.ownewsEvento('telegram_bottom_nav_click')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram</a>
   <a href="https://www.offshoreworks.com.br"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6h-2c0-2.2-1.8-4-4-4S8 3.8 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/></svg>Loja</a>
 </nav>
@@ -3339,7 +3192,7 @@ function executarBusca(termo){
   if (resultados.length === 0) {
     box.innerHTML = '<div class="search-vazio">Nenhum resultado para "' + termo.replace(/</g,'&lt;') + '".' +
       '<div class="search-sugestoes">' +
-      '<a href="/#destaque">Últimas notícias</a>' +
+      '<a href="/noticias">Notícias</a>' +
       '<a href="/guias">Guias</a>' +
       '<a href="/empresas">Empresas</a>' +
       '<a href="/funcoes">Funções a bordo</a>' +
@@ -3977,196 +3830,11 @@ function renderHighlights(lista){
   }).join('');
 }
 
-function renderRowItem(n){
-  const img = imagemDe(n); // computado uma única vez — não pode ser chamado 2x (a rotação avança a cada chamada)
-  return \`
-    <article class="row" onclick="\${irPara(n.id)}">
-      <div class="row-thumb" \${capaAtributos(img, true)}>\${botaoCarregarImagem()}\${notaIlustrativa(img, true)}</div>
-      <div class="row-main">
-        <h3>\${escaparHTML(n.title)}</h3>
-        <span class="byline">\${cartaoFonte(n)} · \${tempoRelativo(n.published_at)}</span>
-      </div>
-    </article>\`;
-}
-
-function renderUltimas(lista){
-  const el = document.getElementById('ultimasBody');
-  const section = document.getElementById('ultimas');
-  // Corrigido em 2026-09-19 (regressão real em produção — "Últimas
-  // Notícias" ficava com título visível e corpo vazio quando não havia
-  // nada <=24h, o mesmo bug de heading vazio que Mercado/Operações já
-  // evitavam). Agora esconde a seção inteira, igual às outras duas.
-  if (!lista.length) { if (section) section.hidden = true; el.innerHTML = ''; return; }
-  if (section) section.hidden = false;
-  // Home OWNews 2.0 (2026-09-27) — causa real do "1 notícia gigante
-  // sozinha": .latest-body sempre usava grid-template-columns:1.3fr 1fr
-  // fixo, mesmo quando "resto" tinha 0-2 itens (sobrava coluna vazia/
-  // rala do lado do destaque). Mesmo padrão JÁ comprovado em
-  // renderMercado (market-count-N) — nunca inventado aqui, só replicado.
-  el.className = 'latest-body latest-count-' + Math.min(lista.length, 4);
-  const [destaque, ...resto] = lista;
-  const img = imagemDe(destaque);
-  el.innerHTML = \`
-    <article class="latest-feature" onclick="\${irPara(destaque.id)}">
-      <div class="thumb" \${capaAtributos(img)}>\${botaoCarregarImagem()}\${notaIlustrativa(img, false)}</div>
-      <span class="eyebrow">\${cartaoFonte(destaque)}</span>
-      <h3>\${escaparHTML(destaque.title)}</h3>
-      \${deckDe(destaque, 400) ? '<p>' + escaparHTML(deckDe(destaque, 400)) + '</p>' : ''}
-      <span class="byline">\${tempoRelativo(destaque.published_at)}</span>
-    </article>
-    <div class="row-list">
-      \${resto.map(renderRowItem).join('')}
-    </div>\`;
-}
-
-function renderMercado(lista, fallbackEditorial){
-  const el = document.getElementById('mercadoBody');
-  const section = document.getElementById('mercado');
-  if (!lista.length) { section.hidden = true; return; }
-  section.hidden = false;
-  // Corrigido em 2026-09-24 (Etapa 3, "Evolução do Portal"): o teto de
-  // Math.min(lista.length, 2) fazia QUALQUER quantidade de secundárias
-  // (1, 2 ou 3) virar a mesma classe "market-count-2" — a coluna direita
-  // nunca conseguia se diferenciar por CSS entre "só 1 secundária" (sobra
-  // espaço vazio abaixo dela) e "3 secundárias" (preenche bem). Teto
-  // agora acompanha o real (até 4: 1 principal + 3 secundárias).
-  el.className = 'market-body market-count-' + Math.min(lista.length, 4);
-  const [destaque, ...resto] = lista;
-  const img = imagemDe(destaque);
-  // Sem foto real (capa editorial = img.ilustracao) não há coluna de imagem:
-  // o título ocupa a largura. Resumo que só repete o título é omitido.
-  const deck = deckDe(destaque, 170), tit = destaque.title.toLowerCase();
-  const pal = deck.toLowerCase().split(/[^a-zà-ú0-9]+/).filter(w => w.length > 3);
-  const repete = pal.length && pal.filter(w => tit.includes(w)).length / pal.length >= .8;
-  el.innerHTML = \`
-    <article class="market-feature\${img.ilustracao ? ' sem-foto' : ''}" onclick="\${irPara(destaque.id)}">
-      \${img.ilustracao ? '' : '<div class="thumb" ' + capaAtributos(img, true) + '>' + botaoCarregarImagem() + '</div>'}
-      <div class="market-feature-copy">
-      <span class="eyebrow">\${cartaoFonte(destaque)}</span>
-      <h3>\${escaparHTML(destaque.title)}</h3>
-      \${deck && !repete ? '<p>' + escaparHTML(deck) + '</p>' : ''}
-      <span class="byline">\${fallbackEditorial ? 'Publicado em ' + dataPublicacaoReal(destaque.published_at) : tempoRelativo(destaque.published_at)}</span>
-      </div>
-    </article>
-    <div class="row-list">
-      \${resto.map(renderRowItem).join('')}
-    </div>\`;
-  observarCapas(el);
-}
-
-function renderOperacoes(lista, fallbackEditorial){
-  const el = document.getElementById('operacoesBody');
-  const section = document.getElementById('operacoes');
-  if (!lista.length) { section.hidden = true; return; }
-  section.hidden = false;
-  el.className = 'ops-rail ops-count-' + Math.min(lista.length, 5);
-  if (lista.length === 1) {
-    const n = lista[0];
-    const img = imagemDe(n);
-    el.innerHTML = \`
-    <article class="ops-card ops-feature" onclick="\${irPara(n.id)}">
-      <div class="cover" \${capaAtributos(img, true)}>\${botaoCarregarImagem()}</div>
-      \${notaIlustrativa(img, false)}
-      <div class="ops-card-copy"><div class="card-copy-inner">
-        <span class="eyebrow">\${cartaoFonte(n)}</span>
-        <h3>\${escaparHTML(n.title)}</h3>
-        <span class="byline">\${fallbackEditorial ? 'Publicado em ' + dataPublicacaoReal(n.published_at) : tempoRelativo(n.published_at)}</span>
-      </div></div>
-    </article>\`;
-    observarCapas(el);
-    return;
-  }
-  const [destaque, ...laterais] = lista.slice(0, 6);
-  const card = (n, classe) => {
-    const img = imagemDe(n);
-    return \`<article class="ops-card \${classe}" onclick="\${irPara(n.id)}"><div class="cover" \${capaAtributos(img, true)}>\${botaoCarregarImagem()}</div>\${notaIlustrativa(img, classe === 'ops-feature' ? false : true)}<div class="ops-card-copy"><div class="card-copy-inner"><span class="eyebrow">\${cartaoFonte(n)}</span><h3>\${escaparHTML(n.title)}</h3><span class="byline">\${fallbackEditorial ? 'Publicado em ' + dataPublicacaoReal(n.published_at) : tempoRelativo(n.published_at)}</span></div></div></article>\`;
-  };
-  el.innerHTML = [destaque, ...laterais].map((n, i) => card(n, i === 0 ? 'ops-feature' : '')).join('');
-  // Abaixo da dobra em qualquer largura: capas só baixam perto da tela.
-  observarCapas(el);
-}
-
-/* ---------------------------------------------------------------
-   Radar Offshore + Giro 24h: reaproveitam a mesma lista de matérias já
-   carregada (nenhuma chamada extra) — só recortam e etiquetam.
-
-   "AGORA" só aparece quando a matéria é de fato recente (<=6h). Antes,
-   essa etiqueta era aplicada ao primeiro item só por posição na lista —
-   uma matéria de dias atrás podia aparecer marcada como "AGORA" no
-   ticker sempre que fosse a mais recente disponível. Corrigido: a
-   etiqueta agora reflete o tempo real decorrido, nunca a posição.
------------------------------------------------------------------- */
+/* "AGORA" só quando a matéria é de fato recente (<=6h), nunca por posição. */
 const HORAS_JANELA_AGORA = 6;
 
-function tagRadar(n){
-  const horas = (Date.now() - new Date(n.published_at).getTime()) / 3600000;
-  if (Number.isFinite(horas) && horas <= HORAS_JANELA_AGORA) return 'AGORA';
-  // Sem propaganda de fonte no Giro (regra editorial 2026-09-19) — nunca
-  // cai mais pro nome cru da fonte; editoriaDe() sempre resolve pra uma
-  // editoria de verdade, com BRASIL como fallback final.
-  return editoriaDe(n);
-}
-
-/* Radar Offshore foi removido nesta rodada de acabamento: sobrava sem
-   entregar valor proporcional ao espaço (aeroportos duplicava a área
-   acima, vagas/alertas não tinham dado real). O array abaixo continua
-   existindo só porque a busca (executarBusca) usa a lista de notícias
-   carregadas — não é mais "radar", é só o estado atual de notícias. */
+/* Lista de notícias carregada (a busca, executarBusca, usa este estado). */
 let ULTIMAS_NOTICIAS_RADAR = [];
-
-/* Velocidade editorial confortável e proporcional ao conteúdo: ~34px/s.
-   Como o conteúdo é duplicado pro loop contínuo (translateX -50%), a
-   largura de UM conjunto é metade do scrollWidth total — a duração é
-   calculada em cima dela, então 3 manchetes ou 12 sempre "sentem" a
-   mesma velocidade de leitura, só muda quanto tempo o ciclo inteiro leva. */
-const TICKER_PX_POR_SEGUNDO = 34;
-
-/* Giro 24h é literalmente 24h — nunca alarga a janela pra preencher
-   espaço. Sem matéria nova nesse intervalo, mostra um estado discreto e
-   honesto em vez de puxar notícia de 2/3/7 dias pra disfarçar. */
-const JANELA_GIRO_24H_MS = 24 * 3600000;
-
-/* Giro 24h: só matéria de até 24h (Topo Fresco, 2026-10-20 — o fallback
-   para 48h com rótulo "GIRO" saiu). Fora da janela, nada entra. */
-function renderTicker(lista){
-  const track = document.getElementById('tickerTrack');
-  const head = document.getElementById('tickerHead');
-  if (!track) return;
-  const agora = Date.now();
-  const dentroDe = (n, janelaMs) => (agora - new Date(n.published_at).getTime()) <= janelaMs;
-
-  // Topo Fresco (2026-10-20): Giro 24h é literal — sem janela de 48h. Poucos
-  // itens -> giro curto; nenhum -> a faixa some (sem aviso de "sem notícia").
-  const itens = lista.filter(n => dentroDe(n, JANELA_GIRO_24H_MS) && (agora - new Date(n.published_at).getTime()) >= -15 * 60000).slice(0, 12);
-  const mostrarTempoReal = false;
-  if (head) head.textContent = 'GIRO 24H';
-  const faixa = document.querySelector('.ticker-wrap');
-  if (faixa) faixa.hidden = !itens.length;
-  if (!itens.length) {
-    track.style.animation = 'none';
-    track.innerHTML = '';
-    return;
-  }
-  track.style.animation = '';
-  const html = itens.map(n => {
-    const sufixo = mostrarTempoReal ? ' · ' + escaparHTML(tempoRelativo(n.published_at)) : '';
-    return \`<a class="ticker-item" href="/noticia?id=\${encodeURIComponent(n.id)}"><b>\${escaparHTML(tagRadar(n))}\${sufixo}</b>\${escaparHTML(truncar(n.title, 90))}</a>\`;
-  }).join('');
-  track.innerHTML = '<span class="ticker-group">' + html + '</span>' +
-    '<span class="ticker-group" aria-hidden="true">' + html + '</span>';
-  track.querySelectorAll('[aria-hidden="true"] a').forEach(a => a.tabIndex = -1);
-  atualizarVelocidadeTicker();
-}
-
-function atualizarVelocidadeTicker(){
-  const track = document.getElementById('tickerTrack');
-  const grupo = track && track.querySelector('.ticker-group');
-  if (!grupo) return;
-  const largura = grupo.getBoundingClientRect().width;
-  if (largura > 0) track.style.animationDuration = (largura / TICKER_PX_POR_SEGUNDO) + 's';
-}
-window.addEventListener('resize', atualizarVelocidadeTicker);
-if (document.fonts) document.fonts.ready.then(atualizarVelocidadeTicker);
 
 /* ---------------------------------------------------------------
    Pontuação editorial da manchete principal — score simples, sem IA,
@@ -4291,26 +3959,18 @@ function renderTudo(noticias){
     const horas = (agoraRender - new Date(n.published_at).getTime()) / 3600000;
     return Number.isFinite(horas) && horas >= 0 && horas <= 48;
   });
-  const jornalismo = ['destaque','ultimas','mercado','operacoes'];
-  const giroWrap = document.querySelector('.ticker-wrap');
-  if (giroWrap) jornalismo.push('__giro__');
+  const blocoDestaque = document.getElementById('destaque');
   // Seleção canônica do servidor (ver selecaoCanonicaHome): mesma manchete
   // no HTML inicial e depois de hidratar — inclusive a de reserva (>24h). Regra local só como reserva.
   const selCanon = window.__HOME_SEL__ || null;
   const heroCanon = selCanon && selCanon.hero ? noticias.find(n => n.id === selCanon.hero) : null;
   if (!noticias24h.length && !heroCanon) {
     // Topo Fresco: sem matéria recente, nada de manchete velha nem aviso
-    // dramático — o topo some e a página começa nas Últimas (cronológicas,
-    // cada uma com a idade real).
-    jornalismo.filter(id => id !== 'ultimas').forEach(id => { const el = id === '__giro__' ? giroWrap : document.getElementById(id); if (el) el.hidden = true; });
-    const ult = document.getElementById('ultimas');
-    if (ult) ult.hidden = false;
+    // dramático — o bloco some; "Ver todas as notícias" continua levando a /noticias.
+    if (blocoDestaque) blocoDestaque.hidden = true;
     ULTIMAS_NOTICIAS_RADAR = noticias;
-    renderUltimas(noticias.slice(0, 5));
-    observarCapas(document.getElementById('ultimasBody'));
     return;
   }
-  jornalismo.forEach(id => { const el = id === '__giro__' ? giroWrap : document.getElementById(id); if (el) el.hidden = id === '__giro__' && !noticias24h.length; });
   ULTIMAS_NOTICIAS_RADAR = noticias;
 
   // Hard cap do topo: 24h (a reserva local nunca usa a janela de 48h).
@@ -4390,108 +4050,10 @@ function renderTudo(noticias){
     const extras = faltam > 0 ? destaques.filter(n => !idsCanon.has(n.id)).slice(0, faltam) : [];
     destaques.splice(0, destaques.length, ...lateraisCanon, ...extras);
   }
-  const usados = new Set([hero, ...destaques].filter(Boolean).flatMap(chavesHome));
-  /* Esgotamento sequencial do pool: cada seção só pode usar matérias que
-     nenhuma seção anterior já usou. Antes, "Mercado" e "Operações" liam do
-     mesmo pool que "Últimas" sem descontar nada — a mesma matéria podia
-     aparecer em Últimas E em Mercado/Operações ao mesmo tempo. A ordem
-     abaixo é a prioridade editorial (manchete > destaques > últimas >
-     mercado > operações); "operações" pode aceitar conteúdo um pouco menos
-     recente (não teve tanta concorrência pelas vagas), mas nunca repete o
-     que uma seção anterior já mostrou. */
-  /* Deduplicação por IMAGEM (Fase 8, Missão Mestre Contínua, 2026-09-18):
-     o esgotamento acima já garante que a mesma MATÉRIA (article_id) nunca
-     repete entre seções — mas duas matérias DIFERENTES podem ter a mesma
-     foto real (image_url idêntica, ex.: duas notícias da mesma fonte
-     reaproveitando a imagem institucional do site). Rastreamos image_url
-     já usada e preferimos pular repetição quando existe alternativa; só
-     deixamos repetir se não sobrar nenhuma matéria com imagem diferente
-     (regra: "quando faltar alternativa, mostrar menos" — nunca inventar
-     nem forçar). Artigos sem image_url própria (fallback ilustrativo, já
-     tratado à parte pela rotação de proximaFotoBiblioteca) não entram
-     nesse rastreio: não dá pra saber a foto de fallback antes de renderizar.
-  */
-  const imagensUsadas = new Set([hero && hero.image_url, ...destaques.map(n => n.image_url)].filter(Boolean));
-
-  // Regra editorial 2026-09-19 ("Home não exibe notícia >24h"): Últimas/
-  // Mercado&Energia/Operações agora só sorteiam de dentro da janela de
-  // 24h — antes liam do pool inteiro (até 20 notícias, sem corte de
-  // idade), então dia fraco de notícia enchia essas seções com matéria de
-  // dias atrás. Preferível mostrar menos (ou a seção some, já suportado
-  // por renderMercado/renderOperacoes) do que fingir atualidade.
-  const poolElegivelHoje = noticias.filter(n => {
-    const horas = (agoraDestaques - new Date(n.published_at).getTime()) / 3600000;
-    return Number.isFinite(horas) && horas <= 24;
-  });
-  const poolResiliencia48h = noticias.filter(n => {
-    const horas = (agoraDestaques - new Date(n.published_at).getTime()) / 3600000;
-    return Number.isFinite(horas) && horas <= 48;
-  });
-
-  // Regra P0: prioriza 24h; cai para 48h quando 24h produz <2 artigos
-  // (finais de semana / dias fracos). Artigos antigos continuam disponíveis
-  // no arquivo e nas categorias.
-  // Ultimas: dedup de imagem só contra hero (não contra destaques) para
-  // não bloquear artigos cronologicamente mais novos que os destaques.
-  const imagensUltimas = new Set([hero && hero.image_url].filter(Boolean));
-  function proximosUltimas(pool, n) {
-    const r = [];
-    for (const c of pool) {
-      if (r.length >= n) break;
-      if (chavesHome(c).some(k => usados.has(k))) continue;
-      if (c.image_url && imagensUltimas.has(c.image_url)) continue;
-      r.push(c); chavesHome(c).forEach(k => usados.add(k)); if (c.image_url) imagensUltimas.add(c.image_url);
-    }
-    return r;
-  }
-  const ultimasHoje = proximosUltimas(poolElegivelHoje, 6);
-  // Correção P0 (2026-10-17): com <5 matérias de 24h a seção caía na
-  // variante latest-count-2/3 (destaque gigante + 1-2 linhas soltas). O
-  // SSR já completa com 48h; o cliente agora faz o mesmo até 5 itens
-  // (destaque + 4 linhas = composição aprovada da Home 3.0). Só dados.
-  const ultimas48 = ultimasHoje.length >= 5
-    ? ultimasHoje
-    : ultimasHoje.concat(proximosUltimas(poolResiliencia48h, 6 - ultimasHoje.length));
-  // 09/11/2026: com pouca matéria em 48 h o destaque consumia tudo e as Últimas ficavam vazias sob o
-  // título. Completa até 3 com as de até 7 dias — cada card mostra a idade real ("há 4 dias").
-  const ultimas = ultimas48.length >= 5 ? ultimas48 : ultimas48.concat(proximosUltimas(noticias.filter(n => (agoraDestaques - new Date(n.published_at).getTime()) / 3600000 <= 168), 6 - ultimas48.length));
-
-  function selecionarEditorial(pool, categoria, quantidade) {
-    const escolhidos = [];
-    for (const n of pool) {
-      if (escolhidos.length >= quantidade || classificar(n) !== categoria) continue;
-      if (chavesHome(n).some(k => usados.has(k))) continue;
-      if (n.image_url && imagensUsadas.has(n.image_url)) continue;
-      escolhidos.push(n);
-      chavesHome(n).forEach(k => usados.add(k));
-      if (n.image_url) imagensUsadas.add(n.image_url);
-    }
-    return escolhidos;
-  }
-  const mercadoHoje = selecionarEditorial(poolElegivelHoje, 'mercado', 4);
-  const mercado = mercadoHoje.length >= 4
-    ? mercadoHoje
-    : mercadoHoje.concat(selecionarEditorial(poolResiliencia48h, 'mercado', 4 - mercadoHoje.length));
-
-  const operacoesHoje = selecionarEditorial(poolElegivelHoje, 'operacoes', 5);
-  const operacoes = operacoesHoje.length >= 5
-    ? operacoesHoje
-    : operacoesHoje.concat(selecionarEditorial(poolResiliencia48h, 'operacoes', 5 - operacoesHoje.length));
-
-  const blocoDestaque = document.getElementById('destaque');
+  // Home enxuta (19/12/2026): só Aconteceu (1 + 2) na Home; Últimas,
+  // Mercado & Energia, Operações e o Giro 24h saíram — fluxo em /noticias.
   if (hero) { renderHero(hero); renderHighlights(destaques); }
   if (blocoDestaque) blocoDestaque.hidden = !hero;
-  renderUltimas(ultimas);
-  observarCapas(document.getElementById('ultimasBody'));
-  renderMercado(mercado, !mercadoHoje.length);
-  renderOperacoes(operacoes, !operacoesHoje.length);
-
-  /* Corrigido em 2026-09-17 (regra editorial C, P0 frescor da Home): Giro
-     24h NUNCA pode repetir a manchete principal — o pool inteiro (noticias)
-     incluía o próprio hero, então ele aparecia de novo dentro do próprio
-     ticker que fica ao lado dele. Pode repetir chamadas laterais/últimas
-     (isso é aceitável, como um ticker de TV), só a manchete é proibida. */
-  renderTicker(restantesPosHero);
 }
 
 /* 1) estado inicial imediato — só usa SEED quando SSR não injetou notícias.
@@ -4499,7 +4061,6 @@ function renderTudo(noticias){
    está presente, sobrescrever com o snapshot (hoje ~4 dias velho) causaria
    flash de conteúdo antigo antes da busca ao vivo chegar. */
 renderAirports(SEED_AEROPORTOS);
-observarCapas(document.getElementById('ultimasBody'));
 if (!document.querySelector('#heroCard .lead-ssr-link')) {
   renderTudo(ULTIMAS_NOTICIAS_RADAR);
 }
@@ -6468,25 +6029,14 @@ function selecionarHomeServidor(noticias, agoraMs) {
     }
     laterais.sort(ordemVitrine);
   }
-  const usados = new Set([hero, ...laterais].filter(Boolean).map((n) => n.id));
-  // Últimas: estritamente cronológica (lista desc), sem score. Só pula o que
-  // já está no topo e a foto idêntica à da manchete. Poucas em 48 h → completa até 6 com as de até
-  // 7 dias (idade real no card; 09/11 e 16/11/2026 — a seção ficava pobre no fim de semana).
-  const imagensUltimas = new Set([hero && hero.image_url].filter(Boolean));
-  const ultimas = [];
-  for (const c of recentes.concat(semana)) {
-    if (ultimas.length >= 6) break;
-    if (usados.has(c.id)) continue;
-    if (c.image_url && imagensUltimas.has(c.image_url)) continue;
-    ultimas.push(c); usados.add(c.id); if (c.image_url) imagensUltimas.add(c.image_url);
-  }
-  return { hero, laterais, ultimas, reserva: reserva && !!hero };
+  // Home enxuta (19/12/2026): sem Últimas na Home — o resto do fluxo está em /noticias.
+  return { hero, laterais, reserva: reserva && !!hero };
 }
 
 // Diagnóstico read-only (?diagnostico=1): mesma função, sem escrita KV/DO.
 function diagnosticoHome(noticias, agoraMs) {
   const sel = selecionarHomeServidor(noticias, agoraMs);
-  const papel = (n) => !sel ? null : sel.hero && n.id === sel.hero.id ? 'hero' : sel.laterais.some((x) => x.id === n.id) ? 'lateral' : sel.ultimas.some((x) => x.id === n.id) ? 'ultimas' : null;
+  const papel = (n) => !sel ? null : sel.hero && n.id === sel.hero.id ? 'hero' : sel.laterais.some((x) => x.id === n.id) ? 'lateral' : null;
   const motivo = (n) => ehMateriaThin(n, null) ? 'fora: sem matéria OWNews completa (thin/duplicada/insuficiente)'
     : horasHome(n, agoraMs) < -HOME_TOLERANCIA_FUTURO_H ? 'fora: data no futuro'
     : fatorFrescorHome(horasHome(n, agoraMs)) === 0 ? 'fora do topo: mais de ' + HOME_TOPO_MAX_H + 'h (só Últimas/editorias)'
@@ -6519,6 +6069,73 @@ function homeSsrCapa(n, classe, adiar) {
   return '<div class="' + classe + '" ' + (adiar ? 'data-bg' : 'style') + '="' + estilo + '"></div>';
 }
 
+/* /noticias (19/12/2026): vitrine editorial enxuta. ATÉ 10 notícias atuais
+   (14 dias) que passam pelo MESMO critério do índice (noticiaNoIndice: matéria
+   OWNews completa, escopo offshore, duplicata confirmada fora) e não são
+   thin. Não completa com nota fraca, não pagina, não apaga nada do banco:
+   VITRINE ≠ ARQUIVO ≠ SITEMAP ≠ INDEXAÇÃO. Sair daqui não muda o robots da
+   notícia — cada página continua julgada pelo próprio valor. */
+const NOTICIAS_VITRINE_MAX = 10;
+const NOTICIAS_VITRINE_DIAS = 14;
+function selecionarVitrineNoticias(lista, agoraMs) {
+  const limite = agoraMs - NOTICIAS_VITRINE_DIAS * 864e5;
+  const vistas = new Set();
+  const out = [];
+  for (const n of lista || []) {
+    if (out.length >= NOTICIAS_VITRINE_MAX) break;
+    const t = Date.parse(n && n.published_at);
+    if (!Number.isFinite(t) || t < limite || t > agoraMs + 15 * 60000) continue;
+    if (textoEmIngles(n.title) || ehMateriaThin(n, null)) continue;
+    if (!noticiaNoIndice(n, resolverCamadaEditorial(n))) continue;
+    const chave = String(n.original_url || n.id).toLowerCase();
+    if (vistas.has(chave)) continue;
+    vistas.add(chave);
+    out.push(n);
+  }
+  return out;
+}
+async function paginaNoticias() {
+  const agora = new Date();
+  let lista = [];
+  try {
+    const desde = new Date(agora.getTime() - NOTICIAS_VITRINE_DIAS * 864e5).toISOString();
+    const r = await fetch('https://awyowuhwkqfyhwgdpepp.supabase.co/rest/v1/articles?select=' + NOTICIAS_HOME_SELECT_SERVIDOR +
+      '&status=eq.published&buddy_source=eq.ownews&published_at=gte.' + encodeURIComponent(desde) + '&order=published_at.desc&limit=60',
+      { headers: { apikey: 'sb_publishable_9cRatirjls8SQIoHdTUkLQ_8jt6psGt' } });
+    if (r.ok) lista = await r.json();
+  } catch {}
+  const itens = selecionarVitrineNoticias((Array.isArray(lista) ? lista : []).map((n) => Object.assign({}, n, {
+    title: n.title ? decodificarEntidadesHTMLServidor(n.title) : n.title
+  })), agora.getTime());
+  const link = (n) => '/noticia?id=' + encodeURIComponent(n.id);
+  const cards = itens.map((n) => {
+    const img = imagemComFallbackServidor(n);
+    const deck = deckNoticiaOWNews(n, 180);
+    return '<li class="nv-item"><a href="' + link(n) + '">' +
+      '<img class="nv-img" src="' + escaparHTML(img.src) + '" alt="" width="200" height="120" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">' +
+      '<span class="nv-meta">' + escaparHTML(editoriaDeServidor(n)) + ' · ' + escaparHTML(tempoRelativoOuData(new Date(n.published_at), agora)) + '</span>' +
+      '<h2>' + escaparHTML(n.title) + '</h2>' +
+      (deck ? '<p>' + escaparHTML(deck) + '</p>' : '') +
+      '</a></li>';
+  }).join('');
+  const conteudo =
+    breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Notícias' }]) +
+    '<div class="hub-hero">' +
+    '<span class="eyebrow">Notícias selecionadas · Redação OWNews</span>' +
+    '<h1>Notícias do offshore</h1>' +
+    '<p class="hub-lead">Até ' + NOTICIAS_VITRINE_MAX + ' notícias atuais que passaram pelos critérios da <a href="/politica-editorial">Política Editorial</a>: escopo offshore, texto próprio e fato que não se repete. A lista não é completada com notas fracas e se renova quando entra uma notícia nova.</p>' +
+    '</div>' +
+    (itens.length
+      ? '<ol class="nv-lista">' + cards + '</ol>'
+      : '<p class="nv-vazio">Nenhuma notícia dos últimos ' + NOTICIAS_VITRINE_DIAS + ' dias passou pelos critérios neste momento. Enquanto isso, o <a href="/radar-offshore">Radar Offshore</a> e o <a href="/offshore-agora">Offshore Agora</a> seguem atualizados.</p>') +
+    '<p class="nv-nota">Notícias anteriores continuam publicadas nos seus endereços e podem ser encontradas pela <a href="/buscar">busca</a>.</p>';
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Notícias do offshore', url: 'https://ownews.com.br/noticias', inLanguage: 'pt-BR',
+    mainEntity: { '@type': 'ItemList', itemListElement: itens.map((n, i) => ({ '@type': 'ListItem', position: i + 1, url: 'https://ownews.com.br' + link(n) })) }
+  };
+  return paginaChrome('Notícias do offshore', 'As notícias atuais do offshore brasileiro selecionadas pela Redação OWNews: até ' + NOTICIAS_VITRINE_MAX + ', com escopo offshore, texto próprio e sem fato repetido.', conteudo, '/noticias', { jsonLd });
+}
+
 function homeSsrMarkup(selecao, agora) {
   const tempo = (n) => n.published_at ? escaparHTML(tempoRelativoOuData(new Date(n.published_at), agora)) : '';
   const link = (n) => '/noticia?id=' + encodeURIComponent(n.id);
@@ -6540,26 +6157,7 @@ function homeSsrMarkup(selecao, agora) {
     '<span class="byline">' + tempo(n) + '</span></div></a></article>'
   ).join('');
   const classeMasthead = selecao.laterais.length === 0 ? 'sem-laterais' : selecao.laterais.length === 1 ? 'one-lateral' : selecao.laterais.length === 2 ? 'two-laterais' : 'three-laterais';
-  let ultimas = '';
-  if (selecao.ultimas.length) {
-    const [d, ...resto] = selecao.ultimas;
-    ultimas =
-      '<article class="latest-feature"><a class="highlight-ssr-link" href="' + link(d) + '">' +
-      homeSsrCapa(d, 'thumb') +
-      '<span class="eyebrow">' + escaparHTML(editoriaDeServidor(d)) + '</span>' +
-      '<h3>' + escaparHTML(d.title) + '</h3>' +
-      (deckNoticiaOWNews(d, 400) ? '<p>' + escaparHTML(deckNoticiaOWNews(d, 400)) + '</p>' : '') +
-      '<span class="byline">' + tempo(d) + '</span></a></article>' +
-      '<div class="row-list">' +
-      resto.map((n) =>
-        '<article class="row"><a class="highlight-ssr-link" href="' + link(n) + '">' +
-        homeSsrCapa(n, 'row-thumb', true) +
-        '<div class="row-main"><h3>' + escaparHTML(n.title) + '</h3>' +
-        '<span class="byline">' + escaparHTML(editoriaDeServidor(n)) + ' · ' + tempo(n) + '</span></div></a></article>'
-      ).join('') +
-      '</div>';
-  }
-  return { hero, laterais, classeMasthead, ultimas, ultimasCount: Math.min(selecao.ultimas.length, 4) };
+  return { hero, laterais, classeMasthead };
 }
 
 /* Bloco estático "OWNews Explica" na Home: deixa visível, sem redesign, que
@@ -6737,9 +6335,10 @@ function homeEstatica() {
   if (homeEstaticaMemo) return homeEstaticaMemo;
   let html = HTML;
   html = html.replace('<link rel="canonical" href="https://ownews.com.br/">', '<link rel="canonical" href="https://ownews.com.br/">' + JSON_LD_HOME + CSS_HOME_SSR);
-  html = html.replace('<section class="ed-section" id="carreiras">', blocoExplicaHome() + '<section class="ed-section" id="carreiras">');
-  // Do Convés: antes do grande fluxo de notícias (início de "Aconteceu no Offshore").
-  html = html.replace('<div class="aconteceu-head" id="aconteceuHead">', blocoDoConvesHome() + '<div class="aconteceu-head" id="aconteceuHead">');
+  // Home enxuta (19/12/2026): Explica junto dos recursos, depois das ferramentas.
+  html = html.replace('<a class="ow-institucional" id="loja"', blocoExplicaHome() + '<a class="ow-institucional" id="loja"');
+  // Do Convés logo depois de Minha Escala/atalhos e antes do Radar e das notícias.
+  html = html.replace('<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"', blocoDoConvesHome() + '<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"');
   html = html.replace('</head>', DC_CSS_LINK + '</head>');
   homeEstaticaMemo = html;
   return html;
@@ -6760,8 +6359,7 @@ function injetarNoticiasHome(html, noticias, agora) {
     .replace('<p>As principais movimentações do setor nas últimas horas.</p>', selecao.reserva ? '<p>' + HOME_SUB_RESERVA + '</p>' : '$&')
     .replace('<section class="masthead" id="destaque"', abertura)
     .replace('<article class="lead" id="heroCard"></article>', '<article class="lead" id="heroCard">' + m.hero + '</article>')
-    .replace('<aside class="highlights" id="highlightsList"></aside>', '<aside class="highlights" id="highlightsList">' + m.laterais + '</aside><script>window.__HOME_SEL__=' + JSON.stringify(selecaoCanonicaHome(selecao)) + ';</script>')
-    .replace('<div class="latest-body" id="ultimasBody"></div>', '<div class="latest-body latest-count-' + m.ultimasCount + '" id="ultimasBody">' + m.ultimas + '</div>');
+    .replace('<aside class="highlights" id="highlightsList"></aside>', '<aside class="highlights" id="highlightsList">' + m.laterais + '</aside><script>window.__HOME_SEL__=' + JSON.stringify(selecaoCanonicaHome(selecao)) + ';</script>');
 }
 
 /* AdSense 3.0: seleção canônica de manchete + laterais. O cliente não
@@ -7675,7 +7273,7 @@ const SONDA_SLUGS_SET = new Set([
    todo o site); páginas de função/salário vêm do cadastro real
    (FUNCOES_OFFSHORE). Sem endpoint técnico, sem rota de teste. */
 const ROTAS_ESTATICAS_SITEMAP = [
-  "/", "/offshore-agora", "/aeroportos", "/mercado", "/comece-aqui", "/glossario", "/quiz-offshore", "/empresas",
+  "/", "/noticias", "/offshore-agora", "/aeroportos", "/mercado", "/comece-aqui", "/glossario", "/quiz-offshore", "/empresas",
   "/funcoes", "/guias", "/minha-escala", "/meus-certificados", "/checklist-embarque", "/central-offshore", "/radar",
   "/vagas", "/carreiras", "/carreiras/sonda-de-perfuracao", "/carreiras/cadastre-seu-curriculo", "/carreiras/modelo-curriculo",
   "/guias/escala-offshore", "/guias/erros-comuns-golpes",
@@ -8733,7 +8331,7 @@ function paginaChrome(tituloAba, descricaoMeta, conteudoHtml, caminhoCanonico, o
     '<a class="logo" href="/" aria-label="OWNews — ir para a página inicial">OW<span>News</span></a>' +
     '<nav class="hub-links" aria-label="Navegação principal">' +
     '<a href="/buscar" class="hub-search-icon" aria-label="Buscar no OWNews" title="Buscar">🔍</a>' + TEMA_BOTAO_HUB +
-    '<a href="/#destaque">NOTÍCIAS</a>' +
+    '<a href="/noticias">NOTÍCIAS</a>' +
     '<a href="/offshore-agora">OFFSHORE AGORA</a>' +
     '<a href="/mercado">MERCADO</a>' +
     '<a href="/carreiras">CARREIRAS</a>' +
@@ -8833,7 +8431,7 @@ function paginaChrome(tituloAba, descricaoMeta, conteudoHtml, caminhoCanonico, o
     FOOTER_HTML +
     '<nav class="tabbar" aria-label="Navegação principal">' +
     '<a href="/"><span class="ti">🏠</span>Home</a>' +
-    '<a href="/#destaque"><span class="ti">📰</span>Notícias</a>' +
+    '<a href="/noticias"><span class="ti">📰</span>Notícias</a>' +
     '<a href="/carreiras"><span class="ti">💼</span>Carreiras</a>' +
     '<a href="https://www.offshoreworks.com.br" target="_blank" rel="noopener"><span class="ti">🛒</span>Loja</a>' +
     '</nav>' +
@@ -8852,7 +8450,7 @@ function pagina404() {
     '</div>' +
     '<div class="hub-continue">' +
     '<a href="/">Home →</a>' +
-    '<a href="/#destaque">Últimas Notícias →</a>' +
+    '<a href="/noticias">Notícias →</a>' +
     '<a href="/comece-aqui">Comece Aqui →</a>' +
     '<a href="/guias">Guias →</a>' +
     '<a href="/empresas">Empresas →</a>' +
@@ -12198,7 +11796,7 @@ function renderOffshoreAgora(){
     '<section class="agora-secao" id="noticias">' +
     '<div id="oaFatosWrap" hidden><h2 class="oa-h">Em destaque</h2><div class="agora-noticias" id="oaFatos"></div></div>' +
     '<div id="oaGiroWrap" hidden><h2 class="oa-h" style="margin-top:18px">Giro das últimas 24 horas</h2><div class="agora-noticias" id="oaGiro"></div></div>' +
-    '<a class="hub-cta-secundario" href="/#destaque">Todas as notícias →</a>' +
+    '<a class="hub-cta-secundario" href="/noticias">Todas as notícias →</a>' +
     '</section>' +
     '</div>' +
 
@@ -22465,8 +22063,11 @@ export default {
 
     // Eleições 2026 encerradas (26/10/2026): links antigos vão para a Home; abas abertas param de receber dados.
     if (url.pathname === "/eleicoes-2026") return Response.redirect(url.origin + "/", 301);
-    // /noticias nunca existiu (a lista é a Home + sitemaps), mas é a URL que se adivinha: 301 para as Últimas.
-    if (url.pathname === "/noticias" || url.pathname === "/noticias/") return Response.redirect("https://ownews.com.br/#ultimas", 301);
+    // /noticias (19/12/2026): vitrine enxuta com até 10 notícias atuais (antes: 301 para /#ultimas).
+    if (url.pathname === "/noticias/") return Response.redirect("https://ownews.com.br/noticias", 301);
+    if (url.pathname === "/noticias") {
+      return new Response(await paginaNoticias(), { headers: { "Content-Type": "text/html; charset=UTF-8", "Cache-Control": "public, max-age=300" } });
+    }
     if (url.pathname.startsWith("/api/eleicoes-2026/")) return new Response('{"ok":false,"encerrado":true}', { status: 410, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" } });
 
     // Placares de futebol: página /jogos + JSON mínimo (snapshot do provedor no Cache API).

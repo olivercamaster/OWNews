@@ -20,13 +20,11 @@ test("foto com ' \" ( ) ou espaço não quebra o background (cliente e servidor)
   const css = "background-image:url('" + cod("https://x.biz/media/Reach Subsea and Eidesvik's (1).jpg") + "')";
   expect(css === "background-image:url('https://x.biz/media/Reach%20Subsea%20and%20Eidesvik%27s%20%281%29.jpg')", css);
 });
-test('Últimas: miniaturas das linhas só baixam perto da tela (SSR e cliente); renderUltimas intocado', () => {
-  expect(FRONT.includes("homeSsrCapa(n, 'row-thumb', true)"), 'SSR');
-  expect(FRONT.includes("homeSsrCapa(h, 'cover')") && FRONT.includes("homeSsrCapa(n, 'thumb')") && FRONT.includes("homeSsrCapa(d, 'thumb')"), 'manchete/secundárias/destaque não são adiados');
-  expect(/<div class="row-thumb" \\\$\{capaAtributos\(img, true\)\}>/.test(FRONT), 'cliente');
-  const ult = FRONT.slice(FRONT.indexOf('function renderUltimas(lista){'), FRONT.indexOf('function renderMercado(lista'));
-  expect(!ult.includes('observarCapas') && !ult.includes('capaAtributos(img, true)'), 'renderUltimas é congelado (Home 3.0)');
-  expect((FRONT.match(/renderUltimas\((?:noticias\.slice\(0, 5\)|ultimas)\);\n\s*observarCapas\(document\.getElementById\('ultimasBody'\)\);/g) || []).length === 2 && FRONT.includes("renderAirports(SEED_AEROPORTOS);\nobservarCapas(document.getElementById('ultimasBody'));"), 'observador');
+test('Home enxuta (19/12/2026): sem Giro/Últimas/M&E/Operações na Home; capas de Mais Lidas sob demanda', () => {
+  const MAIN0 = FRONT.slice(FRONT.indexOf('<main class="container" id="conteudo">'), FRONT.indexOf('</main>', FRONT.indexOf('<main class="container" id="conteudo">')));
+  for (const id of ['id="giro24h"', 'id="ultimas"', 'id="mercado"', 'id="operacoes"', 'id="ultimasBody"']) expect(!MAIN0.includes(id), id + ' voltou para a Home');
+  for (const fn of ['function renderUltimas(', 'function renderMercado(', 'function renderOperacoes(', 'function renderTicker(']) expect(!FRONT.includes(fn), fn + ' morto voltou');
+  expect(FRONT.includes("homeSsrCapa(h, 'cover')") && FRONT.includes("homeSsrCapa(n, 'thumb')"), 'manchete/secundárias não são adiadas');
   expect(FRONT.includes("rootMargin: '600px 0px'") && FRONT.includes("if (!('IntersectionObserver' in window)) { raiz.querySelectorAll('[data-bg]').forEach(aplicar); return; }"), 'sem IO aplica na hora');
 });
 test('rótulo da manchete legível sobre foto clara', () => {
@@ -43,19 +41,22 @@ test('aba Home da barra inferior leva ao topo (âncora existe)', () => {
   expect(FRONT.includes('<a href="#top" class="active">') && !FRONT.includes('href="#inicio"'));
 });
 
-console.log('\nHome — hierarquia editorial (27/10/2026)');
+console.log('\nHome — hierarquia de produto (Home enxuta, 19/12/2026)');
 const MAIN = FRONT.slice(FRONT.indexOf('<main class="container" id="conteudo">'), FRONT.indexOf('</main>', FRONT.indexOf('<main class="container" id="conteudo">')));
-test('segunda metade: M&E → Operações → Últimas → Explica → Central → OffshoreWorks → Eventos → OWBuddy', () => {
-  const pos = ['id="destaque"', 'id="vagas-agora"', 'id="mercadoOffshore"', 'id="mercado"', 'id="operacoes"', 'id="ultimas"', 'id="carreiras"', 'id="loja"', 'id="homeAgenda"', 'id="ecossistema"'].map((m) => [m, MAIN.indexOf(m)]);
+test('ordem: Minha Escala → atalhos → [Do Convés] → Radar → Aconteceu (3) → Ver todas → Vagas → Central → Aeroportos → Mercado → [Explica] → OffshoreWorks → Eventos → OWBuddy', () => {
+  const pos = ['id="minhaEscalaHome"', 'id="accessRow"', 'id="radarHomeCta"', 'id="aconteceuHead"', 'id="destaque"', 'href="/noticias">Ver todas as notícias', 'id="vagas-agora"', 'id="carreiras"', 'id="aeroportos"', 'id="mercadoAgora"', 'id="mercadoOffshore"', 'id="loja"', 'id="homeAgenda"', 'id="ecossistema"'].map((m) => [m, MAIN.indexOf(m)]);
   for (const [m, i] of pos) expect(i > 0, m + ' ausente');
   for (let i = 1; i < pos.length; i++) expect(pos[i][1] > pos[i - 1][1], pos[i][0] + ' fora de ordem');
-  // Explica é injetado no SSR logo antes da Central
-  expect(FRONT.includes("html.replace('<section class=\"ed-section\" id=\"carreiras\">', blocoExplicaHome() + '<section class=\"ed-section\" id=\"carreiras\">')"), 'Explica antes da Central');
+  // Injetados no SSR: Do Convés antes do Radar; Explica junto dos recursos, antes da loja.
+  expect(FRONT.includes("html.replace('<a class=\"central-home-cta\" href=\"/radar-offshore\" id=\"radarHomeCta\"', blocoDoConvesHome() +"), 'Do Convés antes do Radar');
+  expect(FRONT.includes("html.replace('<a class=\"ow-institucional\" id=\"loja\"', blocoExplicaHome() +"), 'Explica antes da loja');
 });
-test('seleção das Últimas continua sequencial (Aconteceu → Últimas → M&E → Operações), sem segunda regra', () => {
-  const i = FRONT.indexOf('const ultimasHoje = proximosUltimas(poolElegivelHoje, 6);');
-  expect(i > 0 && i < FRONT.indexOf("selecionarEditorial(poolElegivelHoje, 'mercado', 4)") && FRONT.indexOf("selecionarEditorial(poolElegivelHoje, 'mercado', 4)") < FRONT.indexOf("selecionarEditorial(poolElegivelHoje, 'operacoes', 5)"));
-  expect((FRONT.match(/function proximosUltimas\(/g) || []).length === 1, 'uma seleção só');
+test('/noticias: vitrine real com ATÉ 10, mesmo critério do índice, sem paginação', () => {
+  expect(FRONT.includes('const NOTICIAS_VITRINE_MAX = 10;') && FRONT.includes('if (out.length >= NOTICIAS_VITRINE_MAX) break;'), 'teto 10');
+  const sel = FRONT.slice(FRONT.indexOf('function selecionarVitrineNoticias('), FRONT.indexOf('async function paginaNoticias('));
+  expect(sel.includes('noticiaNoIndice(n, resolverCamadaEditorial(n))') && sel.includes('ehMateriaThin(n, null)') && sel.includes('textoEmIngles(n.title)'), 'gate');
+  expect(!/pagina=|offset=|\?p=/.test(FRONT.slice(FRONT.indexOf('async function paginaNoticias('), FRONT.indexOf('function homeSsrMarkup('))), 'paginação');
+  expect(FRONT.includes('if (url.pathname === "/noticias") {') && !FRONT.includes('Response.redirect("https://ownews.com.br/#ultimas", 301)'), 'rota');
 });
 test('newsletter descontinuada (05/12/2026): fora da Home, /newsletter → Home, inscrição 410, cancelamento preservado', () => {
   expect(!MAIN.includes('nlHomeForm') && !MAIN.includes('class="newsletter"') && !FRONT.includes('.nl-home-form{') && !FRONT.includes("getElementById('newsletterBtn')"));
@@ -71,10 +72,6 @@ test('Central Offshore no celular: 2 colunas de links, toque ≥ 44 px, nada esc
   expect(FRONT.includes('@media(min-width:360px) and (max-width:699px){#carreiras .cof-grid{gap:10px}') && FRONT.includes('#carreiras .cof-links a{align-items:center;min-height:44px;'));
   const m = FRONT.match(/@media\(min-width:360px\) and \(max-width:699px\)\{#carreiras[^\n]*/)[0];
   expect(!/display:none|font-size/.test(m), 'não esconde nem reduz fonte');
-});
-test('Mercado & Energia e Operações (abaixo da dobra): capas só baixam perto da tela', () => {
-  const f = FRONT.slice(FRONT.indexOf('function renderMercado(lista, fallbackEditorial){'), FRONT.indexOf('Radar Offshore + Giro 24h'));
-  expect((f.match(/capaAtributos\(img, true\)/g) || []).length === 3 && (f.match(/observarCapas\(el\);/g) || []).length === 3 && !f.includes('capaAtributos(img)}'));
 });
 
 console.log('\n' + pass + ' passaram, ' + fail + ' falharam');

@@ -460,7 +460,8 @@ const CSS_PAGINA = '<style>' +
 // ─── Home ────────────────────────────────────────────────────────────────
 // Lê só o cache do PoP (a Home nunca espera o provedor). Sem jogo relevante:
 // nada é injetado além de um contêiner oculto que o script preenche se surgir.
-const ANCORAS_HOME = ['<section class="ed-section" id="ultimas"', '<section class="ed-section explica-home" id="explica"', '<section class="ed-section" id="carreiras"'];
+// Home enxuta (19/12/2026): Últimas saiu da Home; o módulo vai para o bloco de serviços (antes de Aeroportos).
+const ANCORAS_HOME = ['<section class="ops" id="aeroportos"', '<section class="ed-section explica-home" id="explica"', '<section class="ed-section" id="carreiras"'];
 export async function futebolModuloHome(html) {
   if (!token) return html;
   let dados = null, topo = false;
@@ -476,8 +477,7 @@ export async function futebolModuloHome(html) {
   const modulo = CSS + '<section class="fx" id="futebolAoVivo" aria-label="Futebol: jogos de hoje"' + (tem ? '' : ' hidden') + '>' +
     (tem ? R.home(dados, { escudos: C.escudos }) : '') + '</section>' +
     scriptCliente('futebolAoVivo', 'home', '/api/live/featured', tem ? dados : null, 'ow-futebol-home');
-  // Serviço no meio do jornalismo: depois de Mercado & Energia e Operações,
-  // antes de Últimas Notícias (nunca empurra Aconteceu nem tira notícia).
+  // Serviço junto dos serviços (antes de Aeroportos): nunca empurra Aconteceu nem tira notícia.
   // Exceção aprovada: Seleção ou final ao vivo sobe para o topo.
   if (topo) { const a = '<main class="container" id="conteudo">'; return html.includes(a) ? html.replace(a, a + modulo) : html; }
   const ancora = ANCORAS_HOME.find((a) => html.includes(a));

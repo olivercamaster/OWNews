@@ -33,11 +33,12 @@ test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => 
   expect(!css.includes("<style>"));
 });
 test("worker.js dentro do guard de tamanho (1.760.000 B)", () => expect(Buffer.byteLength(SRC) <= 1760000, String(Buffer.byteLength(SRC))));
-test("Home: bloco Do Convés vem ANTES de 'Aconteceu no Offshore' e das Últimas", () => {
-  expect(/html = html\.replace\('<div class="aconteceu-head" id="aconteceuHead">', blocoDoConvesHome\(\) \+/.test(SRC));
+test("Home enxuta: Do Convés logo depois de Minha Escala, ANTES do Radar e de 'Aconteceu no Offshore'", () => {
+  expect(/html = html\.replace\('<a class="central-home-cta" href="\/radar-offshore" id="radarHomeCta"', blocoDoConvesHome\(\) \+/.test(SRC));
+  const m = SRC.indexOf('<section class="me-bar" id="minhaEscalaHome">');
+  const r = SRC.indexOf('<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"');
   const h = SRC.indexOf('<div class="aconteceu-head" id="aconteceuHead">');
-  const u = SRC.indexOf('<section class="ed-section" id="ultimas">');
-  expect(h > 0 && u > h);
+  expect(m > 0 && r > m && h > r);
 });
 test("primeiro editorial: título, assinatura, autor e aviso de opinião pessoal", () => {
   const a = lib.DC_ARTIGOS.find((x) => x.slug === "o-offshore-nao-e-um-morango");
