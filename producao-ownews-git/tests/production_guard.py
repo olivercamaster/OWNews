@@ -339,9 +339,9 @@ def run_static():
     test("paginaChrome: boot script, CSS claro, botão #temaBtn, toggle (uma única definição de cada)", lambda: _check_tema_chrome())
     test("tema claro é paleta própria (não inversão): fundo off-white, texto navy, color-scheme:light", lambda: _check_tema_paleta())
     test("Buddy oficial: public/icons/buddy-head.png (Static Assets) + cache imutável", lambda: _check_buddy_asset())
-    test("Buddy só onde tem função (lista fechada: Buddy te explica, Ecossistema, /owbuddy) e sem animação", lambda: _check_buddy_usos())
+    test("Buddy só onde tem função (lista fechada: Buddy te explica, /owbuddy) e sem animação", lambda: _check_buddy_usos())
     test("Buddy resume: pergunta oficial + Buddy pequeno + card de impacto separado (Editorial Original 4.0)", lambda: _check_buddy_explica_markup())
-    test("Ecossistema: card OWBuddy com copy oficial e CTA para /owbuddy (sem loja/download)", lambda: _check_ecossistema())
+    test("Simplificação: Ecossistema/Loja/Mercado/OWBuddy fora da Home; /owbuddy, /mercado e loja no rodapé", lambda: _check_ecossistema())
     test("rota /owbuddy + renderOWBuddyLanding + sitemap; sem link de loja", lambda: _check_owbuddy_route())
     test("marcas d'água: --wm-rosa/--wm-bati em dark e light, aplicadas por bloco", lambda: _check_watermarks())
     test("H1/H2/H3: rodapés sem <h3>, Explica index em H2, institucionais em H2, CTAs não são headings", lambda: _check_hierarquia_headings())
@@ -617,7 +617,7 @@ def _check_buddy_usos():
     # e falhava desde então sem ninguém decidir; qualquer uso NOVO continua
     # reprovando aqui até ser incluído nesta lista com justificativa.
     permitidos = {
-        "eco-buddy-img": "Home — bloco Ecossistema OffshoreWorks",
+        # "eco-buddy-img" saiu com o bloco Ecossistema da Home (simplificação de 19/12/2026; /owbuddy continua)
         "buddy-explica-buddy": "notícia — bloco Buddy resume / Buddy te explica",
         "owb-hero-img": "/owbuddy — apresentação do OWBuddy",
         # "nl-buddy-img" saiu com a landing /newsletter (newsletter descontinuada em 05/12/2026)
@@ -652,16 +652,16 @@ def _check_impacto_no_mascote():
 
 
 def _check_ecossistema():
+    # Simplificação da experiência (19/12/2026, aprovada pelo Oliver): esses blocos saíram SÓ da Home.
     h = _home_src()
-    bloco = h.split('<section class="eco-section" id="ecossistema">', 1)[1].split("</section>", 1)[0]
-    for s in ('class="eco-buddy"', 'src="/icons/buddy-head.png"', "<h2 class=\"eco-buddy-titulo\">Seu parceiro na vida offshore.</h2>",
-              "Do embarque ao desembarque, o Buddy está com você.", "Escala, viagem, certificados, lembretes e informação para facilitar sua rotina offshore.",
-              '<a class="eco-buddy-cta" href="/owbuddy">Conheça o OWBuddy →</a>', 'href="https://www.offshoreworks.com.br"'):
-        expect_in(s, bloco, s)
-    for proibido in ("play.google.com", "apps.apple.com", "Baixe", "Download"):
-        expect_not_in(proibido, bloco, f"link/termo de loja: {proibido}")
-    expect_in(".eco-buddy{", h, "CSS do card")
-    expect_in("background-image:var(--wm-bati)", h.split(".eco-buddy{", 1)[1][:600], "batimetria sutil no card")
+    main = h.split('<main class="container" id="conteudo">', 1)[1].split("</main>", 1)[0]
+    for fora in ('id="ecossistema"', 'id="loja"', 'id="mercadoAgora"', 'id="mercadoOffshore"', 'id="maisLidas"', 'id="homeAgenda"', "eco-buddy"):
+        expect_not_in(fora, main, f"{fora} deveria ter saído da Home")
+    w = worker()
+    footer = w.split("const FOOTER_HTML = '", 1)[1].split("';", 1)[0]
+    for link in ('href="/owbuddy"', 'href="/mercado"', 'href="https://www.offshoreworks.com.br"'):
+        expect_in(link, footer, f"rodapé sem {link}")
+    expect_in("function renderOWBuddyLanding()", w, "página /owbuddy preservada")
 
 
 def _check_owbuddy_route():
@@ -1221,7 +1221,7 @@ def run_smoke():
     suite("SMOKE — Home structure")
 
     test("home has Hero section", lambda: _check_home_hero())
-    test("home has Central Offshore (4 intention paths)", lambda: _check_home_central())
+    test("home has Carreira Offshore (career paths)", lambda: _check_home_central())
     test("home has Aconteceu + /noticias", lambda: _check_home_news())
     test("home has Vagas section", lambda: _check_home_vagas())
     test("home has ACESSO RÁPIDO", lambda: _check_home_acesso_rapido())
@@ -1276,12 +1276,14 @@ def _check_home_central():
     # "central-intencoes"/"QUERO ENTRAR" virou a seção Central Offshore
     # (#carreiras) com cartões de intenção — mesmo propósito, markup novo.
     _, body = get("/")
-    expect('<h2>Central Offshore</h2>' in body, "seção Central Offshore ausente")
-    expect(body.count('class="cof-card"') >= 4, "Central Offshore com menos de 4 caminhos de intenção")
-    for t in ("Quero entrar no offshore", "Procuro oportunidades", "Já trabalho offshore"):
-        expect(t in body, f"caminho de intenção '{t}' ausente")
-    for href in ('href="/comece-aqui"', 'href="/vagas"', 'href="/minha-escala"'):
-        expect(href in body, f"link {href} ausente na Central Offshore")
+    # Simplificação (19/12/2026): a seção #carreiras da Home virou "Carreira Offshore", um só caminho
+    # (os 2 grupos de carreira da Central). /central-offshore continua com os 4 caminhos.
+    expect('<h2>Carreira Offshore</h2>' in body, "seção Carreira Offshore ausente")
+    expect(body.count('class="cof-card"') >= 2, "Carreira Offshore com menos de 2 caminhos")
+    for t in ("Quero entrar no offshore", "Procuro oportunidades"):
+        expect(t in body, f"caminho de carreira '{t}' ausente")
+    for href in ('href="/comece-aqui"', 'href="/vagas"', 'href="/minha-escala"', 'href="/carreiras"'):
+        expect(href in body, f"link {href} ausente na Home")
 
 
 def _check_home_news():
