@@ -108,7 +108,7 @@ test("intertítulos do próprio texto viram <h2>, sem o marcador", () => {
 test("/do-conves: 3 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
   const html = lib.renderDoConvesIndex();
   expect((html.match(/class="dc-ler"/g) || []).length === 3);
-  expect(lib.DC_POSICIONAMENTO.every((t) => html.includes(esc(t))) && html.includes(lib.DC_LEMA) && html.includes("Fleet Deck Supervisor"));
+  expect(lib.DC_POSICIONAMENTO.every((t) => html.includes(esc(t))) && html.includes(lib.DC_LEMA) && !/fleet deck/i.test(html), "sem Fleet Deck Supervisor (Oliver assume em janeiro)");
   expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 3);
 });
 test("rota /do-conves, sitemap, menu e link contextual existem", () => {

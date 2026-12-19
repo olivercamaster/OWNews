@@ -6340,7 +6340,7 @@ const DC_ARTIGOS = [
 ];
 // Posicionamento editorial permanente da seção (texto aprovado pelo Oliver em 19/12/2026).
 const DC_POSICIONAMENTO = [
-  'O Do Convés é uma seção autoral do OWNews construída a partir das experiências reais de Oliver Camacam, profissional que iniciou sua trajetória offshore em 2009 como homem de área, passou pela operação de guindastes, pela liderança de convés e atualmente exerce a função de Fleet Deck Supervisor.',
+  'O Do Convés é uma seção autoral do OWNews construída a partir das experiências reais de Oliver Camacam, profissional que iniciou sua trajetória offshore em 2009 como homem de área, passou pela operação de guindastes e pela liderança de convés.',
   'A proposta é oferecer conteúdo humano, original e fundamentado na experiência prática, abordando carreira, liderança, segurança, família, desenvolvimento profissional e vida offshore.',
   'Não é conteúdo jornalístico automatizado. São reflexões de quem vive a indústria.'
 ];
@@ -6373,7 +6373,7 @@ function blocoDoConvesHome() {
     (todos.length > v.length ? '<a class="dc-todos" href="/do-conves">Ver todos no Do Convés →</a>' : '') + '</section>';
 }
 function dcAutorBloco() {
-  const trilha = [['2009', 'Homem de área'], ['2010', 'Assistente de guindasteiro'], ['2013', 'Guindasteiro'], ['Dez/2022', 'Deck Pusher'], ['Hoje', 'Fleet Deck Supervisor, no Brasil']];
+  const trilha = [['2009', 'Homem de área'], ['2010', 'Assistente de guindasteiro'], ['2013', 'Guindasteiro'], ['Dez/2022', 'Deck Pusher']];
   return '<section class="dc-autor" id="autor"><h2>Quem escreve</h2>' +
     (DC_FOTO ? '<img class="dc-foto" src="' + escaparHTML(DC_FOTO.src) + '" alt="' + escaparHTML(DC_FOTO.alt) + '" width="96" height="96" loading="lazy">' : '') +
     '<p><b>' + DC_AUTOR + '.</b> ' + escaparHTML(DC_BIO) + '</p>' +
