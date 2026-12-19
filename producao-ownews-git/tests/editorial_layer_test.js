@@ -192,14 +192,16 @@ test("classificarOrigemFonte: oficial/empresa citada = primária; imprensa = con
   expect(mod.classificarOrigemFonte("") === "desconhecida");
   expect(mod.classificarOrigemFonte("nao-e-url") === "desconhecida");
 });
-test("bloco Fonte: secundária sem link externo; primária com link só para documento (nunca homepage)", () => {
+// Fase 2 (19/12/2026): toda matéria mostra o link direto para a fonte original
+// (antes a secundária ficava sem link). Primária continua com o documento.
+test("bloco Fonte: secundária com link direto (nofollow); primária com link só para documento (nunca homepage)", () => {
   const cam = { fonte: "ownews", corpo: "x" };
   const oficial = mod.blocoProvenienciaNoticia({ id: "a", image_credit: "Petrobras", original_url: "https://agencia.petrobras.com.br/w/negocio/p-82-viagem", published_at: "2026-10-05T12:00:00Z" }, cam);
   const imprensa = mod.blocoProvenienciaNoticia({ id: "b", image_credit: "PetroNotícias", original_url: "https://petronoticias.com.br/a-materia/", published_at: "2026-10-20T12:00:00Z" }, cam);
   const home = mod.blocoProvenienciaNoticia({ id: "c", image_credit: "ANP", original_url: "https://www.gov.br/anp", published_at: "2026-10-20T12:00:00Z" }, cam);
   const pdf = mod.blocoProvenienciaNoticia({ id: "d", image_credit: "ANP", original_url: "https://www.gov.br/anp/relatorio-2025.pdf" }, cam);
   expect(oficial.includes('href="https://agencia.petrobras.com.br/w/negocio/p-82-viagem"') && oficial.includes("Ver comunicado original"), oficial);
-  expect(imprensa.includes("Fonte: <strong>PetroNotícias</strong>") && !imprensa.includes("petronoticias.com.br"), "secundária com link: " + imprensa);
+  expect(imprensa.includes("Fonte: <strong>PetroNotícias</strong>") && imprensa.includes('href="https://petronoticias.com.br/a-materia/" target="_blank" rel="noopener nofollow">Ler na fonte original</a>'), "secundária sem link direto: " + imprensa);
   expect(imprensa.includes("Conteúdo elaborado pelo OWNews a partir das informações da fonte citada.") && imprensa.includes("Publicado em 20/10/2026"), imprensa);
   expect(!home.includes("gov.br/anp\""), "homepage tratada como documento");
   expect(pdf.includes("Ver documento original"), pdf);

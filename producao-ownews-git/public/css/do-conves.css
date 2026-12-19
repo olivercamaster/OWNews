@@ -1,6 +1,6 @@
 /* Do Convés: editoria autoral do OWNews. Tokens próprios (cobre = só assinatura
    editorial); o resto reaproveita os tokens do site, que já invertem no tema claro. */
-:root{--dc-cobre:#c49a5e;--dc-ardosia:#7f98ab;--dc-leitura:#e8eef3}
+:root{--dc-cobre:#d8b46a;--dc-ardosia:#7f98ab;--dc-leitura:#e8eef3}
 html[data-theme="light"]{--dc-cobre:#8a5e2c;--dc-ardosia:#4d6678;--dc-leitura:#12202c}
 .dc-marca,.dc-eyebrow{font-family:var(--ui);font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dc-cobre)}
 .dc-ass{font-family:var(--editorial);font-size:15px;color:var(--dc-ardosia)}
