@@ -2902,6 +2902,18 @@ ${CSS_TEMA_CLARO}
     </a>
   </section>
 
+  <!-- 19/12/2026 (decisão do Oliver): Aeroportos volta ao topo, logo abaixo
+       de Minha Escala. Ordem: Minha Escala → Aeroportos → [Do Convés] →
+       Atalhos → Radar → Aconteceu → Vagas → Central → Mercado → demais. -->
+  <section class="ops" id="aeroportos" aria-label="Condições nos aeroportos offshore">
+    <div class="ops-head">
+      <span class="live-dot"></span>
+      <strong>Condições nos aeroportos offshore</strong>
+    </div>
+    <div class="ops-strip" id="opsStrip"></div>
+    <div class="ops-detail" id="opsDetail" hidden></div>
+  </section>
+
   <nav class="access-row" id="accessRow" aria-label="Acesso rápido">
     <a class="access-card" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer">
       <svg class="access-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.64 6.8-1.6 7.54c-.12.54-.44.67-.89.42l-2.46-1.81-1.19 1.14c-.13.13-.24.24-.5.24l.18-2.52 4.59-4.15c.2-.18-.04-.28-.31-.1l-5.67 3.57-2.44-.76c-.53-.17-.54-.53.11-.78l9.54-3.68c.44-.16.82.11.67.79z"/></svg>
@@ -2934,9 +2946,9 @@ ${CSS_TEMA_CLARO}
   </a>
   <script>fetch("/radar-offshore/api/resumo").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.unidades_producao)return;var e=document.getElementById("radarHomeSub");if(e)e.textContent=d.unidades_producao+" UNIDADES · "+d.sondas+" SONDAS · "+d.campos_mar+" CAMPOS · "+d.operadores_campos+" OPERADORES"}).catch(function(){})</script>
 
-  <!-- Home enxuta (19/12/2026): Minha Escala → Atalhos → Do Convés →
-       Radar → Aconteceu (3 notícias) → Vagas → Central Offshore →
-       Aeroportos → Mercado → demais. O Giro 24h e as seções de notícias
+  <!-- Home enxuta (19/12/2026): Minha Escala → Aeroportos → Do Convés →
+       Atalhos → Radar → Aconteceu (3 notícias) → Vagas → Central Offshore →
+       Mercado → demais. O Giro 24h e as seções de notícias
        Mercado & Energia / Operações / Últimas saíram da Home: o fluxo
        completo (até 10 atuais) fica em /noticias. -->
   <div class="aconteceu-head" id="aconteceuHead"><h2 id="aconteceuTitulo">Aconteceu no Offshore</h2><p>As principais movimentações do setor nas últimas horas.</p></div>
@@ -2952,15 +2964,6 @@ ${CSS_TEMA_CLARO}
   <section class="ed-section" id="carreiras">
     <div class="ed-head"><h2>Central Offshore</h2><span class="ed-sub">Os recursos do OWNews organizados pelo que você precisa</span></div>
     ${CENTRAL_OFFSHORE_INTENCOES}
-  </section>
-
-  <section class="ops" id="aeroportos" aria-label="Condições nos aeroportos offshore">
-    <div class="ops-head">
-      <span class="live-dot"></span>
-      <strong>Condições nos aeroportos offshore</strong>
-    </div>
-    <div class="ops-strip" id="opsStrip"></div>
-    <div class="ops-detail" id="opsDetail" hidden></div>
   </section>
 
   <section class="ma" id="mercadoAgora" aria-label="Mercado agora">
@@ -6249,7 +6252,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    aqui, no código. NUNCA gerar texto Do Convés, nem completar a Home para
    encher layout: 1 editorial publicado = 1 editorial na Home (até 3).
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = 'e866c0b074'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = '4cb9f94880'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6308,11 +6311,98 @@ const DC_ARTIGOS = [
     "Mas primeiro você precisa estar disposto a dar o primeiro passo.",
     "Porque o offshore não é um morango."
   ]
+  },
+  // 19/12/2026: textos integrais aprovados pelo Oliver. Não editar. "## " marca intertítulo do próprio texto;
+  // destaqueApos = índice do parágrafo após o qual a frase de destaque aparece como citação.
+  {
+    slug: 'o-offshore-que-construimos-para-as-proximas-geracoes',
+    titulo: 'O offshore que construímos para as próximas gerações',
+    linhaFina: 'Uma reflexão sobre a evolução da segurança offshore, o legado dos profissionais mais antigos e a responsabilidade das novas gerações.',
+    publicadoEm: '2026-12-19T11:00:00-03:00',
+    destaque: 'Nós, que somos mais antigos, arrumamos a cama para os mais novos deitarem.',
+    destaqueApos: 8,
+    links: [['/guias/rotina-a-bordo', 'Rotina a bordo'], ['/certificados-offshore', 'Certificados offshore'], ['/guias/primeiro-embarque', 'Primeiro embarque: o que preciso?']],
+    corpo: [
+    "Há quase 18 anos, quando comecei minha carreira, o offshore era completamente diferente.",
+    "A segurança sempre esteve em pauta, mas, ao longo dos anos, avançamos na compreensão de que ela não deve ser apenas uma prioridade. Deve ser um valor. Prioridades podem mudar. Valores precisam permanecer.",
+    "Naquela época, não tínhamos a mesma quantidade de procedimentos, exigências normativas e auditorias que temos hoje. Existiam fiscalizações, inspeções e controles, mas a indústria evoluiu significativamente.",
+    "E essa evolução teve um preço.",
+    "Muitos dos aprendizados que temos hoje nasceram de erros, acidentes e, infelizmente, de sangue derramado no convés.",
+    "Quando cheguei ao offshore, não sabia absolutamente nada sobre aquele universo. Aprendi muito com profissionais estrangeiros, conheci diferentes culturas de trabalho e acompanhei de perto as transformações da indústria.",
+    "Quando me perguntam o que a nova geração perdeu em relação ao offshore de antigamente, minha resposta é simples: na questão da segurança, acredito que ela só ganhou.",
+    "Hoje, a vida de um trabalhador precisa estar acima de qualquer dinheiro, operação ou tempo perdido.",
+    "Costumo dizer que nós, que somos mais antigos, arrumamos a cama para os mais novos deitarem.",
+    "Passamos por tribulações que muitos dos profissionais que chegam hoje não precisarão enfrentar. Contribuímos para construir um ambiente de trabalho mais seguro para as próximas gerações.",
+    "Mas essa evolução também traz responsabilidades.",
+    "Precisamos de profissionais comprometidos, com vontade de trabalhar, aprender e contribuir. Os procedimentos existem para proteger vidas e permitir que as operações sejam realizadas com segurança. Não devem ser utilizados como desculpa para a falta de comprometimento.",
+    "Isso jamais significa deixar de questionar uma atividade ou interromper uma operação insegura. Pelo contrário. Significa compreender verdadeiramente a finalidade da segurança.",
+    "Trabalhar com segurança e ter disposição para trabalhar não são coisas opostas. Precisam caminhar juntas.",
+    "Não tenho saudade de um offshore menos seguro. Tenho orgulho de ter acompanhado sua evolução e de poder contribuir para que as próximas gerações encontrem condições melhores do que aquelas que encontramos.",
+    "Que os profissionais de hoje valorizem aquilo que foi construído ontem e assumam a responsabilidade de deixar um offshore ainda melhor para aqueles que virão amanhã.",
+    "Bons ventos e águas tranquilas.",
+    "Oliver Camacam — Um simples OffshoreWorker."
+  ]
+  },
+  {
+    slug: 'sem-o-meu-time-eu-nao-sou-ninguem',
+    titulo: 'Sem o meu time, eu não sou ninguém',
+    linhaFina: 'O que quase 18 anos de offshore me ensinaram sobre crescimento profissional, humildade e liderança.',
+    publicadoEm: '2026-12-19T11:30:00-03:00',
+    destaque: 'Sem o meu time, eu não sou ninguém.',
+    destaqueApos: 2,
+    links: [['/funcoes', 'Funções a bordo'], ['/guias/escolher-uma-funcao', 'Como escolher uma função'], ['/carreiras', 'Carreiras Offshore']],
+    corpo: [
+    "Acredito que uma das bases do crescimento profissional é entender que não somos superiores a ninguém.",
+    "Trabalhamos por pessoas, para pessoas e precisamos de pessoas. Quando compreendemos isso, muita coisa muda na nossa vida.",
+    "Eu, sem o meu time, não sou ninguém.",
+    "Se começo a acreditar que sou melhor do que alguém, que sou superior ou que consigo alcançar todos os meus objetivos sozinho, já começo tudo errado.",
+    "De que adianta ser o melhor profissional se não tenho minha equipe comigo?",
+    "## O trabalho de formiguinha",
+    "Comecei como homem de área. Fui conquistando meu espaço pouco a pouco. Tive momentos de dificuldade, de desespero e de vontade de desistir.",
+    "Não foi uma trajetória construída da noite para o dia. Foi um trabalho de formiguinha.",
+    "Ao longo dessa caminhada, fui me encontrando, me desenvolvendo e observando pessoas que eram referências para mim. Mas, por incrível que pareça, acredito que algumas das pessoas que mais me ensinaram foram justamente aquelas que não eram minhas referências.",
+    "Carrego comigo um conceito:",
+    "Ninguém é tão ruim que não possa te ensinar alguma coisa.",
+    "Com os bons exemplos, aprendemos como queremos ser. Com os maus exemplos, aprendemos como não queremos ser.",
+    "Observei comportamentos que não me agradavam e que também não agradavam aos meus colegas. Transformei essas experiências em aprendizados e estabeleci princípios para a minha própria caminhada.",
+    "## Antes de chegar, aprenda a observar",
+    "Se você é um homem de área e deseja se tornar um Deck Pusher, ou se é um plataformista que sonha em se tornar um Driller ou Toolpusher, comece a observar desde agora.",
+    "Escute o que as equipes falam sobre seus líderes. Observe como esses profissionais tratam as pessoas, como tomam decisões e como se comportam diante das dificuldades.",
+    "Não espere receber uma promoção para começar a desenvolver sua liderança.",
+    "A função pode chegar depois. A preparação precisa começar antes.",
+    "## Empatia com equilíbrio",
+    "Já falei sobre esse conceito em um podcast do qual participei, e continuo acreditando nele: a base da liderança é ter empatia com equilíbrio.",
+    "Quando você cresce profissionalmente, é natural desejar que outras pessoas não passem pelas mesmas dificuldades que você enfrentou.",
+    "Mas é preciso equilíbrio.",
+    "Ter empatia não significa deixar de cobrar, eliminar responsabilidades ou evitar todas as situações difíceis. Assim como exercer autoridade não significa desrespeitar, humilhar ou ignorar as necessidades das pessoas.",
+    "Liderar é muito mais do que simplesmente mandar.",
+    "É entender que existem responsabilidades a serem cumpridas, mas também existem seres humanos que precisam ser compreendidos.",
+    "## Não espere apenas pela oportunidade",
+    "Acredito que uma das grandes diferenças entre o profissional que passa anos esperando uma promoção e aquele que naturalmente se torna uma referência está na capacidade de aproveitar oportunidades, observar, aprender e transformar experiências em desenvolvimento.",
+    "Nem todas as oportunidades serão boas. Nem todos os líderes serão exemplos. Nem todos os dias serão fáceis.",
+    "Mas todos podem ensinar alguma coisa.",
+    "O importante é saber selecionar aquilo que vale a pena carregar para a nossa vida profissional e pessoal.",
+    "Não podemos nos transformar em robôs dentro de uma operação.",
+    "Precisamos lembrar que, por trás de cada função, de cada uniforme e de cada cargo, existem pessoas.",
+    "Existe carne, existe osso, existe sangue.",
+    "Existem seres humanos.",
+    "E nenhuma posição hierárquica deveria nos fazer esquecer disso.",
+    "Bons ventos e águas tranquilas.",
+    "Oliver Camacam — Um simples OffshoreWorker."
+  ]
   }
 ];
+// Posicionamento editorial permanente da seção (texto aprovado pelo Oliver em 19/12/2026).
+const DC_POSICIONAMENTO = [
+  'O Do Convés é uma seção autoral do OWNews construída a partir das experiências reais de Oliver Camacam, profissional que iniciou sua trajetória offshore em 2009 como homem de área, passou pela operação de guindastes, pela liderança de convés e atualmente exerce a função de Fleet Deck Supervisor.',
+  'A proposta é oferecer conteúdo humano, original e fundamentado na experiência prática, abordando carreira, liderança, segurança, família, desenvolvimento profissional e vida offshore.',
+  'Não é conteúdo jornalístico automatizado. São reflexões de quem vive a indústria.'
+];
+const DC_LEMA = 'De quem vive o offshore, para quem vive o offshore.';
 function dcOrdenados() { return DC_ARTIGOS.slice().sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm)); }
 function dcUrl(a) { return '/do-conves/' + a.slug; }
-function dcLeitura(a) { return Math.max(1, Math.ceil(a.corpo.join(' ').split(/\s+/).length / 200)); }
+function dcPalavras(a) { return a.corpo.map((t) => t.replace(/^## /, '')).join(' ').split(/\s+/).length; }
+function dcLeitura(a) { return Math.max(1, Math.ceil(dcPalavras(a) / 200)); }
 function dcData(a) { return new Date(a.publicadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' }); }
 function dcMeta(a) { return '<p class="dc-meta">Por <b>' + DC_AUTOR + '</b> · ' + dcData(a) + ' · ' + dcLeitura(a) + ' min de leitura</p>'; }
 function dcTitulo(a, h) { return '<' + h + '><a href="' + dcUrl(a) + '">' + escaparHTML(a.titulo) + '</a></' + h + '>'; }
@@ -6345,17 +6435,23 @@ function renderDoConvesIndex() {
   const itens = dcOrdenados().map((a) => '<li>' + dcMeta(a) + '<h2><a href="' + dcUrl(a) + '">' + escaparHTML(a.titulo) + '</a></h2><p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p><a class="dc-ler" href="' + dcUrl(a) + '">Ler o relato →</a></li>').join('');
   const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés' }]) +
     '<div class="dc-pg"><div class="dc-cab"><span class="dc-eyebrow">Do Convés</span><h1>A visão de quem vive o offshore.</h1>' +
-    '<p>Relatos, experiências e reflexões construídos a partir da vivência de ' + DC_AUTOR + ' no offshore desde 2009. Cada texto é pessoal, parte da experiência real e só é publicado depois da aprovação dele.</p></div>' +
+    DC_POSICIONAMENTO.map((t) => '<p>' + escaparHTML(t) + '</p>').join('') + '<p class="dc-lema">' + escaparHTML(DC_LEMA) + '</p></div>' +
     '<ul class="dc-lista">' + itens + '</ul>' + dcAutorBloco() + '</div>';
   return paginaChrome('Do Convés: a visão de quem vive o offshore', 'Relatos e reflexões de ' + DC_AUTOR + ', profissional offshore desde 2009. A visão de quem vive o offshore.', conteudo, '/do-conves', {
-    jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Do Convés', description: 'A visão de quem vive o offshore.', inLanguage: 'pt-BR', url: 'https://ownews.com.br/do-conves', isPartOf: { '@type': 'WebSite', name: 'OWNews', url: 'https://ownews.com.br' } }
+    imagemUrl: OG_IMAGEM_PADRAO,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Do Convés', description: 'A visão de quem vive o offshore.', inLanguage: 'pt-BR', url: 'https://ownews.com.br/do-conves', isPartOf: { '@type': 'WebSite', name: 'OWNews', url: 'https://ownews.com.br' },
+      hasPart: dcOrdenados().map((a) => ({ '@type': 'Article', headline: a.titulo, url: 'https://ownews.com.br' + dcUrl(a), datePublished: a.publicadoEm, author: { '@type': 'Person', name: DC_AUTOR } })) }
   });
 }
 function renderDoConvesArtigo(slug) {
   const a = DC_ARTIGOS.find((x) => x.slug === slug);
   if (!a) return null;
   const ult = a.corpo.length - 1;
-  const texto = a.corpo.map((t, i) => /^“.+”$/.test(t) ? '<blockquote>' + escaparHTML(t) + '</blockquote>' : '<p' + (i === ult ? ' class="dc-fecho"' : '') + '>' + escaparHTML(t) + '</p>').join('');
+  const citacao = '<aside class="dc-destaque" aria-label="Frase de destaque"><blockquote>“' + escaparHTML(a.destaque || '') + '”</blockquote></aside>';
+  const texto = a.corpo.map((t, i) => (/^## /.test(t) ? '<h2>' + escaparHTML(t.slice(3)) + '</h2>'
+    : /^“.+”$/.test(t) ? '<blockquote>' + escaparHTML(t) + '</blockquote>'
+    : '<p' + (i === ult ? ' class="dc-fecho"' : '') + '>' + escaparHTML(t) + '</p>') +
+    (a.destaque && a.destaqueApos === i ? citacao : '')).join('');
   const outros = dcOrdenados().filter((x) => x.slug !== a.slug).slice(0, 2);
   const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés', href: '/do-conves' }, { nome: a.titulo }]) +
     '<article class="dc-art"><div class="dc-cab"><a class="dc-eyebrow" href="/do-conves" style="text-decoration:none">Do Convés</a><h1>' + escaparHTML(a.titulo) + '</h1>' +
@@ -6367,11 +6463,12 @@ function renderDoConvesArtigo(slug) {
     (a.links && a.links.length ? '<nav class="dc-links" aria-label="Relacionados no OWNews"><span>No OWNews</span>' + a.links.map((l) => '<a href="' + l[0] + '">' + escaparHTML(l[1]) + ' →</a>').join('') + '</nav>' : '') +
     '</article>';
   const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: a.titulo, description: a.linhaFina, inLanguage: 'pt-BR', articleSection: 'Do Convés',
-    mainEntityOfPage: 'https://ownews.com.br' + dcUrl(a), datePublished: a.publicadoEm, wordCount: a.corpo.join(' ').split(/\s+/).length,
+    mainEntityOfPage: 'https://ownews.com.br' + dcUrl(a), datePublished: a.publicadoEm, wordCount: dcPalavras(a), image: OG_IMAGEM_PADRAO,
+    isPartOf: { '@type': 'CollectionPage', name: 'Do Convés', url: 'https://ownews.com.br/do-conves' },
     author: { '@type': 'Person', name: DC_AUTOR, url: 'https://ownews.com.br/do-conves#autor', description: DC_BIO },
     publisher: { '@type': 'Organization', name: 'OWNews', url: 'https://ownews.com.br', logo: { '@type': 'ImageObject', url: 'https://ownews.com.br/icons/apple-touch-icon.png' } } };
   if (a.modificadoEm) jsonLd.dateModified = a.modificadoEm; // só quando o texto for realmente alterado
-  return paginaChrome(a.titulo + ' | Do Convés', a.linhaFina, conteudo, dcUrl(a), { tipo: 'article', jsonLd });
+  return paginaChrome(a.titulo + ' | Do Convés', a.linhaFina, conteudo, dcUrl(a), { tipo: 'article', imagemUrl: OG_IMAGEM_PADRAO, jsonLd });
 }
 /* ==== DO CONVÉS: FIM ==== */
 
@@ -6382,8 +6479,8 @@ function homeEstatica() {
   html = html.replace('<link rel="canonical" href="https://ownews.com.br/">', '<link rel="canonical" href="https://ownews.com.br/">' + JSON_LD_HOME + CSS_HOME_SSR);
   // Home enxuta (19/12/2026): Explica junto dos recursos, depois das ferramentas.
   html = html.replace('<a class="ow-institucional" id="loja"', blocoExplicaHome() + '<a class="ow-institucional" id="loja"');
-  // Do Convés logo depois de Minha Escala/atalhos e antes do Radar e das notícias.
-  html = html.replace('<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"', blocoDoConvesHome() + '<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"');
+  // Do Convés logo depois de Minha Escala/Aeroportos e antes dos atalhos, do Radar e das notícias.
+  html = html.replace('<nav class="access-row" id="accessRow"', blocoDoConvesHome() + '<nav class="access-row" id="accessRow"');
   html = html.replace('</head>', DC_CSS_LINK + '</head>');
   homeEstaticaMemo = html;
   return html;
