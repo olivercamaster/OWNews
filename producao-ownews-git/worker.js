@@ -5889,7 +5889,9 @@ const DUPLICATAS_CONFIRMADAS = {
   '13a1147e-249a-44c8-8b19-172b0c706471': 'a7fb4ca3-cc05-47b6-9cb4-4ad06262904c', // EPE, gás em Pelotas
   '997c14fa-18f5-4ed0-9b59-ad2dbc5decdf': 'ea68f9ad-c14f-40b9-a622-15b31f7a3f74', // Morpho, 3ª descoberta
   '5b5e64f9-8a60-4a55-88f5-92aedc3b6b72': '5327d7e4-4320-420b-953a-c32c09fbc26c', // Oeste de Jubarte
-  'f83ad146-14e8-44bf-9773-f217b1393de0': 'd2778353-34e2-4e80-8bd7-bc7517f9bb5e'  // Chambriard, gas release
+  'f83ad146-14e8-44bf-9773-f217b1393de0': 'd2778353-34e2-4e80-8bd7-bc7517f9bb5e', // Chambriard, gas release
+  // 19/12/2026: MegaWhat repete o anúncio da Petrobras (02/10) da 2ª descoberta em Morpho; canônica = fonte primária.
+  '73c31e53-7a61-4f7f-bc96-386584c9875c': '900c9fc0-7324-43cd-9f7c-152cb111fdfb'  // Amapá, Morpho
 };
 function noticiaNoIndice(artigo, camada) {
   if (artigo && DUPLICATAS_CONFIRMADAS[artigo.id]) return false;
