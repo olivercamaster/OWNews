@@ -16743,7 +16743,7 @@ async function renderRadarFicha(slug, env, ctx) {
     (unidade.foto_url
       ? '<figure class="radar-ficha-foto radar-ficha-foto-real" style="--acento:var(--radar-' + grupoIcone + ')">' +
         '<img src="' + escaparHTML(unidade.foto_url) + '" alt="' + escaparHTML(unidade.nome) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'figure\').outerHTML=\'' + fotoGenerica.replace(/"/g, "&quot;").replace(/'/g, "&#39;") + '\'">' +
-        (unidade.foto_credito ? '<figcaption class="radar-ficha-foto-credito">Foto: ' + escaparHTML(unidade.foto_credito) + "</figcaption>" : "") +
+        (unidade.foto_credito ? '<figcaption class="radar-ficha-foto-credito">Foto: ' + escaparHTML(String(unidade.foto_credito).replace(/^\s*Foto:\s*/i, "")) + "</figcaption>" : "") +
         "</figure>"
       : fotoGenerica) +
 
@@ -16814,7 +16814,7 @@ async function renderRadarFicha(slug, env, ctx) {
     (fontesHtml || localizacao || unidade.foto_url || situacaoLabel
       ? '<div class="radar-secao"><h2>Fontes &amp; Verificação</h2>' + fontesHtml +
         (localizacao ? '<p class="dado-fonte" style="margin-top:6px">Localização: polígono oficial ANP — Campos de Produção (' + escaparHTML(localizacao.campo_anp) + ').</p>' : "") +
-        (unidade.foto_url ? '<p class="dado-fonte" style="margin-top:6px">Foto: ' + escaparHTML(unidade.foto_credito || "") + ' — <a href="' + escaparHTML(unidade.foto_fonte_url) + '" target="_blank" rel="noopener">fonte</a> (' + escaparHTML(unidade.foto_licenca) + ').</p>' : "") +
+        (unidade.foto_url ? '<p class="dado-fonte" style="margin-top:6px">Foto: ' + escaparHTML(String(unidade.foto_credito || "").replace(/^\s*Foto:\s*/i, "")) + ' —<a href="' + escaparHTML(unidade.foto_fonte_url) + '" target="_blank" rel="noopener">fonte</a> (' + escaparHTML(unidade.foto_licenca) + ').</p>' : "") +
         (situacaoLabel ? '<p class="dado-fonte" style="margin-top:6px">Nota metodológica: esta unidade tem situação "' + escaparHTML(situacaoLabel) + '" — não contabilizada como sonda ativa no Brasil.</p>' : "") +
         '<p class="dado-fonte" style="margin-top:8px">Cadastro revisado em 2026-10-07. Situação operacional vale para a data de referência de cada fonte.</p></div>'
       : "") +
