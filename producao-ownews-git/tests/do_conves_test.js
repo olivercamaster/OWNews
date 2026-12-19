@@ -33,8 +33,8 @@ test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => 
   expect(!css.includes("<style>"));
 });
 test("worker.js dentro do guard de tamanho (1.760.000 B)", () => expect(Buffer.byteLength(SRC) <= 1760000, String(Buffer.byteLength(SRC))));
-test("Home (19/12): Minha Escala → Aeroportos → Do Convés → atalhos → Radar → 'Aconteceu no Offshore'", () => {
-  expect(/html = html\.replace\('<nav class="access-row" id="accessRow"', blocoDoConvesHome\(\) \+/.test(SRC));
+test("Home (19/12, posição final): Minha Escala → Aeroportos → atalhos → Do Convés → Radar → 'Aconteceu no Offshore'", () => {
+  expect(/html = html\.replace\('<a class="central-home-cta" href="\/radar-offshore" id="radarHomeCta"', blocoDoConvesHome\(\) \+/.test(SRC));
   const m = SRC.indexOf('<section class="me-bar" id="minhaEscalaHome">');
   const ae = SRC.indexOf('<section class="ops" id="aeroportos"');
   const at = SRC.indexOf('<nav class="access-row" id="accessRow"');
