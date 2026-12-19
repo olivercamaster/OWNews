@@ -1221,7 +1221,7 @@ def run_smoke():
 
     test("home has Hero section", lambda: _check_home_hero())
     test("home has Central Offshore (4 intention paths)", lambda: _check_home_central())
-    test("home has Últimas Notícias", lambda: _check_home_news())
+    test("home has Aconteceu + /noticias", lambda: _check_home_news())
     test("home has Vagas section", lambda: _check_home_vagas())
     test("home has ACESSO RÁPIDO", lambda: _check_home_acesso_rapido())
 
@@ -1284,9 +1284,11 @@ def _check_home_central():
 
 
 def _check_home_news():
+    # Home enxuta (19/12/2026): "Aconteceu no Offshore" com 1+2 notícias e o
+    # link para /noticias substituiu a antiga faixa "Últimas Notícias".
     _, body = get("/")
-    expect("Últimas Notícias" in body or "ultimasBody" in body,
-           "Últimas Notícias section missing")
+    expect('id="destaque"' in body, "bloco de notícias (#destaque) ausente na Home")
+    expect('href="/noticias"' in body, "link 'Ver todas as notícias' (/noticias) ausente na Home")
 
 
 def _check_home_vagas():
