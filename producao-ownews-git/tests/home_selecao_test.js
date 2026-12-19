@@ -71,18 +71,17 @@ test("09/11 A) 2 notícias <=24h → manchete + secundária, Home não fica vazi
   const s = H.selecionarHomeServidor(ordenar([art(2, 70), art(9, 60)]), AGORA);
   expect(s.hero && s.laterais.length === 1, JSON.stringify({ h: !!s.hero, l: s.laterais.length }));
 });
-test("09/11 B) 1 notícia <=24h + 24–48h → completa o bloco; Últimas não ficam vazias (até 7 dias, idade real)", () => {
+test("09/11 B) 1 notícia <=24h + 24–48h → completa o bloco (Home enxuta: o resto fica em /noticias)", () => {
   const s = H.selecionarHomeServidor(ordenar([art(3, 70), art(30, 60), art(80, 55), art(100, 50), art(130, 50)]), AGORA);
   expect(s.hero && s.laterais.length >= 1, "bloco");
-  expect(s.ultimas.length >= 3, "Últimas com " + s.ultimas.length);
-  expect(s.ultimas.every((n) => (AGORA - Date.parse(n.published_at)) / 3600000 <= 168), "nada acima de 7 dias");
+  expect(s.ultimas === undefined, "Últimas voltou para a seleção da Home");
 });
 test("16/11 C) nada <=48h → manchete de reserva = a mais recente do escopo até 7 dias, marcada como reserva; >7 dias nunca", () => {
   const fora = art(55, 99, { _noIndice: false });
   const s = H.selecionarHomeServidor(ordenar([fora, art(60, 80), art(90, 70), art(200, 90)]), AGORA);
   expect(s.reserva === true && idade(s.hero) === 60, "reserva=" + s.reserva + " hero=" + (s.hero && idade(s.hero)));
   expect(s.laterais.map(idade).join() === "90", "laterais só do escopo, até 7 dias: " + s.laterais.map(idade).join());
-  expect([s.hero, ...s.laterais, ...s.ultimas].every((n) => idade(n) <= 168), "passou de 7 dias");
+  expect([s.hero, ...s.laterais].every((n) => idade(n) <= 168), "passou de 7 dias");
   expect(H.tempoRelativoOuData(new Date(s.hero.published_at), new Date(AGORA)) === "há 3 dias", "idade real no card");
 });
 test("16/11 B) zero <=24h + 24–48h → reserva = a MAIS RECENTE do escopo (não a de maior score), idade real ('ontem')", () => {
@@ -93,11 +92,6 @@ test("16/11 B) zero <=24h + 24–48h → reserva = a MAIS RECENTE do escopo (nã
 test("16/11 E) com matéria <=24h nada muda: sem reserva, laterais só até 48 h", () => {
   const s = H.selecionarHomeServidor(ordenar([art(4, 70), art(30, 95), art(60, 99), art(90, 99)]), AGORA);
   expect(!s.reserva && idade(s.hero) === 4 && s.laterais.map(idade).join() === "30", s.laterais.map(idade).join());
-});
-test("16/11 Últimas: cronológicas, até 6; >48h só depois de todas as de 48 h e nunca >7 dias", () => {
-  const s = H.selecionarHomeServidor(ordenar([art(1, 70), art(5, 60), art(10, 60), art(20, 55), art(30, 50), art(40, 50), art(44, 50), art(46, 50), art(100, 90), art(200, 90)]), AGORA);
-  const h = s.ultimas.map(idade);
-  expect(h.length === 5 && h[4] === 100 && h.every((x, i) => !i || x >= h[i - 1]) && h.every((x) => x <= 168), h.join());
 });
 test("CASO 1f (04/11): manchete sem foto cede para matéria de relevância parecida COM foto real", () => {
   const semFoto = art(3, 80, { image_url: null }), comFoto = art(4, 78, { image_url: "https://fonte.teste/foto-grande.jpg" });
@@ -166,7 +160,6 @@ test("CASO 3: nada forte em 24h → a melhor válida de 24h; 24–48h só comple
   const s = H.selecionarHomeServidor(l, AGORA);
   expect(s.hero.id === nova.id, "hero=" + s.hero.title);
   expect(s.laterais.map(idade).join() === "30,40", "laterais=" + s.laterais.map(idade).join());
-  expect(s.ultimas.length === 0, "últimas repetem o bloco: " + s.ultimas.length);
 });
 
 test("CASO 3b: nada em 7 dias (ou nada do escopo) → null / sem manchete (estado vazio honesto)", () => {
@@ -219,10 +212,9 @@ test("CASO 6: seleção muda sozinha quando o relógio anda / chega matéria nov
   expect(H.selecionarHomeServidor(l1, AGORA + 192 * 3600000) === null);
 });
 
-test("16/11 cliente: manchete canônica de reserva é achada fora das 48 h, subtítulo troca, Giro não reaparece vazio", () => {
+test("16/11 cliente: manchete canônica de reserva é achada fora das 48 h e o subtítulo troca", () => {
   expect(FRONT.includes("const heroCanon = selCanon && selCanon.hero ? noticias.find(n => n.id === selCanon.hero) : null;\n  if (!noticias24h.length && !heroCanon) {"), "cliente procura a manchete só em 48 h");
   expect(FRONT.includes("subAconteceu.textContent = hero && agoraRender - new Date(hero.published_at).getTime() > 864e5 ?"), "subtítulo fixo em 'últimas horas'");
-  expect(FRONT.includes("el.hidden = id === '__giro__' && !noticias24h.length;"), "Giro sem matéria de 48 h");
   expect(FRONT.includes(".aconteceu-head:has(+ .masthead[hidden]){display:none}"), "título do bloco sobra sem bloco");
 });
 test("16/11 I) sitemap-news: só 48 h (protocolo Google News) e só o que está no índice — reserva da Home não entra", () => {
@@ -293,9 +285,9 @@ test("Hero >24h proibido mesmo com score 100 e nada mais forte", () => {
   expect(idade(s.hero) <= 24, "hero com " + idade(s.hero) + "h");
 });
 test("lateral >24h só completa vaga: as de 24h vêm antes, a de 24–48h é a mais recente (20/10: P-82/PPSA 25h)", () => {
-  const l = ordenar([art(5.5, 85), art(6, 63), art(6.6, 100), art(25.4, 75), art(25.7, 61), art(26.5, 75)]);
+  const l = ordenar([art(5.5, 85), art(6.6, 100), art(25.4, 75), art(25.7, 61), art(26.5, 75)]);
   const s = H.selecionarHomeServidor(l, AGORA);
-  expect(s.laterais.map(idade).join(",") === "5.5,6,25.4", s.laterais.map(idade).join(","));
+  expect(s.laterais.map(idade).join(",") === "5.5,25.4", s.laterais.map(idade).join(","));
   const cheio = ordenar([...l, art(9, 40)]);
   expect(H.selecionarHomeServidor(cheio, AGORA).laterais.every((n) => idade(n) <= 24), "24h disponível, mas entrou >24h");
 });
@@ -316,26 +308,20 @@ test("apenas 1 matéria ≤24h → manchete + secundárias de 24–48h (sem inve
   const s = H.selecionarHomeServidor(ordenar([art(4, 70), art(30, 95), art(36, 90), art(50, 99)]), AGORA);
   expect(idade(s.hero) === 4 && s.laterais.map(idade).join() === "30,36", s.laterais.map(idade).join());
 });
-test("apenas 2 matérias ≤24h → manchete + 24h + 24–48h por recência (4 válidas = 4 visíveis)", () => {
+test("apenas 2 matérias ≤24h → manchete + 24h + 24–48h por recência (3 visíveis, 1 + 2)", () => {
   const s = H.selecionarHomeServidor(ordenar([art(4, 70), art(18, 55), art(30, 95), art(36, 90)]), AGORA);
-  expect(s.laterais.map(idade).join(",") === "18,30,36", s.laterais.map(idade).join(","));
+  expect(s.laterais.map(idade).join(",") === "18,30", s.laterais.map(idade).join(","));
 });
 test("laterais: até 12h vêm antes de 12–24h, mesmo com score menor", () => {
   const s = H.selecionarHomeServidor(ordenar([art(1, 90), art(14, 100), art(5, 52), art(9, 51)]), AGORA);
-  expect(s.laterais.map(idade).join(",") === "5,9,14", s.laterais.map(idade).join(","));
-});
-test("Últimas é cronológica (score não reordena)", () => {
-  const l = ordenar([art(1, 95), art(2, 90), art(3, 85), art(4, 85), art(5, 30), art(6, 99), art(7, 20), art(8, 70)]);
-  const s = H.selecionarHomeServidor(l, AGORA);
-  const ts = s.ultimas.map((n) => Date.parse(n.published_at));
-  expect(ts.every((t, i) => i === 0 || ts[i - 1] >= t), s.ultimas.map(idade).join(","));
+  expect(s.laterais.map(idade).join(",") === "5,9", s.laterais.map(idade).join(","));
 });
 test("diversidade não força notícia velha (3 frescas da mesma editoria > 1 velha de outra)", () => {
   const T4 = ["Petrobras assina contrato de afretamento de sonda", "Prio fecha acordo de compra de gás com distribuidora", "Brava renova contrato de navio de apoio", "Karoon contrata serviço de manutenção submarina"];
   const c = (h) => art(h, 80, { title: T4[h - 1], image_credit: "Mesma" });
   const velha = art(30, 99, { title: "Equinor perfura no mar do Norte" });
   const s = H.selecionarHomeServidor(ordenar([c(1), c(2), c(3), c(4), velha]), AGORA);
-  expect(![s.hero, ...s.laterais].some((n) => n.id === velha.id) && s.laterais.length === 3, s.laterais.map(idade).join(","));
+  expect(![s.hero, ...s.laterais].some((n) => n.id === velha.id) && s.laterais.length === 2, s.laterais.map(idade).join(","));
 });
 test("frescor > diversidade: 6h da mesma editoria vence 22h de outra (reprodução 20/10 13:39 BRT)", () => {
   const I = (h, sc, t) => art(h, sc, { title: t, summary: "Na Noruega e no exterior" });
@@ -346,7 +332,7 @@ test("frescor > diversidade: 6h da mesma editoria vence 22h de outra (reproduç�
   const p35 = art(22.7, 75, { title: "Petrobras adia acostamento da P-35 no estaleiro Inhaúma" });
   const s = H.selecionarHomeServidor(ordenar([anp, timor, noruega, hero, p35]), AGORA);
   const ids = s.laterais.map((n) => n.id);
-  expect(ids.includes(noruega.id) && !ids.includes(p35.id), s.laterais.map(idade).join(","));
+  expect(ids.length === 2 && !ids.includes(p35.id), s.laterais.map(idade).join(",")); void noruega;
 });
 test("duplicate: mesma pauta nunca ocupa 2 vagas, mesmo sem alternativa (mostra menos)", () => {
   const a = art(1, 80, { title: "Petrobras contrata FPSO para campo de Búzios" });
@@ -359,10 +345,6 @@ test("mesmo assunto, fato diferente: as duas podem estar no topo", () => {
   const b = art(3, 75, { title: "Petrobras adia acostamento da P-35 no estaleiro Inhaúma" });
   const s = H.selecionarHomeServidor(ordenar([a, b]), AGORA);
   expect(s.laterais.length === 1 && s.laterais[0].id === b.id);
-});
-test("Giro 24h literal: sem janela de 48h nem rótulo alternativo", () => {
-  const giro = FRONT.slice(FRONT.indexOf("function renderTicker(lista){"), FRONT.indexOf("function atualizarVelocidadeTicker"));
-  expect(giro.includes("JANELA_GIRO_24H_MS") && !/48 \* 3600000/.test(giro) && !giro.includes("rotulo = 'GIRO'"), "fallback 48h no Giro");
 });
 test("cliente: manchete nunca cai para 48h; secundárias 24h → 48h; respeita canônica sem manchete", () => {
   expect(FRONT.includes("selCanon && selCanon.hero === null"), "canônica sem manchete");
@@ -390,7 +372,7 @@ test("future timestamp: nunca 'em X min' e fora do topo se >15 min no futuro", (
   expect(H.tempoRelativoOuData(new Date(AGORA + 10 * 60000), ag) === "agora mesmo");
   const futura = art(-2, 100);
   const s = H.selecionarHomeServidor(ordenar([futura, art(3, 60)]), AGORA);
-  expect(s.hero.id !== futura.id && !s.ultimas.some((n) => n.id === futura.id));
+  expect(s.hero.id !== futura.id && !s.laterais.some((n) => n.id === futura.id));
 });
 test("diagnóstico expõe idade do hero/laterais e faixa", () => {
   const d = H.diagnosticoHome(ordenar([art(2, 70), art(14, 60), art(30, 90)]), AGORA);

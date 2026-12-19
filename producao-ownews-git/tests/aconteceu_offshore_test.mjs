@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* ACONTECEU NO OFFSHORE = 4 notícias (1 manchete + 3 secundárias), sempre que
- * existirem 4 válidas — e nenhum serviço da Home (placares, módulo AO VIVO/
+/* ACONTECEU NO OFFSHORE = 3 notícias (1 manchete + 2 secundárias; Home enxuta
+ * de 19/12/2026, antes 1 + 3), sempre que existirem 3 válidas — e nenhum serviço da Home (placares, módulo AO VIVO/
  * eleição, Vagas, Aeroportos…) consome essas vagas. Proteção contra a
  * regressão recorrente "mexemos em outra parte da Home e sumiu uma notícia".
  *
@@ -37,8 +37,9 @@ const ini = FRONT.indexOf('<div class="aconteceu-head"');
 const BLOCO = FRONT.slice(ini, FRONT.indexOf('</section>', ini) + '</section>'.length);
 const AEROPORTOS = '<section class="ops" id="aeroportos" aria-label="Aeroportos"><div class="ops-card">SBME</div></section>';
 const VAGAS = '<section class="ed-section vagas-home-section" id="vagas-agora"><article class="vaga-card-home">Vaga 1</article><article class="vaga-card-home">Vaga 2</article><article class="vaga-card-home">Vaga 3</article></section>';
-const ULTIMAS = FRONT.slice(FRONT.indexOf('<section class="ed-section" id="ultimas">'), FRONT.indexOf('</section>', FRONT.indexOf('<section class="ed-section" id="ultimas">')) + '</section>'.length);
-const pagina = (extra) => '<main class="container" id="conteudo">' + (extra || '') + '<div class="ticker-wrap">Giro</div>' + AEROPORTOS + BLOCO + VAGAS + ULTIMAS + '</main>';
+// Home enxuta: sem Últimas/Giro na Home; o resto do fluxo fica em /noticias.
+const VER_TODAS = '<div class="mo-links aconteceu-todas"><a class="mo-ver-todos" href="/noticias">Ver todas as notícias →</a></div>';
+const pagina = (extra) => '<main class="container" id="conteudo">' + (extra || '') + AEROPORTOS + BLOCO + VER_TODAS + VAGAS + '</main>';
 
 // Notícias elegíveis (texto próprio OWNews, pautas e fotos distintas).
 const AGORA = Date.parse('2026-10-26T15:00:00Z');
@@ -98,17 +99,17 @@ async function test(nome, fn) {
 }
 const expect = (c, m) => { if (!c) throw new Error(m || 'falhou'); };
 function quatro(r, ctx) {
-  expect(r.principal === 1 && r.secundarias === 3, ctx + ': ' + r.principal + ' principal + ' + r.secundarias + ' secundárias');
-  expect(r.ids.length === 4 && new Set(r.ids).size === 4, ctx + ': ids ' + r.ids.join(','));
-  expect(!r.oculto && r.classe === 'masthead three-laterais', ctx + ': classe ' + r.classe);
+  expect(r.principal === 1 && r.secundarias === 2, ctx + ': ' + r.principal + ' principal + ' + r.secundarias + ' secundárias');
+  expect(r.ids.length === 3 && new Set(r.ids).size === 3, ctx + ': ids ' + r.ids.join(','));
+  expect(!r.oculto && r.classe === 'masthead two-laterais', ctx + ': classe ' + r.classe);
 }
 
-logOriginal('\nAconteceu no Offshore — 4 notícias, serviços fora da contagem');
-await test('regra central: 4 visíveis = 1 principal + 3 secundárias', () => {
-  expect(H.ACONTECEU_NOTICIAS_VISIVEIS === 4 && H.ACONTECEU_SECUNDARIAS === 3);
+logOriginal('\nAconteceu no Offshore — 3 notícias, serviços fora da contagem');
+await test('regra central: 3 visíveis = 1 principal + 2 secundárias', () => {
+  expect(H.ACONTECEU_NOTICIAS_VISIVEIS === 3 && H.ACONTECEU_SECUNDARIAS === 2);
 });
-await test('10 notícias elegíveis → exatamente 1 + 3 = 4', () => quatro(bloco(render(DEZ)), 'base'));
-await test('com placares na Home → continua 4 (placar fora do bloco)', async () => {
+await test('10 notícias elegíveis → exatamente 1 + 2 = 3', () => quatro(bloco(render(DEZ)), 'base'));
+await test('com placares na Home → continua 3 (placar fora do bloco)', async () => {
   F.futebolConfigurar({ FOOTBALL_DATA_TOKEN: 'tok_teste' }); placares(JOGOS);
   const html = await F.futebolModuloHome(render(DEZ));
   expect(html.includes('id="futebolHome"') || /fx-/.test(html), 'módulo de placares não entrou');
@@ -116,33 +117,32 @@ await test('com placares na Home → continua 4 (placar fora do bloco)', async (
   const sec = html.slice(html.indexOf('id="destaque"'), html.indexOf('</section>', html.indexOf('id="destaque"')));
   expect(!/fx-/.test(sec), 'placar dentro do bloco editorial');
 });
-await test('placar com Seleção ao vivo (sobe para o topo) → continua 4', async () => {
+await test('placar com Seleção ao vivo (sobe para o topo) → continua 3', async () => {
   F.futebolConfigurar({ FOOTBALL_DATA_TOKEN: 'tok_teste' }); placares([jogoF(9, 'QCBL', 'vivo', 30, true), ...JOGOS]);
   quatro(bloco(await F.futebolModuloHome(render(DEZ))), 'futebol topo');
 });
-await test('com módulo AO VIVO/eleitoral → continua 4', () => quatro(bloco(render(DEZ, MODULO_AO_VIVO)), 'eleição'));
-await test('com Vagas e Aeroportos na página → continua 4', () => {
+await test('com módulo AO VIVO/eleitoral → continua 3', () => quatro(bloco(render(DEZ, MODULO_AO_VIVO)), 'eleição'));
+await test('com Vagas e Aeroportos na página → continua 3', () => {
   const r = bloco(render(DEZ));
   quatro(r, 'vagas');
   expect(render(DEZ).includes('vaga-card-home') && render(DEZ).includes('id="aeroportos"'));
 });
-await test('futebol desativado (sem credencial) → continua 4 e Home intacta', async () => {
+await test('futebol desativado (sem credencial) → continua 3 e Home intacta', async () => {
   F.futebolConfigurar({}); placares(JOGOS);
   const base = render(DEZ);
   const html = await F.futebolModuloHome(base);
   expect(html === base, 'Home mudou sem placares');
   quatro(bloco(html), 'sem futebol');
 });
-await test('nova notícia entra → continua 4; as anteriores descem e a que sai do bloco vai para Últimas', () => {
+await test('nova notícia entra → continua 3; a que sai do bloco segue em /noticias (link sempre presente)', () => {
   const antes = bloco(render(DEZ)).ids;
   const nova = art(0.1, 95);
   const html = render(ordenar([nova, ...DEZ]));
   const depois = bloco(html);
   quatro(depois, 'nova');
   expect(depois.ids.includes(nova.id), 'nova não entrou');
-  for (const id of antes.filter((x) => !depois.ids.includes(x))) {
-    expect(html.slice(html.indexOf('id="ultimasBody"')).includes('id=' + id), id + ' sumiu da Home');
-  }
+  expect(antes.filter((x) => !depois.ids.includes(x)).length === 1, 'deveria sair exatamente 1 do bloco');
+  expect(html.includes('href="/noticias"'), 'sem o caminho para /noticias');
 });
 await test('sem duplicação: principal nunca repete nas secundárias (id e pauta)', () => {
   const dup = Object.assign(art(0.5, 99), { title: DEZ[0].title + ' ' });
@@ -150,25 +150,25 @@ await test('sem duplicação: principal nunca repete nas secundárias (id e paut
   quatro(r, 'dup');
   const s = H.selecionarHomeServidor(ordenar([dup, ...DEZ]), AGORA);
   const titulos = [s.hero, ...s.laterais].map((n) => n.title.trim());
-  expect(new Set(titulos).size === 4, 'mesma pauta duas vezes: ' + titulos.join(' / '));
+  expect(new Set(titulos).size === 3, 'mesma pauta duas vezes: ' + titulos.join(' / '));
 });
 await test('foto repetida não derruba notícia: entra com a capa editorial', () => {
-  const l = DEZ.slice(0, 4).map((n) => Object.assign({}, n, { image_url: 'https://img.example/igual.jpg' }));
+  const l = DEZ.slice(0, 3).map((n) => Object.assign({}, n, { image_url: 'https://img.example/igual.jpg' }));
   const s = H.selecionarHomeServidor(l, AGORA);
-  expect(s.laterais.length === 3, 'laterais=' + s.laterais.length);
+  expect(s.laterais.length === 2, 'laterais=' + s.laterais.length);
   const fotos = [s.hero, ...s.laterais].map((n) => n.image_url).filter(Boolean);
   expect(new Set(fotos).size === fotos.length, 'foto repetida exibida');
   quatro(bloco(render(l)), 'foto');
 });
-await test('menos de 4 válidas → mostra as que existem, sem inventar nem repetir', () => {
-  const tres = DEZ.slice(0, 3);
-  const r = bloco(render(tres));
-  expect(r.principal === 1 && r.secundarias === 2 && new Set(r.ids).size === 3, JSON.stringify(r));
+await test('menos de 3 válidas → mostra as que existem, sem inventar nem repetir', () => {
+  const duas = DEZ.slice(0, 2);
+  const r = bloco(render(duas));
+  expect(r.principal === 1 && r.secundarias === 1 && new Set(r.ids).size === 2, JSON.stringify(r));
 });
 await test('notícia válida de 24–48h completa o bloco (janela segura das Últimas)', () => {
-  const l = ordenar([art(2, 70), art(5, 60), art(30, 80), art(40, 60), art(60, 99)]);
+  const l = ordenar([art(2, 70), art(30, 80), art(40, 60), art(60, 99)]);
   const s = H.selecionarHomeServidor(l, AGORA);
-  expect(s.laterais.length === 3 && !s.laterais.some((n) => Date.parse(n.published_at) < AGORA - 48 * 3600000), 'fora da janela');
+  expect(s.laterais.length === 2 && !s.laterais.some((n) => Date.parse(n.published_at) < AGORA - 48 * 3600000), 'fora da janela');
   quatro(bloco(render(l)), '48h');
 });
 
@@ -183,7 +183,7 @@ await test('seleção editorial não recebe nada de serviço (só a lista de not
 await test('número único: sem "3" solto nas vagas de secundárias (servidor e cliente)', () => {
   const sel = trecho('function selecionarHomeServidor(noticias, agoraMs)', '// Diagnóstico read-only');
   expect(!/laterais\.length >= \d/.test(sel) && sel.includes('ACONTECEU_SECUNDARIAS'), 'servidor');
-  const cli = trecho('const elegiveisLaterais', 'const usados = new Set([hero, ...destaques]');
+  const cli = trecho('const elegiveisLaterais', 'if (hero) { renderHero(hero); renderHighlights(destaques); }');
   expect(!/destaques\.length >= \d/.test(cli) && (cli.match(/\$\{ACONTECEU_SECUNDARIAS\}/g) || []).length === 2, 'cliente');
 });
 await test('cliente completa vaga se uma secundária canônica faltar (não descarta a grade)', () => {
@@ -195,7 +195,7 @@ await test('CSS não esconde secundária em nenhuma largura', () => {
   expect(!/\.highlight[^{]*:(nth|last)[^{]*\{[^}]*display:\s*none/.test(css) && !/\.highlights[^{]*\{[^}]*(max-height|overflow:\s*hidden)/.test(css), 'regra que corta secundária');
 });
 await test('SSR aplica a classe do bloco (o replace casa com o markup real)', () => {
-  expect(bloco(render(DEZ)).classe === 'masthead three-laterais');
+  expect(bloco(render(DEZ)).classe === 'masthead two-laterais');
   const r = render(ordenar([art(30, 90), art(40, 70)]));
   expect(!bloco(r).oculto && r.includes('Sem nova pauta offshore relevante nas últimas 24 h') && !r.includes('nas últimas horas.</p>'), 'reserva: bloco visível com subtítulo honesto');
   expect(bloco(render(ordenar([art(200, 90)]))).oculto, 'nada em 7 dias deveria ocultar');
