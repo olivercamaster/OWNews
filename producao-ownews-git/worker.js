@@ -53,7 +53,8 @@ const SCRIPT_VISITAS =
   // único" também vale pra instrumentação, não só pro share).
   'window.ownewsEvento=function(nome){' +
   'if(interno)return;' +
-  'try{fetch("/api/evento",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nome,sessionId:sid,path:location.pathname})}).catch(function(){});}catch(e){}' +
+  // keepalive: o evento de clique não se perde quando o clique navega para outra página.
+  'try{fetch("/api/evento",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nome,sessionId:sid,path:location.pathname})}).catch(function(){});}catch(e){}' +
   '};' +
   'function render(dados){' +
   'var el=document.getElementById("visitasTotal");if(!el)return;' +
@@ -1049,7 +1050,7 @@ function proximosEventosAgenda(n) {
    - TEMA_TOGGLE_SCRIPT: liga o botão #temaBtn (☾/☀) do header; persiste.
    - CSS_TEMA_CLARO: paleta clara + marcas d'água (uma fonte, dois shells). */
 const TEMA_BOOT_SCRIPT = '<script>(function(){try{var t=localStorage.getItem("ownews-tema");if(t==="light"){var h=document.documentElement;h.setAttribute("data-theme","light");var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content","#f4f7fa");}}catch(e){}})();</script>';
-const TEMA_TOGGLE_SCRIPT = '<script>(function(){var b=document.getElementById("temaBtn");if(!b)return;var h=document.documentElement;function sync(){var l=h.getAttribute("data-theme")==="light";b.setAttribute("aria-pressed",String(l));b.setAttribute("title",l?"Mudar para o tema escuro":"Mudar para o tema claro");var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",l?"#f4f7fa":"#061c2b");}sync();b.addEventListener("click",function(){var l=h.getAttribute("data-theme")==="light";if(l)h.removeAttribute("data-theme");else h.setAttribute("data-theme","light");try{localStorage.setItem("ownews-tema",l?"dark":"light");}catch(e){}sync();});})();</script>';
+const TEMA_TOGGLE_SCRIPT = '<script>(function(){var b=document.getElementById("temaBtn");if(!b)return;var h=document.documentElement;function sync(){var l=h.getAttribute("data-theme")==="light";b.setAttribute("aria-pressed",String(l));b.setAttribute("title",l?"Mudar para o tema escuro":"Mudar para o tema claro");var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content",l?"#f4f7fa":"#07111f");}sync();b.addEventListener("click",function(){var l=h.getAttribute("data-theme")==="light";if(l)h.removeAttribute("data-theme");else h.setAttribute("data-theme","light");try{localStorage.setItem("ownews-tema",l?"dark":"light");}catch(e){}sync();});})();</script>';
 const TEMA_BOTAO_ICONES = '<svg class="ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg><svg class="ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
 const TEMA_BOTAO_HOME = '<button type="button" class="theme-btn" id="temaBtn" aria-label="Alternar tema claro ou escuro" aria-pressed="false" title="Mudar para o tema claro">' + TEMA_BOTAO_ICONES + '</button>';
 const TEMA_BOTAO_HUB = '<button type="button" class="theme-btn hub-theme-btn" id="temaBtn" aria-label="Alternar tema claro ou escuro" aria-pressed="false" title="Mudar para o tema claro">' + TEMA_BOTAO_ICONES + '</button>';
@@ -1109,13 +1110,13 @@ const CAPA_EDITORIAL_ROTULOS = {
   petroleo_gas: 'Petróleo & Gás', regulacao_mercado: 'Mercado & Regulação', energia_industria: 'Energia', offshore: 'Offshore'
 };
 // Tons [fundo claro, fundo escuro, traço, centro x] — mesma identidade, sem três capas iguais em fila.
-const CAPA_EDITORIAL_TONS = [['#0d3550', '#061c2b', '#5fc4ee', 600], ['#123a4a', '#05161f', '#7fd3c4', 820], ['#1b2f52', '#0a1426', '#9db8f2', 380]];
+const CAPA_EDITORIAL_TONS = [['#0d3550', '#07111f', '#4aa3ff', 600], ['#123a4a', '#05161f', '#7fd3c4', 820], ['#1b2f52', '#0a1426', '#9db8f2', 380]];
 function capaEditorialSvg(rotulo, tom) {
   const [c1, c2, tr, cx] = tom || CAPA_EDITORIAL_TONS[0];
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
     '<rect width="1200" height="675" fill="url(#g)"/><g fill="none" stroke="' + tr + '" stroke-width="2">' +
     [[520, 300, .2], [430, 245, .16], [340, 190, .13], [250, 140, .1], [160, 90, .08]].map((e) => '<ellipse cx="' + cx + '" cy="338" rx="' + e[0] + '" ry="' + e[1] + '" stroke-opacity="' + e[2] + '"/>').join('') +
-    '</g><text x="600" y="318" text-anchor="middle" fill="#5fc4ee" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" letter-spacing="6">OWNEWS</text>' +
+    '</g><text x="600" y="318" text-anchor="middle" fill="#4aa3ff" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" letter-spacing="6">OWNEWS</text>' +
     '<text x="600" y="384" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="52" font-weight="700">' + rotulo.replace(/&/g, '&amp;') + '</text></svg>';
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
@@ -1126,7 +1127,7 @@ const OG_IMAGEM_PADRAO = 'https://ownews.com.br/img/og-ownews.jpg';
    public/css/paginas.css (Topo Fresco, 2026-10-20 — eram ~118 KB de string
    dentro do worker, perto do guard de 2 MB). A versão é o sha256 (10 hex) do
    arquivo; tests/worker_size_test.js confere. Mudou o CSS -> atualizar aqui. */
-const CSS_PAGINAS_VERSAO = 'e0b4e1e8d4';
+const CSS_PAGINAS_VERSAO = 'a9aac89777';
 const VAGAS_JS_VERSAO = '0c88897059';
 const QUIZ_JS_VERSAO = 'e83339c18a'; // sha256(public/js/quiz.js)[0:10] — o teste confere
 const CSS_TEMA_CLARO = `
@@ -1141,6 +1142,7 @@ html[data-theme="light"]{
   --line:#c9d7e3;--line-soft:#d8e2eb;--line-hair:#e3eaf0;
   --cyan:#0a66b3;--cyan-dim:#0b70c2;--white:#0b2340;--muted:#44607a;--muted-dim:#5a7390;
   --orange:#c45500;--orange-dim:#ffd9bf;--green:#1a7f45;--yellow:#8a5a00;--red:#c62828;
+  --teal:#0b7a6c;--sand:#8a5e2c;--ow-border:rgba(11,35,64,.12);
   --wm-rosa:url("/img/fundo-3.svg");--wm-bati:url("/img/fundo-4.svg");--porque-bg:#fff7e3;--porque-line:#f1dfa8;--buddy-card-bg:#eaf3fd;
   color-scheme:light;
 }
@@ -1150,7 +1152,7 @@ html[data-theme="light"] .tabbar{background:rgba(255,255,255,.96)}
 html[data-theme="light"] .search-bar,html[data-theme="light"] .nav-mais-menu{box-shadow:0 12px 28px rgba(11,35,64,.14)}
 html[data-theme="light"] .lead h1,html[data-theme="light"] .ops-card h3,html[data-theme="light"] .lead .byline,html[data-theme="light"] .ops-card .byline{color:#f7fafc}
 html[data-theme="light"] .lead p,html[data-theme="light"] .ops-card p{color:#dbe8ef}
-html[data-theme="light"] .lead .eyebrow,html[data-theme="light"] .ops-card .eyebrow{color:#5fc4ee}
+html[data-theme="light"] .lead .eyebrow,html[data-theme="light"] .ops-card .eyebrow{color:#4aa3ff}
 html[data-theme="light"] .illustration-note{color:#dbe8ef}
 html[data-theme="light"] .guia-card,html[data-theme="light"] .highlight,html[data-theme="light"] .noticia-lateral-bloco,html[data-theme="light"] .buddy-explica-card,html[data-theme="light"] .eco-buddy,html[data-theme="light"] .vaga-card-home,html[data-theme="light"] .entenda-melhor-item,html[data-theme="light"] .me-bar-card,html[data-theme="light"] .access-card,html[data-theme="light"] .baia-bloco,html[data-theme="light"] .nl-info-box,html[data-theme="light"] .area-card,html[data-theme="light"] .sal-card,html[data-theme="light"] .cert-card{box-shadow:0 1px 2px rgba(11,35,64,.05),0 4px 14px rgba(11,35,64,.05)}
 html[data-theme="light"] .theme-btn{background:var(--navy-900)}
@@ -1269,7 +1271,7 @@ const HTML = `<!doctype html>
 <meta name="google-adsense-account" content="ca-pub-7540734255466089">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#061c2b">
+<meta name="theme-color" content="#07111f">
 ${TEMA_BOOT_SCRIPT}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1308,18 +1310,21 @@ ${TEMA_BOOT_SCRIPT}
      tirar o ar de "dashboard".
 ------------------------------------------------------------------ */
 :root{
-  --navy-950:#061c2b;
-  --navy-900:#08283a;
-  --navy-800:#0a2c40;
-  --navy-700:#0e3450;
-  --line:#16445e;
-  --line-soft:#123c53;
-  --line-hair:#153a50;
-  --cyan:#12a8ee;
-  --cyan-dim:#5fc4ee;
-  --white:#f7fafc;
-  --muted:#9eb5c5;
-  --muted-dim:#6f8b9c;
+  /* Fase 2 (19/12/2026): identidade amadurecida — mesmos nomes, base quase
+     preta, azul OWNews #168bff (AA 5,3:1 sobre os cards), teal para
+     ferramentas/dados, areia só para o Do Convés. */
+  --navy-950:#07111f;--teal:#24c7b1;--sand:#d8b46a;--ow-border:rgba(255,255,255,.08);
+  --navy-900:#0b1728;
+  --navy-800:#102035;
+  --navy-700:#15283f;
+  --line:#1f2c3f;
+  --line-soft:#18253a;
+  --line-hair:#1a283b;
+  --cyan:#168bff;
+  --cyan-dim:#4aa3ff;
+  --white:#f4f7fa;
+  --muted:#93a4b7;
+  --muted-dim:#7d90a6;
   --orange:#ff7a00;   /* somente OffshoreWorks */
   --orange-dim:#7a3f10;
   --green:#42d879;
@@ -1358,9 +1363,9 @@ body{
     url("/img/fundo-8.svg"),
     url("/img/fundo-9.svg"),
     url("/img/fundo-10.svg") no-repeat var(--ow-mark-pos, center center) / var(--ow-mark-size, 86vw auto),
-    radial-gradient(1400px 800px at 50% -220px, #103a52 0%, rgba(16,58,82,0) 60%),
+    radial-gradient(1400px 800px at 50% -220px, #0d2440 0%, rgba(13,36,64,0) 60%),
     radial-gradient(900px 500px at 100% 8%, rgba(255,255,255,.025) 0%, rgba(255,255,255,0) 55%),
-    linear-gradient(165deg, #0a2c40 0%, var(--navy-950) 45%, #05141f 100%);
+    linear-gradient(165deg, #102035 0%, var(--navy-950) 45%, #050c16 100%);
   background-attachment:fixed;
   color:var(--white);
   font-family:var(--ui);
@@ -2017,7 +2022,7 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
   margin-top:56px;position:relative;overflow:hidden;border-radius:14px;
   display:grid;grid-template-columns:1fr;gap:16px;text-decoration:none;
   background:
-    radial-gradient(120% 140% at 12% 0%, rgba(18,168,238,.09) 0%, rgba(18,168,238,0) 45%),
+    radial-gradient(120% 140% at 12% 0%, rgba(22,139,255,.09) 0%, rgba(22,139,255,0) 45%),
     linear-gradient(155deg, #03101a 0%, #0a2436 55%, #123449 100%);
   border:1px solid var(--line-soft);
   padding:18px 20px;
@@ -2094,7 +2099,7 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
 .me-bar-progresso{display:flex;align-items:center;gap:8px;margin-top:3px;max-width:260px}
 .me-bar-progresso[hidden]{display:none}
 .me-bar-progresso-trilha{flex:1;height:6px;background:var(--navy-700);border-radius:99px;overflow:hidden}
-.me-bar-progresso-fill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#0e8ecb 0%,#12a8ee 55%,#5fc4ee 100%);transition:width .7s ease}
+.me-bar-progresso-fill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#0e8ecb 0%,#168bff 55%,#4aa3ff 100%);transition:width .7s ease}
 .me-bar-progresso-fill.embarcado{background:linear-gradient(90deg,#15b578 0%,#1ed884 55%,#3eeea0 100%);box-shadow:0 0 6px rgba(30,216,132,.18)}
 .me-bar-progresso-fracao{font-size:10.5px;color:var(--muted);flex:none}
 .me-bar-cta{
@@ -2417,7 +2422,7 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
   border:1px solid var(--line-soft);border-radius:99px;padding:3px 9px;
 }
 .vaga-badge-offshore{color:var(--navy-950);background:var(--cyan-dim);border-color:var(--cyan-dim)}
-.vaga-badge-novo{color:var(--cyan-dim);border-color:var(--cyan-dim);background:rgba(18,168,238,0.08)}
+.vaga-badge-novo{color:var(--cyan-dim);border-color:var(--cyan-dim);background:rgba(22,139,255,0.08)}
 .vagas-home-section{
   border-top:1px solid var(--line-hair);position:relative;
 }
@@ -2560,12 +2565,12 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 @media(max-width:599px){.cw-cards-grid{grid-template-columns:1fr;gap:10px}}
 /* card */
 .cw-card{background:rgba(6,14,28,.55);border:1px solid rgba(255,255,255,.055);border-radius:6px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;position:relative;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
-.cw-card:hover{border-color:rgba(18,168,238,.28);background:rgba(6,14,28,.75)}
+.cw-card:hover{border-color:rgba(22,139,255,.28);background:rgba(6,14,28,.75)}
 .cw-card:active{transform:scale(.985);transition:transform .07s}
 @media(prefers-reduced-motion:reduce){.cw-card{transition:none}.cw-card:active{transform:none}}
 /* accent bar */
 .cw-card-accent{height:2px;background:rgba(255,255,255,.04)}
-.cw-card-accent--cyan{background:rgba(18,168,238,.55)}
+.cw-card-accent--cyan{background:rgba(22,139,255,.55)}
 .cw-card-accent--green{background:rgba(66,216,121,.5)}
 .cw-card-accent--yellow{background:rgba(255,212,77,.5)}
 /* inner */
@@ -2599,8 +2604,8 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .cw-card-cta{font-family:var(--ui);font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;flex:1}
 .cw-card:hover .cw-card-cta{color:rgba(255,255,255,.7)}
 /* arrow button */
-.cw-card-btn{width:32px;height:32px;border-radius:4px;border:1px solid rgba(18,168,238,.22);background:rgba(18,168,238,.04);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--ui);font-size:12px;color:rgba(18,168,238,.7);transition:background .15s,border-color .15s,color .15s;line-height:1}
-.cw-card:hover .cw-card-btn{background:rgba(18,168,238,.1);border-color:rgba(18,168,238,.5);color:var(--cyan-dim)}
+.cw-card-btn{width:32px;height:32px;border-radius:4px;border:1px solid rgba(22,139,255,.22);background:rgba(22,139,255,.04);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--ui);font-size:12px;color:rgba(22,139,255,.7);transition:background .15s,border-color .15s,color .15s;line-height:1}
+.cw-card:hover .cw-card-btn{background:rgba(22,139,255,.1);border-color:rgba(22,139,255,.5);color:var(--cyan-dim)}
 .cw-card:hover .cw-card-btn .cw-btn-arrow{transform:translateX(2px)}
 .cw-btn-arrow{display:inline-block;transition:transform .12s}
 @media(prefers-reduced-motion:reduce){.cw-card-btn,.cw-btn-arrow{transition:none}}
@@ -2611,20 +2616,49 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .cw-login-pill a:hover{text-decoration:underline}
 /* Home CTA */
 .central-home-cta{display:flex;align-items:center;gap:13px;background:rgba(6,14,28,.55);border:1px solid rgba(255,255,255,.055);border-radius:6px;padding:13px 16px;text-decoration:none;color:inherit;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent;margin-top:2px}
-.central-home-cta:hover{border-color:rgba(18,168,238,.28);background:rgba(6,14,28,.75)}
+.central-home-cta:hover{border-color:rgba(22,139,255,.28);background:rgba(6,14,28,.75)}
 .central-home-cta:active{transform:scale(.99);transition:transform .07s}
 @media(prefers-reduced-motion:reduce){.central-home-cta{transition:none}.central-home-cta:active{transform:none}}
-.chc-accent{width:2px;height:32px;background:rgba(18,168,238,.5);border-radius:1px;flex-shrink:0}
+.chc-accent{width:2px;height:32px;background:rgba(22,139,255,.5);border-radius:1px;flex-shrink:0}
 .chc-status{display:flex;align-items:center;gap:4px;margin-bottom:3px}
 .chc-status-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan-dim);flex-shrink:0}
 .chc-status-lbl{font-family:var(--ui);font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan-dim)}
 .chc-corpo{flex:1;min-width:0}
 .chc-main{font-family:var(--ui);font-size:14px;font-weight:700;color:var(--white);display:block}
 .chc-sub{font-family:var(--ui);font-size:11px;color:var(--muted);display:block;margin-top:2px;letter-spacing:.02em}
-.chc-btn{width:34px;height:34px;border-radius:4px;border:1px solid rgba(18,168,238,.22);background:rgba(18,168,238,.04);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:rgba(18,168,238,.7);transition:background .15s,border-color .15s,color .15s}
-.central-home-cta:hover .chc-btn{background:rgba(18,168,238,.1);border-color:rgba(18,168,238,.5);color:var(--cyan-dim)}
+.chc-btn{width:34px;height:34px;border-radius:4px;border:1px solid rgba(22,139,255,.22);background:rgba(22,139,255,.04);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;color:rgba(22,139,255,.7);transition:background .15s,border-color .15s,color .15s}
+.central-home-cta:hover .chc-btn{background:rgba(22,139,255,.1);border-color:rgba(22,139,255,.5);color:var(--cyan-dim)}
 .central-home-cta:hover .chc-btn .cw-btn-arrow{transform:translateX(2px)}
 @media(max-width:400px){.chc-accent{display:none}}
+/* Fase 2 (19/12/2026) — papéis de cor: teal = ferramentas/dados (Minha Escala,
+   Radar); azul = marca/notícia; areia = só Do Convés. Loja e ecossistema
+   continuam na Home, mas rebaixados: não competem com as utilidades.
+   Fica depois das regras originais de propósito (mesma especificidade). */
+.me-bar-card{border-color:rgba(36,199,177,.45);background:linear-gradient(135deg,#0f2233 0%,var(--navy-900) 100%)}
+.me-bar-eyebrow,.me-bar-status{color:var(--teal)}
+.me-bar-gratis,.me-bar-dot{background:var(--teal)}
+.me-bar-cta{background:var(--teal)}
+.me-bar-card:hover .me-bar-cta{background:#3fd8c3}
+.me-bar-progresso-fill{background:linear-gradient(90deg,#1a9c8b 0%,var(--teal) 100%)}
+.chc-accent{background:rgba(36,199,177,.6)}
+.chc-status-dot{background:var(--teal)}
+.chc-status-lbl{color:var(--teal)}
+.chc-btn{border-color:rgba(36,199,177,.3);color:var(--teal)}
+.central-home-cta:hover{border-color:rgba(36,199,177,.35)}
+.central-home-cta:hover .chc-btn{background:rgba(36,199,177,.1);border-color:rgba(36,199,177,.5);color:var(--teal)}
+.ow-institucional{margin-top:40px;gap:8px;padding:14px 18px;grid-template-columns:1fr;border-color:var(--ow-border);background:var(--navy-900)}
+.ow-institucional::after{display:none}
+.ow-institucional h2{font-size:clamp(19px,4vw,24px);margin:6px 0 8px}
+.ow-institucional-texto{font-size:13.5px;margin:0 0 8px;color:var(--muted)}
+.ow-institucional-eyebrow{color:var(--muted-dim)}
+.ow-vitrine{display:none}
+.eco-section{margin-top:32px;padding-top:20px}
+.eco-buddy{margin:0 0 18px;padding:12px 16px 12px 4px;background-image:none;border-color:var(--ow-border)}
+.eco-buddy-img{width:64px;margin-left:-8px}
+.eco-buddy-titulo{font-size:16px}
+.eco-buddy-sub{font-size:14px;color:var(--muted)}
+.eco-buddy-desc{display:none}
+@media(min-width:700px){.eco-buddy{gap:18px;padding:14px 22px 14px 8px}.eco-buddy-img{width:80px;margin-left:-10px}.eco-buddy-titulo{font-size:18px}.eco-buddy-sub{font-size:15px}}
 
 .cert-lista{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .cert-card{background:var(--navy-800);border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .18s}
@@ -2669,15 +2703,15 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .ck-item.checked .ck-texto{text-decoration:line-through;color:var(--muted)}
 .ck-btn-remover{font-size:14px;color:var(--muted-dim);background:none;border:none;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0}
 .ck-btn-rec{font-size:11px;color:var(--cyan-dim);background:none;border:none;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0;font-family:var(--ui)}
-.ck-btn-add{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--cyan-dim);background:none;border:1px solid rgba(18,168,238,.25);border-radius:7px;padding:10px 16px;cursor:pointer;margin-top:4px;width:100%;text-align:left;transition:border-color .15s;display:block}
-.ck-btn-add:hover{border-color:rgba(18,168,238,.5)}
+.ck-btn-add{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--cyan-dim);background:none;border:1px solid rgba(22,139,255,.25);border-radius:7px;padding:10px 16px;cursor:pointer;margin-top:4px;width:100%;text-align:left;transition:border-color .15s;display:block}
+.ck-btn-add:hover{border-color:rgba(22,139,255,.5)}
 .ck-add-form{display:none;margin-top:10px;background:rgba(6,14,28,.5);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:14px}
 .ck-add-form.aberto{display:block}
 .ck-add-row{display:flex;gap:8px}
 .ck-add-input{flex:1;background:var(--navy-950);border:1px solid var(--line-soft);border-radius:6px;padding:9px 12px;color:var(--white);font-family:var(--ui);font-size:13px;min-width:0}
 .ck-add-input::placeholder{color:var(--muted-dim)}
-.ck-add-submit{background:rgba(18,168,238,.1);border:1px solid rgba(18,168,238,.3);color:var(--cyan-dim);font-family:var(--ui);font-size:13px;font-weight:700;padding:9px 16px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
-.ck-add-submit:hover{background:rgba(18,168,238,.2)}
+.ck-add-submit{background:rgba(22,139,255,.1);border:1px solid rgba(22,139,255,.3);color:var(--cyan-dim);font-family:var(--ui);font-size:13px;font-weight:700;padding:9px 16px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.ck-add-submit:hover{background:rgba(22,139,255,.2)}
 .ck-reset-btn{font-family:var(--ui);font-size:11.5px;color:var(--muted-dim);background:none;border:none;cursor:pointer;margin-top:16px;display:block;text-decoration:underline;text-underline-offset:2px}
 
 
@@ -2690,21 +2724,21 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .cw-ck-module{background:rgba(6,14,28,.45);border:1px solid rgba(255,255,255,.055);border-radius:7px;padding:14px 16px;margin-top:10px}
 .cw-ck-mod-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .cw-ck-mod-label{font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-dim)}
-.cw-ck-mod-link{font-family:var(--ui);font-size:11px;font-weight:700;color:rgba(18,168,238,.7);text-decoration:none;letter-spacing:.03em}
+.cw-ck-mod-link{font-family:var(--ui);font-size:11px;font-weight:700;color:rgba(22,139,255,.7);text-decoration:none;letter-spacing:.03em}
 .cw-ck-mod-state{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px;line-height:1.4}
 .cw-ck-mod-state .muted{color:var(--muted);font-weight:400}
 .cw-ck-mod-context{font-family:var(--ui);font-size:11px;color:var(--muted);margin-bottom:10px;min-height:14px}
 .cw-ck-mod-context.urgente{color:var(--cyan-dim)}
 .cw-ck-mod-context.critico{color:var(--yellow)}
-.cw-ck-mod-qaBtn{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--cyan-dim);background:rgba(18,168,238,.06);border:1px solid rgba(18,168,238,.2);border-radius:6px;padding:8px 14px;cursor:pointer;width:100%;text-align:left;transition:border-color .15s;-webkit-tap-highlight-color:transparent}
-.cw-ck-mod-qaBtn:active{background:rgba(18,168,238,.12)}
+.cw-ck-mod-qaBtn{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--cyan-dim);background:rgba(22,139,255,.06);border:1px solid rgba(22,139,255,.2);border-radius:6px;padding:8px 14px;cursor:pointer;width:100%;text-align:left;transition:border-color .15s;-webkit-tap-highlight-color:transparent}
+.cw-ck-mod-qaBtn:active{background:rgba(22,139,255,.12)}
 /* quick-add overlay */
 .cw-qa-overlay{position:fixed;inset:0;background:rgba(6,14,28,.7);z-index:9000;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
 .cw-qa-overlay[hidden]{display:none}
-.cw-qa-sheet{background:var(--navy-900);border:1px solid rgba(18,168,238,.15);border-radius:14px 14px 0 0;padding:20px 20px 28px;width:100%;max-width:520px;box-sizing:border-box}
+.cw-qa-sheet{background:var(--navy-900);border:1px solid rgba(22,139,255,.15);border-radius:14px 14px 0 0;padding:20px 20px 28px;width:100%;max-width:520px;box-sizing:border-box}
 .cw-qa-lbl{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dim);display:block;margin-bottom:8px}
 .cw-qa-input{width:100%;box-sizing:border-box;background:var(--navy-950);border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px;color:var(--white);font-family:var(--ui);font-size:15px;outline:none;transition:border-color .15s;-webkit-appearance:none}
-.cw-qa-input:focus{border-color:rgba(18,168,238,.5)}
+.cw-qa-input:focus{border-color:rgba(22,139,255,.5)}
 .cw-qa-input::placeholder{color:var(--muted-dim)}
 .cw-qa-actions{display:flex;gap:10px;margin-top:12px}
 .cw-qa-cancel{flex:1;font-family:var(--ui);font-size:13px;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:10px;cursor:pointer}
@@ -4481,6 +4515,8 @@ setInterval(carregarMaisLidas, DEZ_MINUTOS);
 ${SCRIPT_PRESENCA}
 ${SCRIPT_VISITAS}
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
+<script>/* Fase 2 (19/12/2026): qual bloco da Home leva a qual produto. Só o nome do evento + a sessão anônima que o site já usa; sem dado pessoal, sem terceiros. */
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest||!window.ownewsEvento)return;var n="";if(t.closest("#destaque")){n=t.closest('a[href="/noticias"]')?"home_noticias":"home_noticia";}else{var a=t.closest("a[href]");var h=a?a.getAttribute("href")||"":"";if(/^\\/do-conves/.test(h))n="home_do_conves";else if(/^\\/minha-escala/.test(h))n="home_minha_escala";else if(/^\\/vagas/.test(h))n="home_vagas";else if(h==="/noticias")n="home_noticias";else if(/^\\/(carreiras|funcoes|comece-aqui|cursos)/.test(h))n="home_carreiras";}if(n)window.ownewsEvento(n);},{passive:true});</script>
 ${TEMA_TOGGLE_SCRIPT}
 </body>
 </html>
@@ -4817,7 +4853,7 @@ async function maybeTriggerPushScheduler(env, ctx) {
   } catch (_) {}
 }
 
-const MANIFEST = '{\n  "name": "OWNews — Offshore",\n  "short_name": "OWNews",\n  "description": "Notícias e condições operacionais para quem vive o offshore.",\n  "start_url": "/",\n  "scope": "/",\n  "display": "standalone",\n  "orientation": "portrait",\n  "background_color": "#061c2b",\n  "theme_color": "#061c2b",\n  "lang": "pt-BR",\n  "icons": [\n    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},\n    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}\n  ],\n  "shortcuts": [\n    {"name": "Minha Escala", "short_name": "Escala", "description": "Próximo embarque e desembarque", "url": "/minha-escala", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]},\n    {"name": "Checklist de Embarque", "short_name": "Checklist", "description": "Prepare sua mala", "url": "/checklist-embarque", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]},\n    {"name": "Meus Certificados", "short_name": "Certificados", "description": "Validades e alertas", "url": "/meus-certificados", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]}\n  ]\n}\n';
+const MANIFEST = '{\n  "name": "OWNews — Offshore",\n  "short_name": "OWNews",\n  "description": "Notícias e condições operacionais para quem vive o offshore.",\n  "start_url": "/",\n  "scope": "/",\n  "display": "standalone",\n  "orientation": "portrait",\n  "background_color": "#07111f",\n  "theme_color": "#07111f",\n  "lang": "pt-BR",\n  "icons": [\n    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},\n    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}\n  ],\n  "shortcuts": [\n    {"name": "Minha Escala", "short_name": "Escala", "description": "Próximo embarque e desembarque", "url": "/minha-escala", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]},\n    {"name": "Checklist de Embarque", "short_name": "Checklist", "description": "Prepare sua mala", "url": "/checklist-embarque", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]},\n    {"name": "Meus Certificados", "short_name": "Certificados", "description": "Validades e alertas", "url": "/meus-certificados", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]}\n  ]\n}\n';
 
 /* Etapa 4 (2026-09-24, "Evolução do Portal") — causa raiz confirmada via
    consulta direta à Supabase: o CORPO de várias matérias (título fica
@@ -5287,7 +5323,8 @@ function blocoRadarNoticia(ctx) {
    data e caminhos para a metodologia e para reportar erro. O detalhe do
    processo (IA, checagens, limites) fica UMA vez em /politica-editorial.
    A URL original segue no banco (original_url), no JSON-LD (isBasedOn) e no
-   arquivo interno da fonte; na página, só fonte primária ganha link. */
+   arquivo interno da fonte; na página, link direto para a fonte original
+   (desde a Fase 2, 19/12/2026; antes só documento primário tinha link). */
 /* E-mail editorial: PENDENTE — Oliver define o endereço (não inventar). Enquanto
    vazio, nada é exibido; preenchido, aparece em Contato e Correções. */
 const EMAIL_EDITORIAL = '';
@@ -5300,7 +5337,13 @@ function blocoProvenienciaNoticia(artigo, camada) {
   const nome = escaparHTML(String(artigo.image_credit || '').trim() || host || 'não informada');
   const ownews = camada && camada.fonte === 'ownews' && camada.corpo;
   const primario = linkDocumentoPrimario(artigo.original_url);
-  const externo = primario || (!ownews && host ? { url: artigo.original_url, rotulo: 'Ler na fonte' } : null);
+  // Fase 2 (19/12/2026): toda matéria mostra o link direto para a fonte original
+  // (transparência), não só documento primário. Continua nofollow.
+  // Fonte primária sem documento (homepage/seção) segue sem link: não é a origem do fato.
+  let caminhoFonte = '';
+  try { caminhoFonte = new URL(artigo.original_url).pathname.replace(/\/+$/, ''); } catch (e) { caminhoFonte = ''; }
+  const secundariaComMateria = host && caminhoFonte && classificarOrigemFonte(artigo.original_url) !== 'primaria';
+  const externo = primario || ((secundariaComMateria || (!ownews && host)) ? { url: artigo.original_url, rotulo: ownews ? 'Ler na fonte original' : 'Ler na fonte' } : null);
   // published_at é a data da FONTE; a publicação no OWNews é created_at.
   // "Atualizado" só quando o texto foi revisado depois (correção/reescrita).
   const dataOWNews = artigo.created_at || artigo.published_at;
@@ -6204,7 +6247,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    aqui, no código. NUNCA gerar texto Do Convés, nem completar a Home para
    encher layout: 1 editorial publicado = 1 editorial na Home (até 3).
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = '22e347cc44'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = 'e866c0b074'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6504,14 +6547,19 @@ function selecionarRelacionadas(artigo, pool, quantidade) {
   const filtrar = (txt) => palavrasSignificativas(txt).filter((p) => !RELACIONADAS_TERMOS_GENERICOS.has(String(p).toLowerCase()));
   const palavrasBase = new Set(filtrar((artigo.title || '') + ' ' + (artigo.summary || '')));
   const agora = Date.now();
-  return pool.map((r) => {
+  // Fase 2 (19/12/2026): "Leia também" não pode oferecer o MESMO fato de novo —
+  // nem duplicata confirmada (o link volta por 301 para esta página) nem outra
+  // cobertura do mesmo evento (>= 60% dos termos específicos em comum).
+  return pool.filter((r) => r && r.id !== artigo.id && !DUPLICATAS_CONFIRMADAS[r.id]).map((r) => {
     const palavrasR = new Set(filtrar((r.title || '') + ' ' + (r.summary || '')));
     let sobreposicao = 0;
     palavrasR.forEach((p) => { if (palavrasBase.has(p)) sobreposicao++; });
+    const menor = Math.min(palavrasBase.size, palavrasR.size);
+    const mesmoFato = menor >= 3 && sobreposicao >= 0.6 * menor;
     const horasDesde = r.published_at ? (agora - new Date(r.published_at).getTime()) / 3600000 : 999;
-    return { item: r, sobreposicao, pontos: sobreposicao * 2 + (horasDesde <= 48 ? 0.5 : 0) };
+    return { item: r, sobreposicao, mesmoFato, pontos: sobreposicao * 2 + (horasDesde <= 48 ? 0.5 : 0) };
   })
-    .filter((p) => p.sobreposicao >= 2)
+    .filter((p) => p.sobreposicao >= 2 && !p.mesmoFato)
     .sort((a, b) => b.pontos - a.pontos)
     .slice(0, quantidade)
     .map((p) => p.item);
@@ -8307,7 +8355,7 @@ function paginaChrome(tituloAba, descricaoMeta, conteudoHtml, caminhoCanonico, o
     '<meta name="google-adsense-account" content="ca-pub-7540734255466089">' +
     '<meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '<meta name="theme-color" content="#061c2b">' + TEMA_BOOT_SCRIPT +
+    '<meta name="theme-color" content="#07111f">' + TEMA_BOOT_SCRIPT +
     '<meta name="description" content="' + escaparHTML(descricaoMeta) + '">' +
     // Missão AdSense Recovery 1.0: páginas "thin" (sem camada editorial e
     // corpo igual ao resumo) saem do índice via robots meta, mas continuam
@@ -9078,8 +9126,8 @@ function renderCarreirasIndex() {
     '.c3-area-nome{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--white);margin-bottom:6px;line-height:1.3}' +
     '.c3-area-samples{font-size:11px;color:var(--muted-dim);line-height:1.5}' +
     /* sonda destaque */
-    '.c3-sonda{border:1px solid rgba(18,168,238,.4);border-radius:10px;background:linear-gradient(135deg,rgba(18,168,238,.08),rgba(10,44,64,.5));padding:24px 28px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;gap:16px;transition:background .15s;margin-bottom:10px}' +
-    '.c3-sonda:hover{background:linear-gradient(135deg,rgba(18,168,238,.15),rgba(10,44,64,.7))}' +
+    '.c3-sonda{border:1px solid rgba(22,139,255,.4);border-radius:10px;background:linear-gradient(135deg,rgba(22,139,255,.08),rgba(10,44,64,.5));padding:24px 28px;display:flex;justify-content:space-between;align-items:center;text-decoration:none;gap:16px;transition:background .15s;margin-bottom:10px}' +
+    '.c3-sonda:hover{background:linear-gradient(135deg,rgba(22,139,255,.15),rgba(10,44,64,.7))}' +
     '.c3-sonda-eyebrow{font-family:var(--ui);font-size:10px;font-weight:800;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}' +
     '.c3-sonda-titulo{font-family:var(--editorial);font-size:20px;color:var(--white);margin:0 0 6px}' +
     '.c3-sonda-sub{font-size:13px;color:var(--muted)}' +
@@ -9088,8 +9136,8 @@ function renderCarreirasIndex() {
     '.c3-path-wrap{display:flex;flex-direction:column;gap:18px}' +
     '.c3-path-label{font-family:var(--ui);font-size:10px;font-weight:800;color:var(--muted-dim);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}' +
     '.c3-path-steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px}' +
-    '.c3-path-step{background:rgba(18,168,238,.08);border:1px solid rgba(18,168,238,.18);border-radius:4px;padding:5px 10px;font-size:12px;color:var(--muted);font-family:var(--ui);text-decoration:none;white-space:nowrap;transition:all .15s}' +
-    '.c3-path-step:hover{background:rgba(18,168,238,.18);color:var(--cyan-dim);border-color:rgba(18,168,238,.35)}' +
+    '.c3-path-step{background:rgba(22,139,255,.08);border:1px solid rgba(22,139,255,.18);border-radius:4px;padding:5px 10px;font-size:12px;color:var(--muted);font-family:var(--ui);text-decoration:none;white-space:nowrap;transition:all .15s}' +
+    '.c3-path-step:hover{background:rgba(22,139,255,.18);color:var(--cyan-dim);border-color:rgba(22,139,255,.35)}' +
     '.c3-path-arrow{color:var(--muted-dim);font-size:13px;flex-shrink:0;line-height:1}' +
     '.c3-path-nota{font-size:12px;color:var(--muted-dim);margin-top:16px;line-height:1.6;font-style:italic}' +
     /* function search */
@@ -9101,7 +9149,7 @@ function renderCarreirasIndex() {
     '.c3-busca-hint{font-size:12px;color:var(--muted-dim);margin-top:8px}' +
     '.c3-busca-res{margin-top:8px;display:flex;flex-direction:column;gap:2px}' +
     '.c3-busca-item{padding:8px 12px;border-radius:5px;font-size:13px;color:var(--cyan-dim);text-decoration:none;font-family:var(--ui);font-weight:600;border:1px solid transparent;transition:all .1s;display:block}' +
-    '.c3-busca-item:hover{background:rgba(18,168,238,.1);border-color:rgba(18,168,238,.2)}' +
+    '.c3-busca-item:hover{background:rgba(22,139,255,.1);border-color:rgba(22,139,255,.2)}' +
     /* featured functions */
     '.c3-funcoes-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}' +
     '@media(max-width:760px){.c3-funcoes-grid{grid-template-columns:repeat(2,1fr)}}' +
@@ -9113,7 +9161,7 @@ function renderCarreirasIndex() {
     /* como entrar steps */
     '.c3-steps{display:flex;flex-direction:column;gap:18px}' +
     '.c3-step{display:flex;align-items:flex-start;gap:16px}' +
-    '.c3-step-num{width:32px;height:32px;border-radius:50%;background:rgba(18,168,238,.12);border:1px solid rgba(18,168,238,.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--cyan);font-family:var(--ui)}' +
+    '.c3-step-num{width:32px;height:32px;border-radius:50%;background:rgba(22,139,255,.12);border:1px solid rgba(22,139,255,.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--cyan);font-family:var(--ui)}' +
     '.c3-step-body{}' +
     '.c3-step-titulo{font-size:15px;font-weight:700;color:var(--white);margin:0 0 3px;font-family:var(--ui)}' +
     '.c3-step-desc{font-size:13px;color:var(--muted);line-height:1.6;margin:0}' +
@@ -9133,7 +9181,7 @@ function renderCarreirasIndex() {
     '.c3-curriculo-titulo{font-family:var(--editorial);font-size:19px;color:var(--white);margin:0 0 5px}' +
     '.c3-curriculo-sub{font-size:13px;color:var(--muted);margin:0}' +
     '.c3-curriculo-btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-weight:700;font-size:13px;border-radius:6px;padding:11px 20px;text-decoration:none;font-family:var(--ui);flex-shrink:0;white-space:nowrap;transition:background .15s}' +
-    '.c3-curriculo-btn:hover{background:rgba(18,168,238,.1)}' +
+    '.c3-curriculo-btn:hover{background:rgba(22,139,255,.1)}' +
     '</style>';
 
   // ---- inline search script
@@ -9504,13 +9552,13 @@ async function renderVagaDetalhe(slug, env, ctx) {
     'function gerarCard(callback){' +
     'var canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;' +
     'var ctx=canvas.getContext("2d");' +
-    'ctx.fillStyle="#061c2b";ctx.fillRect(0,0,1080,1920);' +
-    'ctx.fillStyle="#12a8ee";ctx.fillRect(0,0,1080,14);' +
+    'ctx.fillStyle="#07111f";ctx.fillRect(0,0,1080,1920);' +
+    'ctx.fillStyle="#168bff";ctx.fillRect(0,0,1080,14);' +
     'ctx.fillStyle="#f7fafc";ctx.font="800 64px Arial, sans-serif";ctx.fillText("OWNews",80,170);' +
-    'ctx.fillStyle="#5fc4ee";ctx.font="800 28px Arial, sans-serif";ctx.fillText("OPORTUNIDADE OFFSHORE",80,215);' +
+    'ctx.fillStyle="#4aa3ff";ctx.font="800 28px Arial, sans-serif";ctx.fillText("OPORTUNIDADE OFFSHORE",80,215);' +
     'ctx.strokeStyle="#16445e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(80,250);ctx.lineTo(1000,250);ctx.stroke();' +
     'var y=340;' +
-    'ctx.fillStyle="#5fc4ee";ctx.font="800 26px Arial, sans-serif";' +
+    'ctx.fillStyle="#4aa3ff";ctx.font="800 26px Arial, sans-serif";' +
     'var badges=[dados.tipo];if(dados.modalidade)badges.push(dados.modalidade);if(dados.fonteOficial)badges.push("FONTE OFICIAL");' +
     'ctx.fillText(badges.join("   ·   "),80,y);' +
     'y+=90;' +
@@ -9518,7 +9566,7 @@ async function renderVagaDetalhe(slug, env, ctx) {
     'var linhasTitulo=quebrarLinhas(ctx,dados.titulo,920);' +
     'linhasTitulo.slice(0,4).forEach(function(linha){ctx.fillText(linha,80,y);y+=84;});' +
     'y+=30;' +
-    'ctx.fillStyle="#5fc4ee";ctx.font="800 44px Arial, sans-serif";ctx.fillText(dados.empresa,80,y);' +
+    'ctx.fillStyle="#4aa3ff";ctx.font="800 44px Arial, sans-serif";ctx.fillText(dados.empresa,80,y);' +
     'y+=60;' +
     'if(dados.local){ctx.fillStyle="#9eb5c5";ctx.font="600 32px Arial, sans-serif";ctx.fillText(dados.local,80,y);y+=50;}' +
     'ctx.strokeStyle="#16445e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(80,1800);ctx.lineTo(1000,1800);ctx.stroke();' +
@@ -9836,7 +9884,7 @@ function renderMeuOwnews(){
     '<style>' +
     '.owb-hoje{margin:0 0 16px;display:flex;flex-direction:column;gap:8px}' +
     '.owb-hoje-momento{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--cyan-dim);text-transform:uppercase;margin-bottom:2px}' +
-    '.owb-hoje-msg{font-family:var(--ui);font-size:14px;color:var(--text-dim);line-height:1.5;background:rgba(18,168,238,.05);border-left:3px solid rgba(18,168,238,.3);padding:10px 13px;border-radius:0 6px 6px 0}' +
+    '.owb-hoje-msg{font-family:var(--ui);font-size:14px;color:var(--text-dim);line-height:1.5;background:rgba(22,139,255,.05);border-left:3px solid rgba(22,139,255,.3);padding:10px 13px;border-radius:0 6px 6px 0}' +
     '.owb-hoje-cards{display:flex;flex-direction:column;gap:8px}' +
     '.owb-hoje-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:11px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}' +
     '.owb-hc-label{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--muted-dim);text-transform:uppercase;margin-bottom:3px}' +
@@ -10527,11 +10575,11 @@ function renderCentralTrabalhador() {
   const nVagas = vagasRadarAtual().filter(v => !vagaPodeEstarExpirada(v)).length;
   const conteudo =
     '<style>' +
-    '.owb-teaser{display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,rgba(18,168,238,.07) 0%,rgba(18,168,238,.03) 100%);border:1px solid rgba(18,168,238,.18);border-radius:8px;padding:13px 16px;margin:16px 0;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}' +
-    '.owb-teaser:hover{border-color:rgba(18,168,238,.35);background:linear-gradient(135deg,rgba(18,168,238,.11) 0%,rgba(18,168,238,.06) 100%)}' +
+    '.owb-teaser{display:block;text-decoration:none;color:inherit;background:linear-gradient(135deg,rgba(22,139,255,.07) 0%,rgba(22,139,255,.03) 100%);border:1px solid rgba(22,139,255,.18);border-radius:8px;padding:13px 16px;margin:16px 0;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}' +
+    '.owb-teaser:hover{border-color:rgba(22,139,255,.35);background:linear-gradient(135deg,rgba(22,139,255,.11) 0%,rgba(22,139,255,.06) 100%)}' +
     '.owb-teaser-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}' +
     '.owb-name{font-family:var(--ui);font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--cyan)}' +
-    '.owb-badge{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.06em;background:rgba(18,168,238,.15);color:var(--cyan-dim);border:1px solid rgba(18,168,238,.25);border-radius:3px;padding:1px 6px}' +
+    '.owb-badge{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.06em;background:rgba(22,139,255,.15);color:var(--cyan-dim);border:1px solid rgba(22,139,255,.25);border-radius:3px;padding:1px 6px}' +
     '.owb-sub{font-family:var(--ui);font-size:12.5px;color:var(--muted);margin:0;line-height:1.45}' +
     '</style>' +
     breadcrumb([{ nome: "Home", href: "/" }, { nome: "Central do Trabalhador" }]) +
@@ -14517,9 +14565,9 @@ function renderModeloCurriculo() {
 
     '<style>' +
     '.cv-preview{background:#fff;color:#1a1a1a;padding:36px;border-radius:6px;font-family:Georgia,\'Times New Roman\',serif;max-width:720px;margin-top:20px;line-height:1.5}' +
-    '.cv-preview h2{margin:0 0 4px;font-size:24px;color:#0a2c40}' +
+    '.cv-preview h2{margin:0 0 4px;font-size:24px;color:#102035}' +
     '.cv-preview .cv-contato{font-size:13px;color:#444;margin-bottom:18px}' +
-    '.cv-preview h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#0a2c40;border-bottom:1.5px solid #0a2c40;padding-bottom:3px;margin:18px 0 8px}' +
+    '.cv-preview h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#102035;border-bottom:1.5px solid #102035;padding-bottom:3px;margin:18px 0 8px}' +
     '.cv-preview p{margin:0 0 10px;font-size:14px;white-space:pre-wrap}' +
     '@media print{' +
     'header,footer,.topline,.hub-hero,#cvForm,.aviso-atualizacao,.hub-continue,#cvImprimirBtn,.nav-tabbar{display:none!important}' +
@@ -16695,7 +16743,7 @@ async function renderRadarFicha(slug, env, ctx) {
     (unidade.foto_url
       ? '<figure class="radar-ficha-foto radar-ficha-foto-real" style="--acento:var(--radar-' + grupoIcone + ')">' +
         '<img src="' + escaparHTML(unidade.foto_url) + '" alt="' + escaparHTML(unidade.nome) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'figure\').outerHTML=\'' + fotoGenerica.replace(/"/g, "&quot;").replace(/'/g, "&#39;") + '\'">' +
-        (unidade.foto_credito ? '<figcaption class="radar-ficha-foto-credito">Foto: ' + escaparHTML(unidade.foto_credito) + "</figcaption>" : "") +
+        (unidade.foto_credito ? '<figcaption class="radar-ficha-foto-credito">Foto: ' + escaparHTML(String(unidade.foto_credito).replace(/^\s*Foto:\s*/i, "")) + "</figcaption>" : "") +
         "</figure>"
       : fotoGenerica) +
 
@@ -16766,7 +16814,7 @@ async function renderRadarFicha(slug, env, ctx) {
     (fontesHtml || localizacao || unidade.foto_url || situacaoLabel
       ? '<div class="radar-secao"><h2>Fontes &amp; Verificação</h2>' + fontesHtml +
         (localizacao ? '<p class="dado-fonte" style="margin-top:6px">Localização: polígono oficial ANP — Campos de Produção (' + escaparHTML(localizacao.campo_anp) + ').</p>' : "") +
-        (unidade.foto_url ? '<p class="dado-fonte" style="margin-top:6px">Foto: ' + escaparHTML(unidade.foto_credito || "") + ' — <a href="' + escaparHTML(unidade.foto_fonte_url) + '" target="_blank" rel="noopener">fonte</a> (' + escaparHTML(unidade.foto_licenca) + ').</p>' : "") +
+        (unidade.foto_url ? '<p class="dado-fonte" style="margin-top:6px">Foto: ' + escaparHTML(String(unidade.foto_credito || "").replace(/^\s*Foto:\s*/i, "")) + ' —<a href="' + escaparHTML(unidade.foto_fonte_url) + '" target="_blank" rel="noopener">fonte</a> (' + escaparHTML(unidade.foto_licenca) + ').</p>' : "") +
         (situacaoLabel ? '<p class="dado-fonte" style="margin-top:6px">Nota metodológica: esta unidade tem situação "' + escaparHTML(situacaoLabel) + '" — não contabilizada como sonda ativa no Brasil.</p>' : "") +
         '<p class="dado-fonte" style="margin-top:8px">Cadastro revisado em 2026-10-07. Situação operacional vale para a data de referência de cada fonte.</p></div>'
       : "") +
@@ -17051,7 +17099,7 @@ function renderPoliticaEditorial() {
 
     '<div class="area-group" id="fontes">' +
     "<h2>Fontes e atribuição</h2>" +
-    '<p class="area-desc">A fonte é matéria-prima factual; a nota publicada é do OWNews. <strong>O OWNews não republica o texto das matérias de terceiros.</strong> Para cada notícia selecionada, o OWNews escreve blocos próprios a partir dos fatos da fonte: o <strong>Buddy resume</strong> (o que aconteceu, em poucas palavras), o <strong>texto da nota</strong> (fatos e contexto, organizados e redigidos pelo OWNews) e, quando há consequência concreta sustentada pela fonte, <strong>O que isso impacta para o offshore</strong>. O texto coletado da fonte é guardado internamente só para produção, conferência e auditoria — não é exibido ao leitor. Citação direta da fonte, quando usada, é curta, entre aspas e atribuída. Ao final de cada notícia, o rodapé "Fonte" diz quem publicou os fatos originalmente. Quando a fonte é primária (órgão público, operadora ou empresa citada) e há um comunicado ou documento específico, o rodapé traz o link para ele. Quando a fonte é outro veículo, citamos o nome do veículo; o endereço da matéria original fica registrado internamente, para auditoria, checagem e correções. O OWNews não faz apuração própria das notícias: quando um fato vem de uma fonte, a nota diz de onde veio — não se apresenta como reportagem própria. Imagens: quando a fonte oferece foto utilizável, ela aparece com crédito; quando não oferece (ou bloqueia a exibição em outros sites), usamos uma capa editorial genérica do OWNews, identificada como tal — nunca a foto de outra unidade ou navio como se fosse do fato. No Radar Offshore, todo dado técnico publicado (IMO, MMSI, dimensões, operador) tem fonte pública citada na própria ficha.</p>' +
+    '<p class="area-desc">A fonte é matéria-prima factual; a nota publicada é do OWNews. <strong>O OWNews não republica o texto das matérias de terceiros.</strong> Para cada notícia selecionada, o OWNews escreve blocos próprios a partir dos fatos da fonte: o <strong>Buddy resume</strong> (o que aconteceu, em poucas palavras), o <strong>texto da nota</strong> (fatos e contexto, organizados e redigidos pelo OWNews) e, quando há consequência concreta sustentada pela fonte, <strong>O que isso impacta para o offshore</strong>. O texto coletado da fonte é guardado internamente só para produção, conferência e auditoria — não é exibido ao leitor. Citação direta da fonte, quando usada, é curta, entre aspas e atribuída. Ao final de cada notícia, o rodapé "Fonte" diz quem publicou os fatos originalmente. O rodapé traz o nome da fonte e o link direto para a publicação original (o comunicado ou documento, quando a fonte é primária; a matéria, quando a fonte é outro veículo), para que qualquer leitor possa conferir. O OWNews não faz apuração própria das notícias: quando um fato vem de uma fonte, a nota diz de onde veio — não se apresenta como reportagem própria. Imagens: quando a fonte oferece foto utilizável, ela aparece com crédito; quando não oferece (ou bloqueia a exibição em outros sites), usamos uma capa editorial genérica do OWNews, identificada como tal — nunca a foto de outra unidade ou navio como se fosse do fato. No Radar Offshore, todo dado técnico publicado (IMO, MMSI, dimensões, operador) tem fonte pública citada na própria ficha.</p>' +
     "</div>" +
 
     '<div class="area-group" id="producao-automatizada">' +
@@ -17067,6 +17115,20 @@ function renderPoliticaEditorial() {
     '<div class="area-group" id="conteudo-original">' +
     "<h2>Conteúdo original</h2>" +
     '<p class="area-desc">O OWNews Explica, os Guias, as fichas de Funções e Carreiras, o Radar Offshore, a Minha Escala e a página de Certificados são conteúdo e ferramentas próprios do OWNews. São escritos a partir de documentos públicos (regulação, comunicados de empresas, manuais de fabricantes, bases oficiais) e citam suas fontes. Não inventamos relatos pessoais, histórias de bordo, acidentes, procedimentos internos de empresas, números ou citações. Quando um tema depende de experiência prática de quem trabalha a bordo, a página diz isso explicitamente ("Lógica geral, não relato pessoal").</p>' +
+    "</div>" +
+
+    '<div class="area-group" id="o-que-nao-fazemos">' +
+    "<h2>O que o OWNews não faz</h2>" +
+    '<p class="area-desc">O OWNews é uma plataforma para quem vive o offshore: utilidade, inteligência, carreira, experiência real e notícia selecionada. Notícia é parte do produto, não o produto inteiro. Por isso, como regra:</p>' +
+    '<ul class="hub-lista">' +
+    '<li>não medimos progresso pela quantidade de páginas ou de URLs;</li>' +
+    '<li>não publicamos para preencher espaço, e não aumentamos um texto só para ele parecer mais longo;</li>' +
+    '<li>não criamos página porque "o buscador gosta" — cada página precisa resolver uma necessidade real de quem trabalha ou quer trabalhar no offshore;</li>' +
+    '<li>não inventamos impacto: sem consequência concreta sustentada pela fonte, a nota sai sem esse bloco;</li>' +
+    '<li>não apresentamos texto automatizado como autoria humana — o que é escrito com IA é assinado pela Redação OWNews e identificado como tal; o que tem autor, como o Do Convés, tem o nome do autor;</li>' +
+    '<li>não colocamos a loja acima das ferramentas e da informação;</li>' +
+    '<li>não abrimos uma frente nova antes de avaliar se conseguimos mantê-la e se ela tem valor para o leitor.</li>' +
+    '</ul>' +
     "</div>" +
 
     '<div class="area-group" id="indexacao">' +
@@ -18915,16 +18977,16 @@ function renderMinhaEscala() {
     'var statusAtual=escalaAtual.calc.statusEm(hojeUTC);' +
     'var canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;' +
     'var ctx=canvas.getContext("2d");' +
-    'ctx.fillStyle="#061c2b";ctx.fillRect(0,0,1080,1350);' +
-    'ctx.fillStyle="#12a8ee";ctx.fillRect(0,0,1080,12);' +
+    'ctx.fillStyle="#07111f";ctx.fillRect(0,0,1080,1350);' +
+    'ctx.fillStyle="#168bff";ctx.fillRect(0,0,1080,12);' +
     'ctx.fillStyle="#f7fafc";ctx.font="800 58px Arial, sans-serif";ctx.fillText("OWNews",80,150);' +
-    'ctx.fillStyle="#5fc4ee";ctx.font="800 26px Arial, sans-serif";ctx.fillText("MINHA ESCALA",80,195);' +
+    'ctx.fillStyle="#4aa3ff";ctx.font="800 26px Arial, sans-serif";ctx.fillText("MINHA ESCALA",80,195);' +
     'ctx.strokeStyle="#16445e";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(80,225);ctx.lineTo(1000,225);ctx.stroke();' +
     'ctx.fillStyle="#9eb5c5";ctx.font="700 24px Arial, sans-serif";' +
     'var linhaStatus=statusAtual.status==="embarcado"?("EMBARCADO — DIA "+statusAtual.diaDoBloco+" DE "+escalaAtual.diasEmbarcado):("DE FOLGA — DIA "+statusAtual.diaDoBloco+" DE "+escalaAtual.diasFolga);' +
     'ctx.fillText(linhaStatus,80,280);' +
     'function bloco(y,rotulo,dataUtc){' +
-    'ctx.fillStyle="#5fc4ee";ctx.font="800 22px Arial, sans-serif";ctx.fillText(rotulo,80,y);' +
+    'ctx.fillStyle="#4aa3ff";ctx.font="800 22px Arial, sans-serif";ctx.fillText(rotulo,80,y);' +
     'ctx.fillStyle="#f7fafc";ctx.font="800 74px Arial, sans-serif";ctx.fillText(fmtDataCurta(dataUtc),80,y+80);' +
     'ctx.fillStyle="#9eb5c5";ctx.font="600 26px Arial, sans-serif";ctx.fillText(fmtDiaSemanaCompleto(dataUtc),80,y+118);' +
     '}' +
@@ -20721,7 +20783,7 @@ async function ccColetarDados(periodo, env) {
 
 
 const CC_ESTILO =
-  ':root{--navy-950:#061c2b;--navy-900:#08283a;--navy-800:#0a2c40;--navy-700:#0e3450;--line-soft:#123c53;--line-hair:#153a50;--cyan:#12a8ee;--cyan-dim:#5fc4ee;--white:#f7fafc;--muted:#9eb5c5;--muted-dim:#6f8b9c;--green:#42d879;--yellow:#ffd44d;--red:#ff4b4b;--orange:#ff7a00}' +
+  ':root{--navy-950:#07111f;--navy-900:#0b1728;--navy-800:#102035;--navy-700:#15283f;--line-soft:#18253a;--line-hair:#1a283b;--cyan:#168bff;--cyan-dim:#4aa3ff;--white:#f4f7fa;--muted:#93a4b7;--muted-dim:#7d90a6;--green:#42d879;--yellow:#ffd44d;--red:#ff4b4b;--orange:#ff7a00}' +
   '*{box-sizing:border-box}body{margin:0;background:var(--navy-950);color:var(--white);font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}' +
   /* Alerta banner */ '.cc-alertas{background:rgba(255,77,0,.08);border:1px solid var(--orange);border-radius:10px;padding:12px 16px;margin-bottom:16px}' +
   '.cc-alerta-item{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--white);padding:4px 0}' +
@@ -20882,7 +20944,7 @@ function renderCCDashboard() {
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
     '<meta name="robots" content="noindex,nofollow,noarchive">' +
-    '<meta name="theme-color" content="#061c2b">' +
+    '<meta name="theme-color" content="#07111f">' +
     '<title>Command Center — OWNews</title>' +
     '<link rel="manifest" href="/command-center/manifest.webmanifest">' +
     '<style>' + CC_ESTILO + '</style></head><body>' +
@@ -21753,7 +21815,7 @@ function nlEmailHtml(edition, unsubUrl) {
   let rows = '';
   if (edition.opening) rows += `<tr><td style="padding:0 24px 18px"><p style="margin:0;font-size:15px;line-height:1.7;color:#c0d4df">${esc(edition.opening)}</p></td></tr>`;
   if (mainSec) {
-    rows += `<tr><td style="padding:0 24px 18px"><table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0d2c40;border-radius:8px;border:1px solid #1b4060"><tr><td style="padding:18px 20px"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0de8c8;margin-bottom:8px">O QUE MARCOU A SEMANA</div><a href="${esc(mainSec.url)}" style="display:block;font-size:17px;font-weight:700;line-height:1.4;color:#ffffff;text-decoration:none;margin-bottom:10px">${esc(mainSec.headline)}</a><p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#7aA0b4">${esc((mainSec.summary||'').slice(0,200))}${mainSec.summary&&mainSec.summary.length>200?'…':''}</p><a href="${esc(mainSec.url)}" style="display:inline-block;background:#0de8c8;color:#061c2b;font-weight:700;font-size:12px;padding:7px 15px;border-radius:4px;text-decoration:none">Ler notícia →</a></td></tr></table></td></tr>`;
+    rows += `<tr><td style="padding:0 24px 18px"><table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0d2c40;border-radius:8px;border:1px solid #1b4060"><tr><td style="padding:18px 20px"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0de8c8;margin-bottom:8px">O QUE MARCOU A SEMANA</div><a href="${esc(mainSec.url)}" style="display:block;font-size:17px;font-weight:700;line-height:1.4;color:#ffffff;text-decoration:none;margin-bottom:10px">${esc(mainSec.headline)}</a><p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#7aA0b4">${esc((mainSec.summary||'').slice(0,200))}${mainSec.summary&&mainSec.summary.length>200?'…':''}</p><a href="${esc(mainSec.url)}" style="display:inline-block;background:#0de8c8;color:#07111f;font-weight:700;font-size:12px;padding:7px 15px;border-radius:4px;text-decoration:none">Ler notícia →</a></td></tr></table></td></tr>`;
   }
   if (hlSec && hlSec.items && hlSec.items.length) {
     rows += `<tr><td style="padding:0 24px 4px"><div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0de8c8;margin-bottom:12px">DESTAQUES DA SEMANA</div>`;
@@ -21768,7 +21830,7 @@ function nlEmailHtml(edition, unsubUrl) {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(edition.title)}</title></head>
 <body style="margin:0;padding:0;background:#071929;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#071929"><tr><td align="center" style="padding:20px 16px">
-<table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#061c2b;border-radius:12px;border:1px solid #1a3a50">
+<table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#07111f;border-radius:12px;border:1px solid #1a3a50">
 <tr><td style="padding:24px 24px 18px;border-bottom:1px solid #1a3a50">
 <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
 <td><span style="font-size:17px;font-weight:800;color:#fff;letter-spacing:.01em">OW<span style="color:#0de8c8">News</span></span></td>
@@ -21871,7 +21933,7 @@ export default {
       return new Response(JSON.stringify({
         name: "OWNews Command Center", short_name: "OW Command",
         start_url: "/command-center", display: "standalone",
-        background_color: "#061c2b", theme_color: "#061c2b",
+        background_color: "#07111f", theme_color: "#07111f",
         icons: []
       }), { headers: { "Content-Type": "application/manifest+json; charset=UTF-8" } });
     }
@@ -23102,13 +23164,8 @@ export default {
         (vagasEmpresaMencionada ? '<p class="noticia-fonte-atribuicao"><a class="noticia-vagas-link" href="' + (vagasEmpresaMencionada.vagas.length === 1 ? '/vagas/' + escaparHTML(slugVaga(vagasEmpresaMencionada.vagas[0])) : '/vagas') + '">Veja vaga' + (vagasEmpresaMencionada.vagas.length === 1 ? '' : 's') + ' disponíve' + (vagasEmpresaMencionada.vagas.length === 1 ? 'l' : 'is') + ' da ' + escaparHTML(vagasEmpresaMencionada.empresa) + ' →</a></p>' : '') +
         (empresaMencionada ? '<p class="noticia-fonte-atribuicao"><a class="noticia-vagas-link" href="/empresas/' + escaparHTML(empresaMencionada.slug) + '">Perfil da ' + escaparHTML(empresaMencionada.nome) + ' no Diretório Offshore →</a></p>' : '') +
         blocoEntendaMelhor(explicaSlugsNoticia) +
-        '<div class="hub-continue">' +
-        '<span class="hub-continue-label">Continue no OWNews</span>' +
-        '<a href="/explica">OWNews Explica →</a>' +
-        '<a href="/funcoes">Funções a Bordo →</a>' +
-        '<a href="/vagas">Vagas Verificadas →</a>' +
-        '<a href="/offshore-agora">Offshore Agora →</a>' +
-        '</div>' +
+        // Fase 2: sem bloco genérico "Continue no OWNews" na matéria — só links
+        // com relação real (Explica, vagas/perfil da empresa citada, Radar).
         '</div>' +
         '<aside class="noticia-lateral">' +
         (relacionadasCardsHtml ? '<div class="noticia-lateral-bloco"><span class="noticia-lateral-titulo-bloco">Leia também</span>' + relacionadasCardsHtml + '</div>' : '') +

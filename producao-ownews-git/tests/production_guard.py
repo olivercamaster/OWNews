@@ -558,7 +558,8 @@ def _check_tema_consts():
 
 def _check_tema_home():
     h = _home_src()
-    expect(h.index('<meta name="theme-color" content="#061c2b">') < h.index("${TEMA_BOOT_SCRIPT}") < h.index("<style>"), "boot script antes do <style> (sem flash)")
+    # theme-color acompanha o --navy-950 (Fase 2, 19/12/2026: #07111f)
+    expect(h.index('<meta name="theme-color" content="#07111f">') < h.index("${TEMA_BOOT_SCRIPT}") < h.index("<style>"), "boot script antes do <style> (sem flash)")
     expect(h.index("${CSS_TEMA_CLARO}") < h.index("</style>\n</head>"), "CSS claro dentro do <style>")
     expect_in("${TEMA_BOTAO_HOME}", h, "botão no header")
     expect(h.rfind("${TEMA_TOGGLE_SCRIPT}") < h.rfind("</body>"), "toggle antes de </body>")

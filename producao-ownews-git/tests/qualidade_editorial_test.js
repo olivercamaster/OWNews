@@ -331,12 +331,12 @@ test("canonical da notícia é /noticia?id=<uuid>", () => {
   const rota = FRONT.slice(ini, FRONT.indexOf('if (url.pathname === "/api/buddy/feed"', ini));
   expect(rota.includes("const urlArtigo = '/noticia?id=' + encodeURIComponent(artigo.id);") && rota.includes("urlArtigo,\n"), "canonical");
 });
-test("fonte preservada: nome visível, URL original só em isBasedOn/documento primário, rodapé curto", () => {
+test("fonte preservada: nome visível, link direto para a original (Fase 2), isBasedOn, rodapé curto", () => {
   const html = M.blocoProvenienciaNoticia({ id: "1", image_credit: "ANP", original_url: "https://www.gov.br/anp/pt-br/noticia-x", published_at: "2026-10-17T10:00:00Z" }, M.resolverCamadaEditorial(MAT_OWNEWS));
   expect(html.includes("Fonte: <strong>ANP</strong>") && html.includes('href="https://www.gov.br/anp/pt-br/noticia-x"') && html.includes("Ver comunicado original"), html);
   expect(html.includes("Conteúdo elaborado pelo OWNews") && html.length < 900, "rodapé longo: " + html.length);
   const sec = M.blocoProvenienciaNoticia({ id: "2", image_credit: "Offshore Energy", original_url: "https://www.offshore-energy.biz/x", published_at: "2026-10-17T10:00:00Z" }, M.resolverCamadaEditorial(MAT_OWNEWS));
-  expect(!sec.includes("offshore-energy.biz/x"), "secundária linkada por padrão");
+  expect(sec.includes('href="https://www.offshore-energy.biz/x"') && sec.includes('rel="noopener nofollow"'), "secundária sem link direto para a fonte original");
   const ini = FRONT.indexOf('if (url.pathname === "/noticia") {');
   const rota = FRONT.slice(ini, FRONT.indexOf('if (url.pathname === "/api/buddy/feed"', ini));
   expect(rota.includes("if (artigo.original_url) jsonLdArtigo.isBasedOn = artigo.original_url;"), "provenance sumiu do JSON-LD");
