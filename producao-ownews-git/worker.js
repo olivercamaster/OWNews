@@ -2903,8 +2903,8 @@ ${CSS_TEMA_CLARO}
   </section>
 
   <!-- 19/12/2026 (decisão do Oliver): Aeroportos volta ao topo, logo abaixo
-       de Minha Escala. Ordem: Minha Escala → Aeroportos → [Do Convés] →
-       Atalhos → Radar → Aconteceu → Vagas → Central → Mercado → demais. -->
+       de Minha Escala. Ordem: Minha Escala → Aeroportos → Atalhos →
+       [Do Convés] → Radar → Aconteceu → Vagas → Central → Mercado → demais. -->
   <section class="ops" id="aeroportos" aria-label="Condições nos aeroportos offshore">
     <div class="ops-head">
       <span class="live-dot"></span>
@@ -2946,8 +2946,8 @@ ${CSS_TEMA_CLARO}
   </a>
   <script>fetch("/radar-offshore/api/resumo").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.unidades_producao)return;var e=document.getElementById("radarHomeSub");if(e)e.textContent=d.unidades_producao+" UNIDADES · "+d.sondas+" SONDAS · "+d.campos_mar+" CAMPOS · "+d.operadores_campos+" OPERADORES"}).catch(function(){})</script>
 
-  <!-- Home enxuta (19/12/2026): Minha Escala → Aeroportos → Do Convés →
-       Atalhos → Radar → Aconteceu (3 notícias) → Vagas → Central Offshore →
+  <!-- Home enxuta (19/12/2026): Minha Escala → Aeroportos → Atalhos →
+       Do Convés → Radar → Aconteceu (3 notícias) → Vagas → Central Offshore →
        Mercado → demais. O Giro 24h e as seções de notícias
        Mercado & Energia / Operações / Últimas saíram da Home: o fluxo
        completo (até 10 atuais) fica em /noticias. -->
@@ -6479,8 +6479,8 @@ function homeEstatica() {
   html = html.replace('<link rel="canonical" href="https://ownews.com.br/">', '<link rel="canonical" href="https://ownews.com.br/">' + JSON_LD_HOME + CSS_HOME_SSR);
   // Home enxuta (19/12/2026): Explica junto dos recursos, depois das ferramentas.
   html = html.replace('<a class="ow-institucional" id="loja"', blocoExplicaHome() + '<a class="ow-institucional" id="loja"');
-  // Do Convés logo depois de Minha Escala/Aeroportos e antes dos atalhos, do Radar e das notícias.
-  html = html.replace('<nav class="access-row" id="accessRow"', blocoDoConvesHome() + '<nav class="access-row" id="accessRow"');
+  // 19/12/2026 (posição final do Oliver): Minha Escala → Aeroportos → atalhos → Do Convés → Radar → notícias.
+  html = html.replace('<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"', blocoDoConvesHome() + '<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"');
   html = html.replace('</head>', DC_CSS_LINK + '</head>');
   homeEstaticaMemo = html;
   return html;

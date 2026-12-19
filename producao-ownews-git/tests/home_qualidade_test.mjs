@@ -43,12 +43,12 @@ test('aba Home da barra inferior leva ao topo (âncora existe)', () => {
 
 console.log('\nHome — hierarquia de produto (Home enxuta, 19/12/2026)');
 const MAIN = FRONT.slice(FRONT.indexOf('<main class="container" id="conteudo">'), FRONT.indexOf('</main>', FRONT.indexOf('<main class="container" id="conteudo">')));
-test('ordem (19/12, decisão do Oliver): Minha Escala → Aeroportos → [Do Convés] → atalhos → Radar → Aconteceu (3) → Ver todas → Vagas → Central → Mercado → [Explica] → OffshoreWorks → Eventos → OWBuddy', () => {
+test('ordem (19/12, decisão do Oliver): Minha Escala → Aeroportos → atalhos → [Do Convés] → Radar → Aconteceu (3) → Ver todas → Vagas → Central → Mercado → [Explica] → OffshoreWorks → Eventos → OWBuddy', () => {
   const pos = ['id="minhaEscalaHome"', 'id="aeroportos"', 'id="accessRow"', 'id="radarHomeCta"', 'id="aconteceuHead"', 'id="destaque"', 'href="/noticias">Ver todas as notícias', 'id="vagas-agora"', 'id="carreiras"', 'id="mercadoAgora"', 'id="mercadoOffshore"', 'id="loja"', 'id="homeAgenda"', 'id="ecossistema"'].map((m) => [m, MAIN.indexOf(m)]);
   for (const [m, i] of pos) expect(i > 0, m + ' ausente');
   for (let i = 1; i < pos.length; i++) expect(pos[i][1] > pos[i - 1][1], pos[i][0] + ' fora de ordem');
-  // Injetados no SSR: Do Convés entre Aeroportos e os atalhos; Explica junto dos recursos, antes da loja.
-  expect(FRONT.includes("html.replace('<nav class=\"access-row\" id=\"accessRow\"', blocoDoConvesHome() +"), 'Do Convés antes dos atalhos');
+  // Injetados no SSR: Do Convés entre os atalhos e o Radar; Explica junto dos recursos, antes da loja.
+  expect(FRONT.includes("html.replace('<a class=\"central-home-cta\" href=\"/radar-offshore\" id=\"radarHomeCta\"', blocoDoConvesHome() +"), 'Do Convés antes do Radar');
   expect(FRONT.includes("html.replace('<a class=\"ow-institucional\" id=\"loja\"', blocoExplicaHome() +"), 'Explica antes da loja');
 });
 test('/noticias: vitrine real com ATÉ 10, mesmo critério do índice, sem paginação', () => {
