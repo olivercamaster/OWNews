@@ -43,13 +43,25 @@ test('aba Home da barra inferior leva ao topo (âncora existe)', () => {
 
 console.log('\nHome — hierarquia de produto (Home enxuta, 19/12/2026)');
 const MAIN = FRONT.slice(FRONT.indexOf('<main class="container" id="conteudo">'), FRONT.indexOf('</main>', FRONT.indexOf('<main class="container" id="conteudo">')));
-test('ordem (19/12, decisão do Oliver): Minha Escala → Aeroportos → atalhos → [Do Convés] → Radar → Aconteceu (3) → Ver todas → Vagas → Central → Mercado → [Explica] → OffshoreWorks → Eventos → OWBuddy', () => {
-  const pos = ['id="minhaEscalaHome"', 'id="aeroportos"', 'id="accessRow"', 'id="radarHomeCta"', 'id="aconteceuHead"', 'id="destaque"', 'href="/noticias">Ver todas as notícias', 'id="vagas-agora"', 'id="carreiras"', 'id="mercadoAgora"', 'id="mercadoOffshore"', 'id="loja"', 'id="homeAgenda"', 'id="ecossistema"'].map((m) => [m, MAIN.indexOf(m)]);
+test('ordem (simplificação 19/12): Minha Escala → Aeroportos → Ações → Vagas → [Do Convés] → Radar → Aconteceu (3) → Ver todas → Carreira Offshore; nada depois', () => {
+  const pos = ['id="minhaEscalaHome"', 'id="aeroportos"', 'id="accessRow"', 'id="vagas-agora"', 'id="radarHomeCta"', 'id="aconteceuHead"', 'id="destaque"', 'href="/noticias">Ver todas as notícias', 'id="carreiras"'].map((m) => [m, MAIN.indexOf(m)]);
   for (const [m, i] of pos) expect(i > 0, m + ' ausente');
   for (let i = 1; i < pos.length; i++) expect(pos[i][1] > pos[i - 1][1], pos[i][0] + ' fora de ordem');
-  // Injetados no SSR: Do Convés entre os atalhos e o Radar; Explica junto dos recursos, antes da loja.
+  // Saíram SÓ da Home (páginas e rotas continuam).
+  for (const fora of ['id="mercadoAgora"', 'id="mercadoOffshore"', 'id="loja"', 'id="maisLidas"', 'id="homeAgenda"', 'id="ecossistema"', 'id="explica"']) expect(!MAIN.includes(fora), fora + ' ainda na Home');
+  expect(MAIN.includes('<h2>Carreira Offshore</h2>') && MAIN.includes('${CARREIRA_OFFSHORE_HOME}') && !MAIN.includes('Central Offshore</h2>'), 'Carreira Offshore');
+  // Injetado no SSR: Do Convés entre Vagas e o Radar. Placares e Agenda fora da Home; Explica não é injetado.
   expect(FRONT.includes("html.replace('<a class=\"central-home-cta\" href=\"/radar-offshore\" id=\"radarHomeCta\"', blocoDoConvesHome() +"), 'Do Convés antes do Radar');
-  expect(FRONT.includes("html.replace('<a class=\"ow-institucional\" id=\"loja\"', blocoExplicaHome() +"), 'Explica antes da loja');
+  const ssr = FRONT.slice(FRONT.indexOf('async function renderHomeServidor('), FRONT.indexOf('/* ==== HOME SSR: FIM'));
+  expect(!ssr.includes('futebolModuloHome(') && !ssr.includes('blocoAgendaHome('), 'placares/agenda fora da Home');
+  expect(!FRONT.includes("blocoExplicaHome() + '<a class"), 'Explica fora da Home');
+});
+test('menu principal: EMBARQUE, VAGAS, DO CONVÉS, RADAR, NOTÍCIAS, CARREIRA (destinos existentes); loja fora do topo', () => {
+  const nav = FRONT.slice(FRONT.indexOf('const NAV_PRINCIPAL = ['), FRONT.indexOf('const NAV_PRINCIPAL_ITENS'));
+  const itens = [...nav.matchAll(/\['(\/[^']*)', '([^']+)'/g)].map((m) => m[2] + '=' + m[1]);
+  expect(itens.join('|') === 'EMBARQUE=/minha-escala|VAGAS=/vagas|DO CONVÉS=/do-conves|RADAR=/radar-offshore|NOTÍCIAS=/noticias|CARREIRA=/carreiras', itens.join('|'));
+  expect(FRONT.includes('${NAV_PRINCIPAL_ITENS}') && FRONT.includes("NAV_PRINCIPAL_ITENS +\n    '<div class=\"nav-mais\" id=\"navMaisHub\">'"), 'Home e páginas internas usam o mesmo menu');
+  expect(!FRONT.includes('class="shop-btn" href='), 'loja fora do topo');
 });
 test('/noticias: vitrine real com ATÉ 10, mesmo critério do índice, sem paginação', () => {
   expect(FRONT.includes('const NOTICIAS_VITRINE_MAX = 10;') && FRONT.includes('if (out.length >= NOTICIAS_VITRINE_MAX) break;'), 'teto 10');

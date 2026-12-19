@@ -33,14 +33,15 @@ test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => 
   expect(!css.includes("<style>"));
 });
 test("worker.js dentro do guard de tamanho (1.760.000 B)", () => expect(Buffer.byteLength(SRC) <= 1760000, String(Buffer.byteLength(SRC))));
-test("Home (19/12, posição final): Minha Escala → Aeroportos → atalhos → Do Convés → Radar → 'Aconteceu no Offshore'", () => {
+test("Home (simplificação 19/12): Minha Escala → Aeroportos → atalhos → Vagas → Do Convés → Radar → 'Aconteceu no Offshore'", () => {
   expect(/html = html\.replace\('<a class="central-home-cta" href="\/radar-offshore" id="radarHomeCta"', blocoDoConvesHome\(\) \+/.test(SRC));
   const m = SRC.indexOf('<section class="me-bar" id="minhaEscalaHome">');
   const ae = SRC.indexOf('<section class="ops" id="aeroportos"');
   const at = SRC.indexOf('<nav class="access-row" id="accessRow"');
+  const va = SRC.indexOf('<section class="ed-section vagas-home-section" id="vagas-agora" hidden>');
   const r = SRC.indexOf('<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"');
   const h = SRC.indexOf('<div class="aconteceu-head" id="aconteceuHead">');
-  expect(m > 0 && ae > m && at > ae && r > at && h > r);
+  expect(m > 0 && ae > m && at > ae && va > at && r > va && h > r);
 });
 test("primeiro editorial: título, assinatura, autor e aviso de opinião pessoal", () => {
   const a = lib.DC_ARTIGOS.find((x) => x.slug === "o-offshore-nao-e-um-morango");
@@ -56,27 +57,24 @@ test("primeiro editorial: título, assinatura, autor e aviso de opinião pessoal
 test("nenhum empregador é citado como responsável ou endossante", () => {
   expect(!/seadrill/i.test(MODULO));
 });
-test("3 editoriais publicados: Home com os 3, mais recente maior; sem 'Ver todos' e sem placeholder", () => {
-  expect(lib.DC_ARTIGOS.length === 3, "esperado 3 editoriais, há " + lib.DC_ARTIGOS.length);
+test("Home (simplificação 19/12): só o editorial mais recente + 'Ver todos no Do Convés →'; sem placeholder", () => {
+  expect(lib.DC_ARTIGOS.length === 3, "esperado 3 editoriais no site, há " + lib.DC_ARTIGOS.length);
   const h = lib.blocoDoConvesHome();
-  expect(h.includes('class="dc-n3"') && (h.match(/<article/g) || []).length === 3 && !h.includes("Ver todos") && !/lorem|em breve|placeholder/i.test(h));
-  const i1 = h.indexOf("Sem o meu time"), i2 = h.indexOf("O offshore que construímos"), i3 = h.indexOf("O offshore não é um morango");
-  expect(i1 > 0 && i2 > i1 && i3 > i2, "ordem por publicação, mais recente primeiro");
+  expect(h.includes('class="dc-n1"') && (h.match(/<article/g) || []).length === 1, "1 editorial na Home");
+  expect(h.includes("Sem o meu time, eu não sou ninguém") && !h.includes("O offshore que construímos") && !h.includes("O offshore não é um morango"), "o mais recente");
+  expect(h.includes('<a class="dc-todos" href="/do-conves">Ver todos no Do Convés →</a>'), "CTA");
+  expect(!/lorem|em breve|placeholder/i.test(h));
 });
-test("1, 2 e 4+ editoriais: layout cresce sozinho; mostra os 3 mais recentes + CTA", () => {
+test("Home com 1 editorial só: sem CTA; um mais novo entra no lugar", () => {
   const orig = lib.DC_ARTIGOS.slice();
-  const base = orig[0];
-  const fake = (i) => Object.assign({}, base, { slug: "teste-" + i, titulo: "Teste " + i, publicadoEm: "2027-01-0" + i + "T07:00:00-03:00" });
-  lib.DC_ARTIGOS.length = 0; lib.DC_ARTIGOS.push(base);
-  let h = lib.blocoDoConvesHome();
-  expect(h.includes('class="dc-n1"') && h.includes("Ler o relato") && (h.match(/<article/g) || []).length === 1, "1 editorial");
-  lib.DC_ARTIGOS.push(fake(1));
-  h = lib.blocoDoConvesHome();
-  expect(h.includes('class="dc-n2"') && (h.match(/<article/g) || []).length === 2 && h.indexOf("Teste 1") < h.indexOf("O offshore não é um morango"), "2 editoriais, mais recente primeiro");
-  lib.DC_ARTIGOS.length = 0; orig.forEach((a) => lib.DC_ARTIGOS.push(a)); lib.DC_ARTIGOS.push(fake(3));
-  h = lib.blocoDoConvesHome();
-  expect((h.match(/<article/g) || []).length === 3 && h.includes("Ver todos em Do Convés") && h.includes("Teste 3"), "4+: 3 mais recentes + CTA");
-  lib.DC_ARTIGOS.length = 0; orig.forEach((a) => lib.DC_ARTIGOS.push(a));
+  try {
+    lib.DC_ARTIGOS.length = 0; lib.DC_ARTIGOS.push(orig[0]);
+    let h = lib.blocoDoConvesHome();
+    expect(h.includes('class="dc-n1"') && !h.includes("Ver todos"), "1 editorial, sem CTA");
+    lib.DC_ARTIGOS.push(Object.assign({}, orig[0], { slug: "teste-1", titulo: "Teste 1", publicadoEm: "2027-01-01T07:00:00-03:00" }));
+    h = lib.blocoDoConvesHome();
+    expect(h.includes("Teste 1") && !h.includes("O offshore não é um morango</a>") && h.includes("Ver todos no Do Convés"), "mais novo + CTA");
+  } finally { lib.DC_ARTIGOS.length = 0; orig.forEach((x) => lib.DC_ARTIGOS.push(x)); }
 });
 // Textos integrais aprovados pelo Oliver (19/12/2026): qualquer alteração de uma vírgula quebra a soma.
 const TEXTOS_APROVADOS = {
@@ -115,7 +113,7 @@ test("/do-conves: 3 editoriais, posicionamento editorial e JSON-LD da coleção"
 });
 test("rota /do-conves, sitemap, menu e link contextual existem", () => {
   expect(SRC.includes('url.pathname === "/do-conves"') && SRC.includes('url.pathname.startsWith("/do-conves/")'));
-  expect(SRC.includes('xmlUrl(base + "/do-conves"') && SRC.includes("a('/do-conves', 'Do Convés')"));
+  expect(SRC.includes('xmlUrl(base + "/do-conves"') && SRC.includes("['/do-conves', 'DO CONVÉS', 'Do Convés']"), "sitemap e menu principal");
   expect(SRC.includes('<a href="/do-conves/o-offshore-nao-e-um-morango">Do Convés: O offshore não é um morango →</a>'));
 });
 console.log("\n" + pass + " passaram, " + fail + " falharam");

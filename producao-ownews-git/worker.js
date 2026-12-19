@@ -1059,11 +1059,17 @@ const TEMA_BOTAO_HUB = '<button type="button" class="theme-btn hub-theme-btn" id
    Ferramentas, Aprender). Fora de propósito: Salários, Calculadora,
    Horários, Conversor e Cursos. O grupo "Portal" só aparece no menu mobile
    das páginas internas (lá os links do topo ficam ocultos). */
+/* Simplificação (19/12/2026): menu principal com 6 entradas, destinos já existentes (nenhuma URL nova).
+   EMBARQUE = núcleo operacional (Minha Escala). O resto fica em "Mais" e no rodapé. */
+const NAV_PRINCIPAL = [['/minha-escala', 'EMBARQUE', 'Embarque (Minha Escala)'], ['/vagas', 'VAGAS', 'Vagas Verificadas'], ['/do-conves', 'DO CONVÉS', 'Do Convés'],
+  ['/radar-offshore', 'RADAR', 'Radar Offshore'], ['/noticias', 'NOTÍCIAS', 'Notícias'], ['/carreiras', 'CARREIRA', 'Carreira Offshore']];
+const NAV_PRINCIPAL_ITENS = NAV_PRINCIPAL.map((x) => '<a href="' + x[0] + '">' + x[1] + '</a>').join('');
 function menuMaisItens() {
   const a = (href, nome) => '<a href="' + href + '" role="menuitem">' + nome + '</a>';
   const g = (rotulo, links, cls) => '<div class="nav-mais-grupo' + (cls ? ' ' + cls : '') + '"><span class="nav-mais-label">' + rotulo + '</span>' + links + '</div>';
-  return g('Portal', a('/', 'Notícias') + a('/do-conves', 'Do Convés') + a('/mercado', 'Mercado Offshore') + a('/carreiras', 'Carreiras Offshore'), 'nav-mais-portal') +
-    g('Agora', a('/offshore-agora', 'Offshore Agora') + a('/radar-offshore', 'Radar Offshore') + a('/aviacao-offshore', 'Aviação Offshore')) +
+  // "Portal" só aparece no celular das páginas internas (onde os links principais ficam escondidos): espelha o menu principal.
+  return g('Portal', NAV_PRINCIPAL.map((x) => a(x[0], x[2])).join(''), 'nav-mais-portal') +
+    g('Agora', a('/offshore-agora', 'Offshore Agora') + a('/mercado', 'Mercado Offshore') + a('/aviacao-offshore', 'Aviação Offshore') + a('/aeroportos', 'Aeroportos Offshore')) +
     g('Carreira', a('/vagas', 'Vagas Verificadas') + a('/carreiras/cadastre-seu-curriculo', 'Cadastre seu Currículo') + a('/funcoes', 'Funções a Bordo') + a('/empresas', 'Empresas Offshore')) +
     g('Ferramentas', a('/minha-escala', 'Minha Escala') + a('/meus-certificados', 'Meus Certificados') + a('/checklist-embarque', 'Checklist de Embarque')) +
     g('Aprender', a('/explica', 'OWNews Explica') + a('/glossario', 'Glossário Offshore')) +
@@ -1076,7 +1082,7 @@ const SVG_IG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
    presença por heartbeat (Durable Object PresencaOnline, memória, TTL 120s)
    e visitas deduplicadas 1/sessão/dia (DO PageViews, SQLite), bots e
    navegador automatizado excluídos. Ver docs/MISSION-STATE.md. */
-const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/noticias">Notícias</a><a href="/explica">OWNews Explica</a><a href="/quiz-offshore">Quiz Offshore</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
+const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/noticias">Notícias</a><a href="/explica">OWNews Explica</a><a href="/quiz-offshore">Quiz Offshore</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a><a href="/mercado">Mercado Offshore</a><a href="/owbuddy">OWBuddy</a><a href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">Loja OffshoreWorks ↗</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
 /* Central Offshore (AdSense 3.0): hub por necessidade real, só produtos
    fortes. Mesma fonte na Home (#carreiras) e em /central-offshore. */
 const CENTRAL_OFFSHORE_GRUPOS = [
@@ -1090,6 +1096,12 @@ const CENTRAL_OFFSHORE_GRUPOS = [
     l: [['/offshore-agora', 'Offshore Agora'], ['/mercado', 'Mercado Offshore'], ['/radar-offshore', 'Radar Offshore'], ['/explica', 'OWNews Explica'], ['/agenda', 'Agenda Offshore']] }
 ];
 const CENTRAL_OFFSHORE_INTENCOES = '<div class="cof-grid">' + CENTRAL_OFFSHORE_GRUPOS.map((g) =>
+  '<div class="cof-card"><h3 class="cof-titulo">' + g.t + '</h3><p class="cof-desc">' + g.d + '</p><div class="cof-links">' +
+  g.l.map((x) => '<a href="' + x[0] + '">' + x[1] + ' <span aria-hidden="true">→</span></a>').join('') + '</div></div>').join('') + '</div>';
+// Simplificação da Home (19/12/2026): um só caminho de carreira na Home = os 2 grupos de carreira da
+// Central (entrar + oportunidades). "Já trabalho" e "acompanhar o setor" já estão no topo (Minha Escala,
+// Aeroportos, Radar, notícias). /central-offshore continua completa.
+const CARREIRA_OFFSHORE_HOME = '<div class="cof-grid cof-grid-carreira">' + CENTRAL_OFFSHORE_GRUPOS.slice(0, 2).map((g) =>
   '<div class="cof-card"><h3 class="cof-titulo">' + g.t + '</h3><p class="cof-desc">' + g.d + '</p><div class="cof-links">' +
   g.l.map((x) => '<a href="' + x[0] + '">' + x[1] + ' <span aria-hidden="true">→</span></a>').join('') + '</div></div>').join('') + '</div>';
 /* AdSense 3.0 (2026-10-17) — capa editorial OWNews. Quando a fonte não
@@ -1178,7 +1190,8 @@ html[data-theme="light"] .theme-btn .ico-lua{display:none}
 /* ==== CENTRAL OFFSHORE 3.0 ==== */
 .cof-grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:700px){.cof-grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1100px){.cof-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1100px){.cof-grid{grid-template-columns:repeat(4,1fr)}.cof-grid.cof-grid-carreira{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:700px){.cof-grid-carreira .cof-links{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}}
 .cof-card{border:1px solid var(--line-soft);border-radius:10px;padding:16px 16px 12px;background:var(--navy-900)}
 .cof-titulo{margin:0 0 6px;font-family:var(--ui);font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--white)}
 .cof-desc{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--muted)}
@@ -2849,10 +2862,8 @@ ${CSS_TEMA_CLARO}
     </div>
     <nav class="links" id="navLinks">
       <div class="nav-editorial-cluster">
-        <a href="/noticias">NOTÍCIAS</a>
-        <a class="nav-offshore-agora" href="/offshore-agora">OFFSHORE AGORA</a>
-        <a href="/mercado">MERCADO</a>
-        <a href="/carreiras">CARREIRAS</a>
+        <!-- Simplificação (19/12/2026): menu principal = NAV_PRINCIPAL_ITENS; o resto fica em "Mais" e no rodapé. -->
+        ${NAV_PRINCIPAL_ITENS}
         <!-- AdSense 3.0: menu "Mais" único (MENU_MAIS_ITENS). -->
         <div class="nav-mais" id="navMais">
           <button type="button" class="nav-mais-btn" id="maisBtn" aria-expanded="false" aria-haspopup="true" aria-controls="maisMenu">MAIS <span class="nav-mais-seta">▾</span></button>
@@ -2860,8 +2871,6 @@ ${CSS_TEMA_CLARO}
         </div>
       </div>
       <div class="nav-acoes-cluster">
-        <a class="shop-btn" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener"><span class="shop-loja">LOJA</span> <span class="shop-nome">Offshore<span class="shop-works">Works</span></span></a>
-        <a class="nav-meu-ownews" href="/meu-ownews">⭐ OWBuddy</a>
         <span class="nav-idioma" id="navIdioma" title="Idioma: português">🌐 PT</span>
       </div>
       <div class="nav-social">
@@ -2935,6 +2944,10 @@ ${CSS_TEMA_CLARO}
     </button>
   </nav>
 
+  <!-- Simplificação (19/12/2026): Vagas verificadas logo depois das ações
+       rápidas (o botão é atalho; o bloco é descoberta). SSR substitui. -->
+  <section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>
+
   <a class="central-home-cta" href="/radar-offshore" id="radarHomeCta" onclick="if(window.ownewsEvento)window.ownewsEvento('radar_opened')">
     <span class="chc-accent" aria-hidden="true"></span>
     <span class="chc-corpo">
@@ -2946,11 +2959,11 @@ ${CSS_TEMA_CLARO}
   </a>
   <script>fetch("/radar-offshore/api/resumo").then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.unidades_producao)return;var e=document.getElementById("radarHomeSub");if(e)e.textContent=d.unidades_producao+" UNIDADES · "+d.sondas+" SONDAS · "+d.campos_mar+" CAMPOS · "+d.operadores_campos+" OPERADORES"}).catch(function(){})</script>
 
-  <!-- Home enxuta (19/12/2026): Minha Escala → Aeroportos → Atalhos →
-       Do Convés → Radar → Aconteceu (3 notícias) → Vagas → Central Offshore →
-       Mercado → demais. O Giro 24h e as seções de notícias
-       Mercado & Energia / Operações / Últimas saíram da Home: o fluxo
-       completo (até 10 atuais) fica em /noticias. -->
+  <!-- Simplificação (19/12/2026): Minha Escala → Aeroportos → Ações →
+       Vagas → Do Convés (1) → Radar → Aconteceu (3) → Carreira Offshore.
+       Mercado, placares, Loja, OWBuddy, Mais Lidas/Agenda e Explica saíram
+       SÓ da Home: páginas, URLs e menu secundário/rodapé continuam. -->
+
   <div class="aconteceu-head" id="aconteceuHead"><h2 id="aconteceuTitulo">Aconteceu no Offshore</h2><p>As principais movimentações do setor nas últimas horas.</p></div>
   <section class="masthead" id="destaque" aria-labelledby="aconteceuTitulo">
     <article class="lead" id="heroCard"></article>
@@ -2958,85 +2971,15 @@ ${CSS_TEMA_CLARO}
   </section>
   <div class="mo-links aconteceu-todas"><a class="mo-ver-todos" href="/noticias">Ver todas as notícias →</a></div>
 
-  <!-- Vagas verificadas logo depois das notícias (SSR substitui). -->
-  <section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>
-
+  <!-- Carreira Offshore: um único caminho visual para carreira/conhecimento
+       (os dois caminhos de carreira da Central; URLs inalteradas). -->
   <section class="ed-section" id="carreiras">
-    <div class="ed-head"><h2>Central Offshore</h2><span class="ed-sub">Os recursos do OWNews organizados pelo que você precisa</span></div>
-    ${CENTRAL_OFFSHORE_INTENCOES}
-  </section>
-
-  <section class="ma" id="mercadoAgora" aria-label="Mercado agora">
-    <div class="ma-head"><strong>MERCADO AGORA</strong><span class="ma-atualizado" id="maAtualizado"></span></div>
-    <div class="ma-strip" id="maStrip"></div>
-  </section>
-
-  <section class="ed-section mo-section" id="mercadoOffshore" aria-label="Mercado Offshore">
-    <div class="ed-head"><h2>Mercado Offshore</h2><span class="ed-sub">Ações das empresas do ecossistema</span></div>
-    <div class="mo-ticker-mobile" id="moTickerMobile"></div>
-    <div class="mo-strip" id="moStrip"></div>
-    <div class="mo-links"><a class="mo-ver-todos" href="/mercado">Ver Mercado Offshore completo →</a></div>
+    <div class="ed-head"><h2>Carreira Offshore</h2><span class="ed-sub">Como entrar, funções a bordo e vagas nos canais oficiais</span></div>
+    ${CARREIRA_OFFSHORE_HOME}
+    <div class="mo-links"><a class="mo-ver-todos" href="/carreiras">Ver Carreira Offshore →</a></div>
   </section>
 
   ${adSlot("home_after_editorial")}
-
-  <a class="ow-institucional" id="loja" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener" aria-label="OffshoreWorks — Loja oficial. Do offshore para a vida. Conheça a OffshoreWorks.">
-    <div class="ow-institucional-textocol">
-      <span class="ow-institucional-eyebrow">OffshoreWorks</span>
-      <h2>Do offshore<br>para a vida.</h2>
-      <p class="ow-institucional-texto">Nascida a bordo. Feita para acompanhar você também em terra — no dia a dia, na academia, no offshore.</p>
-      <span class="ow-institucional-sub">LOJA OFICIAL · Conheça a OffshoreWorks
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-      </span>
-    </div>
-    <div class="ow-vitrine" aria-hidden="true">
-      <svg class="ow-vitrine-motivo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="0.5">
-        <circle cx="50" cy="50" r="46"/>
-        <path d="M50 2v96M2 50h96M15.6 15.6l68.8 68.8M84.4 15.6 15.6 84.4"/>
-        <path d="M50 9 42 50 50 91 58 50Z" fill="currentColor" stroke="none" opacity=".4"/>
-      </svg>
-      <div class="ow-vitrine-marca">
-        <span class="ow-vitrine-nome">Offshore<span class="ow-vitrine-works">Works</span></span>
-        <span class="ow-vitrine-tag">Nascida no offshore</span>
-      </div>
-    </div>
-  </a>
-
-  <!-- Home OWNews 2.0 (2026-09-27): Mais Lidas desceu para posição de
-       recirculação de conteúdo (fim da página, antes do ecossistema/rodapé)
-       — função e HTML internos 100% preservados, só a posição mudou. -->
-  <div class="ml-ag-grid">
-  <section class="ed-section" id="maisLidas" hidden>
-    <div class="ed-head"><h2>Mais Lidas</h2><span class="ed-sub" title="Contagem própria do OWNews: leitores únicos por navegador nos últimos 7 dias, com peso maior para as matérias mais novas; robôs excluídos">Mais acessadas recentemente</span></div>
-    <div class="row-list" id="maisLidasBody"></div>
-  </section>
-  <aside class="ed-section home-agenda" id="homeAgenda" hidden></aside>
-  </div>
-
-  <section class="eco-section" id="ecossistema">
-    <div class="eco-head">
-      <span class="eyebrow">Ecossistema</span>
-    </div>
-    <!-- OWBuddy: parceiro pessoal do ecossistema. Mascote OFICIAL (recorte
-         do arquivo oficial), saindo pela lateral do card; sem botão de loja,
-         sem animação — o destino é a página real /owbuddy. -->
-    <div class="eco-buddy">
-      <img class="eco-buddy-img" src="/icons/buddy-head.png" width="214" height="223" alt="OWBuddy, o mascote da OffshoreWorks: capacete branco com a sigla OW e óculos refletindo uma plataforma" loading="lazy" decoding="async">
-      <div class="eco-buddy-copy">
-        <h2 class="eco-buddy-titulo">Seu parceiro na vida offshore.</h2>
-        <p class="eco-buddy-sub">Do embarque ao desembarque, o Buddy está com você.</p>
-        <p class="eco-buddy-desc">Escala, viagem, certificados, lembretes e informação para facilitar sua rotina offshore.</p>
-        <a class="eco-buddy-cta" href="/owbuddy">Conheça o OWBuddy →</a>
-      </div>
-    </div>
-    <div class="eco-row-list">
-      <a class="eco-row" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">
-        <span class="eco-row-mark">Offshore<span>Works</span></span>
-        <span class="eco-row-tag">Loja oficial</span>
-      </a>
-    </div>
-  </section>
-
 
 </main>
 
@@ -3046,7 +2989,7 @@ ${FOOTER_HTML}
   <a href="#top" class="active"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
   <a href="/noticias"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM6 7h8v2H6zm0 4h8v2H6zm0 4h4v2H6zm10-4h2v6h-2z"/></svg>Notícias</a>
   <a href="https://t.me/ownewsradar" onclick="if(window.ownewsEvento)window.ownewsEvento('telegram_bottom_nav_click')"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram</a>
-  <a href="https://www.offshoreworks.com.br"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6h-2c0-2.2-1.8-4-4-4S8 3.8 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/></svg>Loja</a>
+  <a href="/vagas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Vagas</a>
 </nav>
 
 <script>
@@ -4306,8 +4249,11 @@ async function carregarMaisLidas(){
 
 carregarNoticiasAoVivo();
 carregarAeroportosAoVivo();
-carregarMercadoAoVivo();
-carregarMaisLidas();
+// Simplificação (19/12/2026): Mercado e Mais Lidas saíram da Home; só busca se o bloco existir.
+const HOME_TEM_MERCADO = !!(document.getElementById('maStrip') || document.getElementById('moStrip'));
+const HOME_TEM_MAIS_LIDAS = !!document.getElementById('maisLidas');
+if (HOME_TEM_MERCADO) carregarMercadoAoVivo();
+if (HOME_TEM_MAIS_LIDAS) carregarMaisLidas();
 
 const DEZ_MINUTOS = 10 * 60 * 1000;
 // Notícias em intervalo mais curto que aeroportos/mercado (2026-09-19 —
@@ -4316,8 +4262,8 @@ const DEZ_MINUTOS = 10 * 60 * 1000;
 // aparecer pra quem já está com a aba aberta.
 setInterval(carregarNoticiasAoVivo, 3 * 60 * 1000);
 setInterval(carregarAeroportosAoVivo, DEZ_MINUTOS);
-setInterval(carregarMercadoAoVivo, 5 * 60 * 1000);
-setInterval(carregarMaisLidas, DEZ_MINUTOS);
+if (HOME_TEM_MERCADO) setInterval(carregarMercadoAoVivo, 5 * 60 * 1000);
+if (HOME_TEM_MAIS_LIDAS) setInterval(carregarMaisLidas, DEZ_MINUTOS);
 
 /* Modo Embarcado (Fase A) — alternar re-renderiza tudo com o pool de
    notícias já carregado (não refaz fetch), pra imagem sumir/aparecer na
@@ -6250,7 +6196,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    Editoria autoral permanente (Oliver Camacam). Cada texto chega JÁ APROVADO
    por ele (entrevista → organização sem inventar fatos → aprovação) e entra
    aqui, no código. NUNCA gerar texto Do Convés, nem completar a Home para
-   encher layout: 1 editorial publicado = 1 editorial na Home (até 3).
+   encher layout. Na Home: só o mais recente + "Ver todos" (simplificação 19/12/2026).
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
 const DC_CSS_VERSAO = '4cb9f94880'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
@@ -6406,10 +6352,13 @@ function dcLeitura(a) { return Math.max(1, Math.ceil(dcPalavras(a) / 200)); }
 function dcData(a) { return new Date(a.publicadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' }); }
 function dcMeta(a) { return '<p class="dc-meta">Por <b>' + DC_AUTOR + '</b> · ' + dcData(a) + ' · ' + dcLeitura(a) + ' min de leitura</p>'; }
 function dcTitulo(a, h) { return '<' + h + '><a href="' + dcUrl(a) + '">' + escaparHTML(a.titulo) + '</a></' + h + '>'; }
-// Home: 1 editorial = composição ampla com frase de destaque; 2 = duas colunas; 3+ = o mais recente maior + 2.
+// Home (simplificação 19/12/2026): só o editorial MAIS RECENTE, composição ampla com frase de destaque,
+// + "Ver todos no Do Convés →" quando houver mais. /do-conves continua mostrando todos.
+// (Os layouts dc-n2/dc-n3 ficam no código, sem uso na Home.)
+const DC_HOME_MAX = 1;
 function blocoDoConvesHome() {
   const todos = dcOrdenados();
-  const v = todos.slice(0, 3);
+  const v = todos.slice(0, DC_HOME_MAX);
   if (!v.length) return '';
   const topo = '<div class="dc-top"><a class="dc-marca" href="/do-conves">Do Convés</a><span class="dc-ass">A visão de quem vive o offshore.</span></div>';
   let corpo;
@@ -6421,7 +6370,7 @@ function blocoDoConvesHome() {
     corpo = '<div class="dc-n' + v.length + '">' + v.map((a, i) => '<article class="dc-a' + (i + 1) + '">' + dcMeta(a) + dcTitulo(a, 'h3') + '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p></article>').join('') + '</div>';
   }
   return '<section class="dc-home" id="do-conves" aria-label="Do Convés">' + topo + corpo +
-    (todos.length > 3 ? '<a class="dc-todos" href="/do-conves">Ver todos em Do Convés →</a>' : '') + '</section>';
+    (todos.length > v.length ? '<a class="dc-todos" href="/do-conves">Ver todos no Do Convés →</a>' : '') + '</section>';
 }
 function dcAutorBloco() {
   const trilha = [['2009', 'Homem de área'], ['2010', 'Assistente de guindasteiro'], ['2013', 'Guindasteiro'], ['Dez/2022', 'Deck Pusher'], ['Hoje', 'Fleet Deck Supervisor, no Brasil']];
@@ -6477,9 +6426,9 @@ function homeEstatica() {
   if (homeEstaticaMemo) return homeEstaticaMemo;
   let html = HTML;
   html = html.replace('<link rel="canonical" href="https://ownews.com.br/">', '<link rel="canonical" href="https://ownews.com.br/">' + JSON_LD_HOME + CSS_HOME_SSR);
-  // Home enxuta (19/12/2026): Explica junto dos recursos, depois das ferramentas.
-  html = html.replace('<a class="ow-institucional" id="loja"', blocoExplicaHome() + '<a class="ow-institucional" id="loja"');
-  // 19/12/2026 (posição final do Oliver): Minha Escala → Aeroportos → atalhos → Do Convés → Radar → notícias.
+  // Simplificação (19/12/2026): o bloco Explica saiu da Home (um só caminho de carreira/conhecimento:
+  // Carreira Offshore). blocoExplicaHome() e /explica continuam.
+  // Simplificação (19/12/2026): Minha Escala → Aeroportos → atalhos → Vagas → Do Convés → Radar → notícias → Carreira.
   html = html.replace('<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"', blocoDoConvesHome() + '<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"');
   html = html.replace('</head>', DC_CSS_LINK + '</head>');
   homeEstaticaMemo = html;
@@ -6560,12 +6509,11 @@ function blocoVagasHome(lista) {
 }
 
 async function renderHomeServidor() {
-  const agendaHome = blocoAgendaHome();
+  // Simplificação (19/12/2026): Agenda e placares de futebol saíram da Home (continuam em /agenda e /jogos).
   const vagasHome = blocoVagasHome(vagasAbertasEspecificas());
   let estatica = homeEstatica();
-  if (agendaHome) estatica = estatica.replace('<aside class="ed-section home-agenda" id="homeAgenda" hidden></aside>', agendaHome);
   if (vagasHome) estatica = estatica.replace('<section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>', vagasHome);
-  const base = await futebolModuloHome(estatica);
+  const base = estatica;
   try {
     const noticias = await obterNoticiasHomeServidor();
     return injetarNoticiasHome(base, noticias, new Date());
@@ -8478,15 +8426,11 @@ function paginaChrome(tituloAba, descricaoMeta, conteudoHtml, caminhoCanonico, o
     '<a class="logo" href="/" aria-label="OWNews — ir para a página inicial">OW<span>News</span></a>' +
     '<nav class="hub-links" aria-label="Navegação principal">' +
     '<a href="/buscar" class="hub-search-icon" aria-label="Buscar no OWNews" title="Buscar">🔍</a>' + TEMA_BOTAO_HUB +
-    '<a href="/noticias">NOTÍCIAS</a>' +
-    '<a href="/offshore-agora">OFFSHORE AGORA</a>' +
-    '<a href="/mercado">MERCADO</a>' +
-    '<a href="/carreiras">CARREIRAS</a>' +
+    NAV_PRINCIPAL_ITENS +
     '<div class="nav-mais" id="navMaisHub">' +
     '<button type="button" class="nav-mais-btn" id="maisBtnHub" aria-expanded="false" aria-haspopup="true" aria-controls="maisMenuHub">MAIS ▾</button>' +
     '<div class="nav-mais-menu" id="maisMenuHub" role="menu" aria-label="Mais seções do OWNews">' + MENU_MAIS_ITENS +
     '</div></div>' +
-    '<a class="shop-btn" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener"><span class="shop-loja">LOJA</span> <span class="shop-nome">Offshore<span class="shop-works">Works</span></span> <span class="shop-seta">↗</span></a>' +
     '</nav></div></header>' +
     '<main class="container hub-main">' + conteudoComAds +
     // Compartilhamento Global OWNews (adendo 2026-09-26): Instagram como
@@ -8579,8 +8523,8 @@ function paginaChrome(tituloAba, descricaoMeta, conteudoHtml, caminhoCanonico, o
     '<nav class="tabbar" aria-label="Navegação principal">' +
     '<a href="/"><span class="ti">🏠</span>Home</a>' +
     '<a href="/noticias"><span class="ti">📰</span>Notícias</a>' +
-    '<a href="/carreiras"><span class="ti">💼</span>Carreiras</a>' +
-    '<a href="https://www.offshoreworks.com.br" target="_blank" rel="noopener"><span class="ti">🛒</span>Loja</a>' +
+    '<a href="/vagas"><span class="ti">🧰</span>Vagas</a>' +
+    '<a href="/carreiras"><span class="ti">💼</span>Carreira</a>' +
     '</nav>' +
     '<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>' +
     TEMA_TOGGLE_SCRIPT +
