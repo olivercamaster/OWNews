@@ -329,19 +329,19 @@ test('payload da Home mínimo (≤ 3 jogos, sem campos extras) e /api/live/today
   expect(bad.status === 400, 'dia inválido');
   logOriginal('     payload featured=' + txt.length + ' B; today(30 jogos)=' + JSON.stringify(d).length + ' B');
 });
-test('Home: módulo com até 3 jogos, depois do bloco editorial e de Central Offshore, antes de Aeroportos; topo para Seleção ao vivo', async () => {
+test('Home: módulo com até 3 jogos, depois do bloco editorial e de Central Offshore, antes de Mercado Agora; topo para Seleção ao vivo', async () => {
   limpar();
-  // Home enxuta (19/12/2026): Minha Escala → Do Convés → Radar → Aconteceu → Vagas → Central → Aeroportos → Mercado → Explica.
-  const home = '<main class="container" id="conteudo"><section class="me-bar" id="minhaEscalaHome"></section>' +
+  // 19/12/2026: Minha Escala → Aeroportos → Do Convés → Atalhos → Radar → Aconteceu → Vagas → Central → Mercado → Explica.
+  const home = '<main class="container" id="conteudo"><section class="me-bar" id="minhaEscalaHome"></section><section class="ops" id="aeroportos"></section>' +
     '<section class="masthead" id="destaque"></section><section class="ed-section vagas-home-section" id="vagas-agora"></section><section class="ed-section" id="carreiras"></section>' +
-    '<section class="ops" id="aeroportos"></section><section class="ed-section mo-section" id="mercadoOffshore"></section><section class="ed-section explica-home" id="explica"></section>';
+    '<section class="ma" id="mercadoAgora"></section><section class="ed-section mo-section" id="mercadoOffshore"></section><section class="ed-section explica-home" id="explica"></section>';
   resposta = ok([jogo({ utc: '2026-10-26T20:00:00Z', st: 'IN_PLAY', min: 67, gc: 2, gf: 1 })]);
   await dia('hoje');
   let h = await F.futebolModuloHome(home);
-  expect(h.indexOf('id="futebolAoVivo"') > h.indexOf('id="carreiras"') && h.indexOf('id="futebolAoVivo"') < h.indexOf('id="aeroportos"'), 'posição normal: entre Central Offshore e Aeroportos');
+  expect(h.indexOf('id="futebolAoVivo"') > h.indexOf('id="carreiras"') && h.indexOf('id="futebolAoVivo"') < h.indexOf('id="mercadoAgora"') && h.indexOf('id="futebolAoVivo"') > h.indexOf('id="aeroportos"'), 'posição normal: entre Central Offshore e Mercado Agora (nunca no topo com Aeroportos)');
   expect(h.indexOf('id="futebolAoVivo"') > h.indexOf('id="destaque"'), 'nunca acima de Aconteceu');
-  const semAeroportos = await F.futebolModuloHome(home.replace('<section class="ops" id="aeroportos"></section>', ''));
-  expect(semAeroportos.indexOf('id="futebolAoVivo"') > semAeroportos.indexOf('id="mercadoOffshore"') && semAeroportos.indexOf('id="futebolAoVivo"') < semAeroportos.indexOf('id="explica"'), 'sem Aeroportos: antes do Explica');
+  const semMercado = await F.futebolModuloHome(home.replace('<section class="ma" id="mercadoAgora"></section>', ''));
+  expect(semMercado.indexOf('id="futebolAoVivo"') > semMercado.indexOf('id="mercadoOffshore"') && semMercado.indexOf('id="futebolAoVivo"') < semMercado.indexOf('id="explica"'), 'sem Mercado Agora: antes do Explica');
   expect(/Ao vivo/.test(h) && /67&#39;|67'/.test(h) && /Todos os jogos de hoje/.test(h), 'conteúdo');
   limpar(); resposta = ok([jogo({ utc: '2026-10-26T20:00:00Z', st: 'IN_PLAY', min: 10, comp: 'QCBL', c: BRA, f: ARG })]);
   await dia('hoje');
@@ -358,7 +358,7 @@ test('Home: módulo com até 3 jogos, depois do bloco editorial e de Central Off
 test('scripts inline válidos, render idêntico no navegador e sem token no HTML', async () => {
   limpar(); resposta = ok([jogo({ utc: '2026-10-26T20:00:00Z', st: 'IN_PLAY', min: 67, gc: 2, gf: 1 })]);
   await dia('hoje');
-  const h = await F.futebolModuloHome('<main class="container" id="conteudo"><section class="ops" id="aeroportos"></section><section class="ed-section" id="ultimas"></section>');
+  const h = await F.futebolModuloHome('<main class="container" id="conteudo"><section class="ma" id="mercadoAgora"></section><section class="ed-section" id="ultimas"></section>');
   const pg = await (await responder('https://x/jogos')).text();
   for (const html of [h, pg]) {
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -411,7 +411,7 @@ test('topo da Home só com Seleção ou final ao vivo (semifinal fica na posiç�
 test('script do navegador tolera o __name injetado pelo bundler', async () => {
   limpar(); resposta = ok([jogo({ utc: '2026-10-26T20:00:00Z', st: 'IN_PLAY', min: 67, gc: 2, gf: 1 })]);
   await dia('hoje');
-  const h = await F.futebolModuloHome('<main class="container" id="conteudo"><section class="ops" id="aeroportos"></section><section class="ed-section" id="ultimas"></section>');
+  const h = await F.futebolModuloHome('<main class="container" id="conteudo"><section class="ma" id="mercadoAgora"></section><section class="ed-section" id="ultimas"></section>');
   const sc = h.match(/<script>([\s\S]*?)<\/script>/)[1];
   // simula o bundle: função com __name(...) dentro, executada sem __name global
   const comName = sc.replace('function esc(s) {', 'function esc(s) {');

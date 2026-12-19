@@ -74,3 +74,9 @@ html[data-theme="light"]{--dc-cobre:#8a5e2c;--dc-ardosia:#4d6678;--dc-leitura:#1
 .dc-links span{font-family:var(--ui);font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .dc-links a{font-family:var(--ui);font-weight:700;font-size:15px;color:var(--cyan-dim);text-decoration:none}
 .dc-links a:hover{color:var(--white)}
+
+/* 19/12/2026: intertítulos do próprio texto, frase de destaque e lema da seção */
+.dc-corpo h2{font-family:var(--ui);font-weight:800;font-size:clamp(19px,4.8vw,23px);line-height:1.28;letter-spacing:-.005em;color:var(--white);margin:1.9em 0 .7em}
+.dc-destaque{margin:1.7em 0 1.8em;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dc-corpo .dc-destaque blockquote{margin:0;color:var(--dc-cobre)}
+.dc-pg .dc-cab p.dc-lema{font-weight:600;color:var(--dc-cobre)}

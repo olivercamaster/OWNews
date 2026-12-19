@@ -39,7 +39,9 @@ const AEROPORTOS = '<section class="ops" id="aeroportos" aria-label="Aeroportos"
 const VAGAS = '<section class="ed-section vagas-home-section" id="vagas-agora"><article class="vaga-card-home">Vaga 1</article><article class="vaga-card-home">Vaga 2</article><article class="vaga-card-home">Vaga 3</article></section>';
 // Home enxuta: sem Últimas/Giro na Home; o resto do fluxo fica em /noticias.
 const VER_TODAS = '<div class="mo-links aconteceu-todas"><a class="mo-ver-todos" href="/noticias">Ver todas as notícias →</a></div>';
-const pagina = (extra) => '<main class="container" id="conteudo">' + (extra || '') + AEROPORTOS + BLOCO + VER_TODAS + VAGAS + '</main>';
+// 19/12/2026: Aeroportos no topo; placares entram antes de Mercado Agora (depois de Central Offshore).
+const MERCADO_AGORA = '<section class="ma" id="mercadoAgora"></section>';
+const pagina = (extra) => '<main class="container" id="conteudo">' + (extra || '') + AEROPORTOS + BLOCO + VER_TODAS + VAGAS + MERCADO_AGORA + '</main>';
 
 // Notícias elegíveis (texto próprio OWNews, pautas e fotos distintas).
 const AGORA = Date.parse('2026-10-26T15:00:00Z');
