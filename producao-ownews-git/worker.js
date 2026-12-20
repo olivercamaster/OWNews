@@ -6196,17 +6196,22 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    Editoria autoral permanente (Oliver Camacam). Cada texto chega JÁ APROVADO
    por ele (entrevista → organização sem inventar fatos → aprovação) e entra
    aqui, no código. NUNCA gerar texto Do Convés, nem completar a Home para
-   encher layout. Na Home: só o mais recente + "Ver todos" (simplificação 19/12/2026).
+   encher layout. Do Convés 2.0 (20/12/2026): na Home, o mais recente em destaque
+   (capa + título + chamada) e os 2 seguintes compactos + "Ver todos os editoriais".
+   Capa: só foto REAL e autorizada (campo capa: { src, alt, credito }); sem ela,
+   capa tipográfica com a frase de destaque — nunca foto de terceiros nem imagem
+   que finja ser registro da trajetória do autor.
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = '4cb9f94880'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = 'afd5b7b4bb'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
-const DC_NOTA = 'Do Convés reúne relatos e reflexões de Oliver Camacam construídos a partir de sua experiência profissional offshore desde 2009. Os textos representam experiências e opiniões pessoais.';
+const DC_NOTA = 'Do Convés reúne relatos e reflexões de Oliver Camacam construídos a partir de sua experiência profissional offshore desde 2009. Os textos representam experiências e opiniões pessoais e não representam necessariamente o posicionamento de seu empregador.';
 const DC_FOTO = null; // só com foto REAL e autorizada: { src, alt }; o componente já a comporta
 const DC_ARTIGOS = [
   {
     slug: 'o-offshore-nao-e-um-morango',
+    chave: 'morango', // nome curto para as métricas (evento dc_*_morango)
     titulo: 'O offshore não é um morango',
     linhaFina: 'Salário, benefícios e helicópteros aparecem nas redes. Renúncia, porta de entrada e datas perdidas quase nunca.',
     publicadoEm: '2026-12-14T07:00:00-03:00',
@@ -6262,6 +6267,7 @@ const DC_ARTIGOS = [
   // destaqueApos = índice do parágrafo após o qual a frase de destaque aparece como citação.
   {
     slug: 'o-offshore-que-construimos-para-as-proximas-geracoes',
+    chave: 'geracoes',
     titulo: 'O offshore que construímos para as próximas gerações',
     linhaFina: 'Uma reflexão sobre a evolução da segurança offshore, o legado dos profissionais mais antigos e a responsabilidade das novas gerações.',
     publicadoEm: '2026-12-19T11:00:00-03:00',
@@ -6291,6 +6297,7 @@ const DC_ARTIGOS = [
   },
   {
     slug: 'sem-o-meu-time-eu-nao-sou-ninguem',
+    chave: 'meu_time',
     titulo: 'Sem o meu time, eu não sou ninguém',
     linhaFina: 'O que quase 18 anos de offshore me ensinaram sobre crescimento profissional, humildade e liderança.',
     publicadoEm: '2026-12-19T11:30:00-03:00',
@@ -6336,11 +6343,82 @@ const DC_ARTIGOS = [
     "Bons ventos e águas tranquilas.",
     "Oliver Camacam — Um simples OffshoreWorker."
   ]
+  },
+  // 20/12/2026 (Do Convés 2.0): texto integral aprovado pelo Oliver. Não editar.
+  // linksNoTexto = { índice do parágrafo: destino } — o texto do parágrafo vira o próprio link, sem mudar uma letra.
+  {
+    slug: 'voce-tem-psicologico-para-trabalhar-offshore',
+    chave: 'psicologico',
+    titulo: 'Você tem psicológico para trabalhar offshore?',
+    linhaFina: 'Antes de pensar no salário, nas folgas e nas viagens de helicóptero, conheça a realidade de quem vive embarcado.',
+    chamada: 'Nem tudo é dinheiro, folga e helicóptero.',
+    metaDescricao: 'Trabalhar offshore vai muito além do salário e das folgas. Oliver Camacam compartilha os desafios emocionais, familiares e profissionais da vida embarcada.',
+    tags: ['Carreira Offshore', 'Inteligência Emocional', 'Vida Offshore', 'Trabalho Embarcado', 'Desenvolvimento Profissional'],
+    publicadoEm: '2026-12-20T06:00:00-03:00',
+    destaque: 'Antes de desejar o salário de um profissional offshore, procure entender a vida que ele leva para conquistá-lo.',
+    destaqueApos: 2,
+    linksNoTexto: { 32: '/do-conves/sem-o-meu-time-eu-nao-sou-ninguem' },
+    links: [['/guias/escala-offshore', 'Como funciona a escala offshore'], ['/guias/embarque-de-helicoptero', 'Embarque de helicóptero'], ['/carreiras', 'Carreira Offshore']],
+    corpo: [
+    "Quando se fala em trabalhar offshore, muitas pessoas pensam imediatamente no dinheiro, nas folgas e nas viagens de helicóptero.",
+    "Mas será que essas pessoas estão realmente preparadas para o que existe por trás disso?",
+    "Depois de quase 18 anos nessa indústria, quero compartilhar algumas verdades com quem sonha em conquistar sua primeira oportunidade offshore.",
+    "## Seu táxi não é um helicóptero de luxo",
+    "Vamos começar pelo helicóptero.",
+    "Não pense que você vai embarcar em uma aeronave particular de um multimilionário, preparada para passear com a família.",
+    "Você está indo para uma operação industrial. Uma operação pesada.",
+    "Na minha experiência, são viagens com colete salva-vidas incomodando o pescoço, cinto de segurança de quatro pontos, posições determinadas e regras de segurança que precisam ser respeitadas.",
+    "Tudo é pensado para proteger vidas e minimizar as consequências de uma eventual emergência.",
+    "O helicóptero não é um símbolo de luxo. É um meio de transporte para o trabalho.",
+    "## Nem todo salário offshore é extraordinário",
+    "Existem empresas que não oferecem salários tão atrativos, mas que representam uma porta de entrada para a indústria.",
+    "Muitas vezes, é necessário começar por baixo, dedicar-se, adquirir experiência e conquistar oportunidades melhores.",
+    "Foi assim que muitos profissionais construíram suas carreiras.",
+    "O problema é quando alguém deseja apenas o resultado, sem estar disposto a enfrentar o processo.",
+    "## O psicológico também precisa estar preparado",
+    "Agora imagine passar 14, 21 ou até 28 dias longe das pessoas que você ama, dependendo da sua escala.",
+    "Longe do seu pai, da sua mãe, da sua esposa, dos seus filhos e dos seus amigos.",
+    "Existem pessoas que nunca passaram três dias longe da família e acreditam estar preparadas para viver embarcadas.",
+    "Quando essa realidade chega, o impacto pode ser completamente diferente do que imaginavam.",
+    "Na minha carreira, conheci vários profissionais que decidiram abandonar o offshore e voltar a trabalhar em terra justamente porque não conseguiam lidar com a distância das pessoas queridas.",
+    "E não há demérito nisso.",
+    "Cada pessoa precisa conhecer seus próprios limites e entender aquilo que realmente importa para sua vida.",
+    "Na minha percepção, um dos maiores desafios do offshore é justamente o psicológico.",
+    "## Você consegue conviver com pessoas diferentes?",
+    "Imagine reunir pessoas de diferentes nacionalidades, regiões, culturas, criações e opiniões.",
+    "Coloque todas elas no mesmo ambiente, trabalhando juntas durante 12 horas por dia, por semanas consecutivas.",
+    "Essa é a realidade offshore.",
+    "Você precisará aprender a ouvir, aceitar críticas, rever opiniões e compreender que sua maneira de fazer as coisas não é necessariamente a única maneira correta.",
+    "Você não é o dono da verdade.",
+    "Diariamente, aprendemos uns com os outros. Conhecemos novas perspectivas e descobrimos coisas que jamais havíamos enxergado.",
+    "Em um editorial anterior, compartilhei um conceito que carrego comigo:",
+    "Ninguém é tão ruim que não possa te ensinar alguma coisa.",
+    "Isso também faz parte do aprendizado diário offshore.",
+    "Quem desenvolve inteligência emocional consegue transformar essas diferenças em experiências valiosas para sua carreira e para sua vida.",
+    "## Antes de gastar dinheiro com cursos, reflita",
+    "Você realmente tem psicológico para isso?",
+    "Consegue trabalhar em equipe?",
+    "Consegue ficar longe das pessoas que ama?",
+    "Consegue receber uma crítica sem transformar aquilo em um problema pessoal?",
+    "Consegue resolver um conflito com um colega sabendo que, no dia seguinte, precisará trabalhar novamente ao lado dele?",
+    "A bordo, nem sempre você terá o conforto emocional de estar perto da sua família depois de um dia difícil.",
+    "Você precisará desenvolver maturidade, equilíbrio e capacidade de convivência.",
+    "Não estou dizendo isso para desmotivar ninguém. Estou dizendo para que as pessoas conheçam a profissão que desejam exercer.",
+    "O offshore pode proporcionar grandes oportunidades, crescimento profissional, desenvolvimento pessoal e conquistas importantes.",
+    "Mas não se resume a dinheiro, folgas, cursos caros e viagens de helicóptero.",
+    "É uma indústria que exige responsabilidade, comprometimento, humildade, disciplina e inteligência emocional.",
+    "Antes de desejar o salário de um profissional offshore, procure entender a vida que ele leva para conquistá-lo.",
+    "Isso aqui é o offshore.",
+    "Bons ventos e águas tranquilas.",
+    "Oliver Camacam — Um simples OffshoreWorker."
+  ]
   }
 ];
-// Posicionamento editorial permanente da seção (texto aprovado pelo Oliver em 19/12/2026).
+// Posicionamento editorial permanente da seção (aprovado pelo Oliver em 19/12; atualizado no Do Convés 2.0, 20/12/2026).
+// Fleet Deck Supervisor fica FORA até janeiro, por decisão do Oliver (docs/do-conves-fleet-deck-supervisor-janeiro.md).
+const DC_SUBLEMA = 'Experiências reais. Reflexões sem filtro.';
 const DC_POSICIONAMENTO = [
-  'O Do Convés é uma seção autoral do OWNews construída a partir das experiências reais de Oliver Camacam, profissional que iniciou sua trajetória offshore em 2009 como homem de área, passou pela operação de guindastes e pela liderança de convés.',
+  'O conteúdo é produzido a partir de entrevistas reais com Oliver Camacam, profissional que iniciou sua trajetória offshore em 2009 como homem de área, passou pela operação de guindastes e pela liderança de convés.',
   'A proposta é oferecer conteúdo humano, original e fundamentado na experiência prática, abordando carreira, liderança, segurança, família, desenvolvimento profissional e vida offshore.',
   'Não é conteúdo jornalístico automatizado. São reflexões de quem vive a indústria.'
 ];
@@ -6352,25 +6430,52 @@ function dcLeitura(a) { return Math.max(1, Math.ceil(dcPalavras(a) / 200)); }
 function dcData(a) { return new Date(a.publicadoEm).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long', year: 'numeric' }); }
 function dcMeta(a) { return '<p class="dc-meta">Por <b>' + DC_AUTOR + '</b> · ' + dcData(a) + ' · ' + dcLeitura(a) + ' min de leitura</p>'; }
 function dcTitulo(a, h) { return '<' + h + '><a href="' + dcUrl(a) + '">' + escaparHTML(a.titulo) + '</a></' + h + '>'; }
-// Home (simplificação 19/12/2026): só o editorial MAIS RECENTE, composição ampla com frase de destaque,
-// + "Ver todos no Do Convés →" quando houver mais. /do-conves continua mostrando todos.
-// (Os layouts dc-n2/dc-n3 ficam no código, sem uso na Home.)
-const DC_HOME_MAX = 1;
+function dcChamada(a) { return a.chamada || a.linhaFina; }
+// Capa: foto REAL e autorizada quando existir (a.capa); senão, capa tipográfica com a frase de destaque —
+// claramente uma arte editorial, nunca uma foto que finja registrar a trajetória do autor.
+function dcCapa(a, cls, frase) {
+  if (a.capa && a.capa.src) {
+    return '<figure class="dc-capa dc-capa-foto' + (cls ? ' ' + cls : '') + '"><img src="' + escaparHTML(a.capa.src) + '" alt="' + escaparHTML(a.capa.alt || '') + '" width="1200" height="675" loading="lazy" decoding="async">' +
+      (a.capa.credito ? '<figcaption>Foto: ' + escaparHTML(a.capa.credito) + '</figcaption>' : '') + '</figure>';
+  }
+  return '<div class="dc-capa dc-capa-tipo' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Capa editorial do Do Convés (arte tipográfica)">' +
+    '<span class="dc-capa-marca">Do Convés</span><span class="dc-capa-frase">' + (frase ? escaparHTML(frase) : '“' + escaparHTML(a.destaque || a.titulo) + '”') + '</span>' +
+    '<span class="dc-capa-autor">' + DC_AUTOR + '</span></div>';
+}
+// Métricas (infra própria: window.ownewsEvento → /api/evento, sem rastreador de terceiros; a página já vai no path).
+// Home: dc_home_impressao (bloco visível 1x) e dc_home_clique_<chave>. Artigo: dc_leitura_25/50/75/100,
+// dc_compartilhar_<canal> e dc_outro_editorial_<chave>. CTR = cliques ÷ impressões, no Command Center.
+const DC_HOME_SCRIPT = '<script>(function(){var s=document.getElementById("do-conves");if(!s)return;' +
+  'function ev(n){if(window.ownewsEvento)window.ownewsEvento(n);}' +
+  // ownewsEvento é definido no fim da página: só observa depois do DOMContentLoaded.
+  'var go=function(){if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();ev("dc_home_impressao");break;}}},{threshold:0.35});io.observe(s);}};' +
+  'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();' +
+  's.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[data-dc]"):null;if(a)ev("dc_home_clique_"+a.getAttribute("data-dc"));});})();</script>';
+const DC_ART_SCRIPT = '<script>(function(){function ev(n){if(window.ownewsEvento)window.ownewsEvento(n);}' +
+  'var c=document.querySelector(".dc-corpo");if(c){var marcos=[25,50,75,100],feitos={},t=null;' +
+  'var medir=function(){var r=c.getBoundingClientRect();if(r.height<=0)return;var pct=Math.min(r.height,Math.max(0,window.innerHeight-r.top))/r.height*100;' +
+  'for(var i=0;i<marcos.length;i++){var m=marcos[i];if(pct>=m-0.5&&!feitos[m]){feitos[m]=1;ev("dc_leitura_"+m);}}if(feitos[100])window.removeEventListener("scroll",agendar);};' +
+  'var agendar=function(){if(t)return;t=setTimeout(function(){t=null;medir();},250);};window.addEventListener("scroll",agendar,{passive:true});' +
+  'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",medir);else medir();}' +
+  'document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[data-dc],[id^=share]"):null;if(!a)return;' +
+  'if(a.hasAttribute("data-dc"))ev("dc_outro_editorial_"+a.getAttribute("data-dc"));else ev("dc_compartilhar_"+a.id.slice(5).toLowerCase());});})();</script>';
+// Home (Do Convés 2.0, 20/12/2026): o mais recente em destaque (capa, título, chamada, autor, leitura,
+// "Ler editorial") + os 2 seguintes compactos + "Ver todos os editoriais". Sem carrossel, sem animação.
+const DC_HOME_MAX = 3;
 function blocoDoConvesHome() {
   const todos = dcOrdenados();
   const v = todos.slice(0, DC_HOME_MAX);
   if (!v.length) return '';
-  const topo = '<div class="dc-top"><a class="dc-marca" href="/do-conves">Do Convés</a><span class="dc-ass">A visão de quem vive o offshore.</span></div>';
-  let corpo;
-  if (v.length === 1) {
-    const a = v[0];
-    corpo = '<div class="dc-n1"><article class="dc-a1">' + dcMeta(a) + dcTitulo(a, 'h2') + '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p><a class="dc-ler" href="' + dcUrl(a) + '">Ler o relato →</a></article>' +
-      (a.destaque ? '<blockquote class="dc-cita">“' + escaparHTML(a.destaque) + '”<small>' + DC_AUTOR + ' · no offshore desde 2009</small></blockquote>' : '') + '</div>';
-  } else {
-    corpo = '<div class="dc-n' + v.length + '">' + v.map((a, i) => '<article class="dc-a' + (i + 1) + '">' + dcMeta(a) + dcTitulo(a, 'h3') + '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p></article>').join('') + '</div>';
-  }
-  return '<section class="dc-home" id="do-conves" aria-label="Do Convés">' + topo + corpo +
-    (todos.length > v.length ? '<a class="dc-todos" href="/do-conves">Ver todos no Do Convés →</a>' : '') + '</section>';
+  const p = v[0], sec = v.slice(1);
+  const link = (a, txt, cls) => '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + dcUrl(a) + '" data-dc="' + a.chave + '">' + txt + '</a>';
+  const topo = '<div class="dc-top"><a class="dc-marca" href="/do-conves">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span><span class="dc-ass">' + escaparHTML(DC_LEMA) + '</span></div>';
+  const principal = '<article class="dc-p"><a class="dc-p-capa" href="' + dcUrl(p) + '" data-dc="' + p.chave + '" tabindex="-1" aria-hidden="true">' + dcCapa(p) + '</a>' +
+    '<div class="dc-p-txt"><h2>' + link(p, escaparHTML(p.titulo)) + '</h2><p class="dc-fina">' + escaparHTML(dcChamada(p)) + '</p>' + dcMeta(p) +
+    link(p, 'Ler editorial →', 'dc-ler') + '</div></article>';
+  const secundarios = sec.length ? '<div class="dc-sec">' + sec.map((a) => '<article class="dc-s">' + dcMeta(a) + '<h3>' + link(a, escaparHTML(a.titulo)) + '</h3><p class="dc-fina">' + escaparHTML(dcChamada(a)) + '</p></article>').join('') + '</div>' : '';
+  return '<section class="dc-home dc-home2" id="do-conves" aria-label="Do Convés">' + topo +
+    '<div class="dc-grade' + (sec.length ? '' : ' dc-grade-1') + '">' + principal + secundarios + '</div>' +
+    '<a class="dc-todos" href="/do-conves" data-dc="todos">Ver todos os editoriais →</a></section>' + DC_HOME_SCRIPT;
 }
 function dcAutorBloco() {
   const trilha = [['2009', 'Homem de área'], ['2010', 'Assistente de guindasteiro'], ['2013', 'Guindasteiro'], ['Dez/2022', 'Deck Pusher']];
@@ -6381,9 +6486,10 @@ function dcAutorBloco() {
     '<p class="dc-nota">' + escaparHTML(DC_NOTA) + '</p></section>';
 }
 function renderDoConvesIndex() {
-  const itens = dcOrdenados().map((a) => '<li>' + dcMeta(a) + '<h2><a href="' + dcUrl(a) + '">' + escaparHTML(a.titulo) + '</a></h2><p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p><a class="dc-ler" href="' + dcUrl(a) + '">Ler o relato →</a></li>').join('');
+  const itens = dcOrdenados().map((a) => '<li>' + dcMeta(a) + '<h2><a href="' + dcUrl(a) + '">' + escaparHTML(a.titulo) + '</a></h2><p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p><a class="dc-ler" href="' + dcUrl(a) + '">Ler editorial →</a></li>').join('');
   const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés' }]) +
-    '<div class="dc-pg"><div class="dc-cab"><span class="dc-eyebrow">Do Convés</span><h1>A visão de quem vive o offshore.</h1>' +
+    '<div class="dc-pg"><div class="dc-cab"><span class="dc-eyebrow">Do Convés · Conteúdo autoral</span><h1>A visão de quem vive o offshore.</h1>' +
+    '<p class="dc-sublema">' + escaparHTML(DC_SUBLEMA) + '</p>' +
     DC_POSICIONAMENTO.map((t) => '<p>' + escaparHTML(t) + '</p>').join('') + '<p class="dc-lema">' + escaparHTML(DC_LEMA) + '</p></div>' +
     '<ul class="dc-lista">' + itens + '</ul>' + dcAutorBloco() + '</div>';
   return paginaChrome('Do Convés: a visão de quem vive o offshore', 'Relatos e reflexões de ' + DC_AUTOR + ', profissional offshore desde 2009. A visão de quem vive o offshore.', conteudo, '/do-conves', {
@@ -6397,27 +6503,36 @@ function renderDoConvesArtigo(slug) {
   if (!a) return null;
   const ult = a.corpo.length - 1;
   const citacao = '<aside class="dc-destaque" aria-label="Frase de destaque"><blockquote>“' + escaparHTML(a.destaque || '') + '”</blockquote></aside>';
+  // linksNoTexto: { índice: href } — o próprio parágrafo vira o link (texto aprovado intacto).
+  const emLink = (i, html) => (a.linksNoTexto && a.linksNoTexto[i] ? '<a class="dc-link-texto" href="' + a.linksNoTexto[i] + '">' + html + '</a>' : html);
   const texto = a.corpo.map((t, i) => (/^## /.test(t) ? '<h2>' + escaparHTML(t.slice(3)) + '</h2>'
-    : /^“.+”$/.test(t) ? '<blockquote>' + escaparHTML(t) + '</blockquote>'
-    : '<p' + (i === ult ? ' class="dc-fecho"' : '') + '>' + escaparHTML(t) + '</p>') +
+    : /^“.+”$/.test(t) ? '<blockquote>' + emLink(i, escaparHTML(t)) + '</blockquote>'
+    : '<p' + (i === ult ? ' class="dc-fecho"' : '') + '>' + emLink(i, escaparHTML(t)) + '</p>') +
     (a.destaque && a.destaqueApos === i ? citacao : '')).join('');
-  const outros = dcOrdenados().filter((x) => x.slug !== a.slug).slice(0, 2);
+  const outros = dcOrdenados().filter((x) => x.slug !== a.slug).slice(0, 3);
+  const descricao = a.metaDescricao || a.linhaFina;
+  const imagem = a.capa && a.capa.src ? 'https://ownews.com.br' + a.capa.src : OG_IMAGEM_PADRAO;
   const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés', href: '/do-conves' }, { nome: a.titulo }]) +
-    '<article class="dc-art"><div class="dc-cab"><a class="dc-eyebrow" href="/do-conves" style="text-decoration:none">Do Convés</a><h1>' + escaparHTML(a.titulo) + '</h1>' +
+    '<article class="dc-art"><div class="dc-cab"><a class="dc-eyebrow" href="/do-conves" style="text-decoration:none">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span><h1>' + escaparHTML(a.titulo) + '</h1>' +
     '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p>' + dcMeta(a) + '</div>' +
+    // No artigo a capa traz a chamada (a frase de destaque já aparece no corpo, logo abaixo).
+    dcCapa(a, 'dc-capa-art', dcChamada(a)) +
     '<div class="dc-corpo">' + texto + '</div>' +
+    (a.tags && a.tags.length ? '<p class="dc-tags"><span>Temas</span>' + a.tags.map((t) => '<b>' + escaparHTML(t) + '</b>').join('') + '</p>' : '') +
     '<p class="dc-bio"><b>' + DC_AUTOR + '</b><span>' + escaparHTML(DC_BIO) + '</span></p>' +
     '<p class="dc-nota">' + escaparHTML(DC_NOTA) + '</p>' +
-    (outros.length ? '<section class="dc-mais"><h2>Mais do Convés</h2><ul class="dc-lista">' + outros.map((x) => '<li>' + dcMeta(x) + '<h2><a href="' + dcUrl(x) + '">' + escaparHTML(x.titulo) + '</a></h2></li>').join('') + '</ul></section>' : '') +
+    (outros.length ? '<section class="dc-mais"><h2>Mais do Convés</h2><ul class="dc-lista">' + outros.map((x) => '<li>' + dcMeta(x) + '<h2><a href="' + dcUrl(x) + '" data-dc="' + x.chave + '">' + escaparHTML(x.titulo) + '</a></h2></li>').join('') + '</ul></section>' : '') +
     (a.links && a.links.length ? '<nav class="dc-links" aria-label="Relacionados no OWNews"><span>No OWNews</span>' + a.links.map((l) => '<a href="' + l[0] + '">' + escaparHTML(l[1]) + ' →</a>').join('') + '</nav>' : '') +
-    '</article>';
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: a.titulo, description: a.linhaFina, inLanguage: 'pt-BR', articleSection: 'Do Convés',
-    mainEntityOfPage: 'https://ownews.com.br' + dcUrl(a), datePublished: a.publicadoEm, wordCount: dcPalavras(a), image: OG_IMAGEM_PADRAO,
+    '<a class="dc-voltar" href="/do-conves">← Voltar ao Do Convés</a>' +
+    '</article>' + DC_ART_SCRIPT;
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: a.titulo, alternativeHeadline: a.linhaFina, description: descricao, inLanguage: 'pt-BR', articleSection: 'Do Convés',
+    mainEntityOfPage: 'https://ownews.com.br' + dcUrl(a), url: 'https://ownews.com.br' + dcUrl(a), datePublished: a.publicadoEm, wordCount: dcPalavras(a), image: imagem,
+    ...(a.tags && a.tags.length ? { keywords: a.tags.join(', ') } : {}),
     isPartOf: { '@type': 'CollectionPage', name: 'Do Convés', url: 'https://ownews.com.br/do-conves' },
     author: { '@type': 'Person', name: DC_AUTOR, url: 'https://ownews.com.br/do-conves#autor', description: DC_BIO },
     publisher: { '@type': 'Organization', name: 'OWNews', url: 'https://ownews.com.br', logo: { '@type': 'ImageObject', url: 'https://ownews.com.br/icons/apple-touch-icon.png' } } };
   if (a.modificadoEm) jsonLd.dateModified = a.modificadoEm; // só quando o texto for realmente alterado
-  return paginaChrome(a.titulo + ' | Do Convés', a.linhaFina, conteudo, dcUrl(a), { tipo: 'article', imagemUrl: OG_IMAGEM_PADRAO, jsonLd });
+  return paginaChrome(a.titulo + ' | Do Convés', descricao, conteudo, dcUrl(a), { tipo: 'article', imagemUrl: imagem, jsonLd });
 }
 /* ==== DO CONVÉS: FIM ==== */
 
@@ -6428,8 +6543,9 @@ function homeEstatica() {
   html = html.replace('<link rel="canonical" href="https://ownews.com.br/">', '<link rel="canonical" href="https://ownews.com.br/">' + JSON_LD_HOME + CSS_HOME_SSR);
   // Simplificação (19/12/2026): o bloco Explica saiu da Home (um só caminho de carreira/conhecimento:
   // Carreira Offshore). blocoExplicaHome() e /explica continuam.
-  // Simplificação (19/12/2026): Minha Escala → Aeroportos → atalhos → Vagas → Do Convés → Radar → notícias → Carreira.
-  html = html.replace('<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"', blocoDoConvesHome() + '<a class="central-home-cta" href="/radar-offshore" id="radarHomeCta"');
+  // Do Convés 2.0 (20/12/2026): Minha Escala → Aeroportos → atalhos → Do Convés → Vagas → Radar → notícias → Carreira.
+  // A string da seção de vagas fica intacta: o SSR de vagas casa nela depois.
+  html = html.replace('<section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>', blocoDoConvesHome() + '<section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>');
   html = html.replace('</head>', DC_CSS_LINK + '</head>');
   homeEstaticaMemo = html;
   return html;

@@ -43,15 +43,15 @@ test('aba Home da barra inferior leva ao topo (âncora existe)', () => {
 
 console.log('\nHome — hierarquia de produto (Home enxuta, 19/12/2026)');
 const MAIN = FRONT.slice(FRONT.indexOf('<main class="container" id="conteudo">'), FRONT.indexOf('</main>', FRONT.indexOf('<main class="container" id="conteudo">')));
-test('ordem (simplificação 19/12): Minha Escala → Aeroportos → Ações → Vagas → [Do Convés] → Radar → Aconteceu (3) → Ver todas → Carreira Offshore; nada depois', () => {
+test('ordem (Do Convés 2.0, 20/12): Minha Escala → Aeroportos → Ações → [Do Convés] → Vagas → Radar → Aconteceu (3) → Ver todas → Carreira Offshore; nada depois', () => {
   const pos = ['id="minhaEscalaHome"', 'id="aeroportos"', 'id="accessRow"', 'id="vagas-agora"', 'id="radarHomeCta"', 'id="aconteceuHead"', 'id="destaque"', 'href="/noticias">Ver todas as notícias', 'id="carreiras"'].map((m) => [m, MAIN.indexOf(m)]);
   for (const [m, i] of pos) expect(i > 0, m + ' ausente');
   for (let i = 1; i < pos.length; i++) expect(pos[i][1] > pos[i - 1][1], pos[i][0] + ' fora de ordem');
   // Saíram SÓ da Home (páginas e rotas continuam).
   for (const fora of ['id="mercadoAgora"', 'id="mercadoOffshore"', 'id="loja"', 'id="maisLidas"', 'id="homeAgenda"', 'id="ecossistema"', 'id="explica"']) expect(!MAIN.includes(fora), fora + ' ainda na Home');
   expect(MAIN.includes('<h2>Carreira Offshore</h2>') && MAIN.includes('${CARREIRA_OFFSHORE_HOME}') && !MAIN.includes('Central Offshore</h2>'), 'Carreira Offshore');
-  // Injetado no SSR: Do Convés entre Vagas e o Radar. Placares e Agenda fora da Home; Explica não é injetado.
-  expect(FRONT.includes("html.replace('<a class=\"central-home-cta\" href=\"/radar-offshore\" id=\"radarHomeCta\"', blocoDoConvesHome() +"), 'Do Convés antes do Radar');
+  // Injetado no SSR: Do Convés entre as Ações e Vagas. Placares e Agenda fora da Home; Explica não é injetado.
+  expect(FRONT.includes("html.replace('<section class=\"ed-section vagas-home-section\" id=\"vagas-agora\" hidden></section>', blocoDoConvesHome() + '<section"), 'Do Convés logo acima de Vagas');
   const ssr = FRONT.slice(FRONT.indexOf('async function renderHomeServidor('), FRONT.indexOf('/* ==== HOME SSR: FIM'));
   expect(!ssr.includes('futebolModuloHome(') && !ssr.includes('blocoAgendaHome('), 'placares/agenda fora da Home');
   expect(!FRONT.includes("blocoExplicaHome() + '<a class"), 'Explica fora da Home');

@@ -21,7 +21,7 @@ const fim = SRC.indexOf("==== DO CONVÉS: FIM");
 const MODULO = SRC.slice(SRC.indexOf("const DC_CSS_VERSAO", ini), SRC.lastIndexOf("/*", fim));
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO",
-  MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura };")(
+  MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura };")(
   esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg");
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
@@ -33,8 +33,8 @@ test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => 
   expect(!css.includes("<style>"));
 });
 test("worker.js dentro do guard de tamanho (1.760.000 B)", () => expect(Buffer.byteLength(SRC) <= 1760000, String(Buffer.byteLength(SRC))));
-test("Home (simplificação 19/12): Minha Escala → Aeroportos → atalhos → Vagas → Do Convés → Radar → 'Aconteceu no Offshore'", () => {
-  expect(/html = html\.replace\('<a class="central-home-cta" href="\/radar-offshore" id="radarHomeCta"', blocoDoConvesHome\(\) \+/.test(SRC));
+test("Home (Do Convés 2.0, 20/12): Minha Escala → Aeroportos → atalhos → Do Convés → Vagas → Radar → 'Aconteceu no Offshore'", () => {
+  expect(SRC.includes("html = html.replace('<section class=\"ed-section vagas-home-section\" id=\"vagas-agora\" hidden></section>', blocoDoConvesHome() + '<section class=\"ed-section vagas-home-section\" id=\"vagas-agora\" hidden></section>');"), "Do Convés injetado logo acima de Vagas");
   const m = SRC.indexOf('<section class="me-bar" id="minhaEscalaHome">');
   const ae = SRC.indexOf('<section class="ops" id="aeroportos"');
   const at = SRC.indexOf('<nav class="access-row" id="accessRow"');
@@ -48,7 +48,7 @@ test("primeiro editorial: título, assinatura, autor e aviso de opinião pessoal
   expect(a && a.titulo === "O offshore não é um morango");
   expect(a.corpo.length === 43 && a.corpo[0].startsWith("Quem olha o offshore pela internet") && a.corpo[42] === "Porque o offshore não é um morango.");
   expect(a.corpo.includes("“O offshore não é um morango.”") && a.corpo.includes("“O sacrifício vem antes da vitória.”"));
-  expect(lib.DC_NOTA === "Do Convés reúne relatos e reflexões de Oliver Camacam construídos a partir de sua experiência profissional offshore desde 2009. Os textos representam experiências e opiniões pessoais.");
+  expect(lib.DC_NOTA === "Do Convés reúne relatos e reflexões de Oliver Camacam construídos a partir de sua experiência profissional offshore desde 2009. Os textos representam experiências e opiniões pessoais e não representam necessariamente o posicionamento de seu empregador.");
   const html = lib.renderDoConvesArtigo(a.slug);
   expect(html.includes("Por <b>Oliver Camacam</b>") && html.includes(lib.DC_NOTA) && html.includes('"@type":"Article"'));
   expect(html.includes('"datePublished":"2026-12-14') && !html.includes("dateModified"), "dateModified só quando houver alteração real");
@@ -57,23 +57,28 @@ test("primeiro editorial: título, assinatura, autor e aviso de opinião pessoal
 test("nenhum empregador é citado como responsável ou endossante", () => {
   expect(!/seadrill/i.test(MODULO));
 });
-test("Home (simplificação 19/12): só o editorial mais recente + 'Ver todos no Do Convés →'; sem placeholder", () => {
-  expect(lib.DC_ARTIGOS.length === 3, "esperado 3 editoriais no site, há " + lib.DC_ARTIGOS.length);
+test("Home (Do Convés 2.0): destaque principal + 2 secundários + 'Ver todos os editoriais'; sem placeholder", () => {
+  expect(lib.DC_ARTIGOS.length === 4, "esperado 4 editoriais no site, há " + lib.DC_ARTIGOS.length);
   const h = lib.blocoDoConvesHome();
-  expect(h.includes('class="dc-n1"') && (h.match(/<article/g) || []).length === 1, "1 editorial na Home");
-  expect(h.includes("Sem o meu time, eu não sou ninguém") && !h.includes("O offshore que construímos") && !h.includes("O offshore não é um morango"), "o mais recente");
-  expect(h.includes('<a class="dc-todos" href="/do-conves">Ver todos no Do Convés →</a>'), "CTA");
-  expect(!/lorem|em breve|placeholder/i.test(h));
+  expect((h.match(/<article/g) || []).length === 3, "3 editoriais na Home");
+  const p = h.slice(h.indexOf('<article class="dc-p">'), h.indexOf('<div class="dc-sec">'));
+  expect(p.includes("Você tem psicológico para trabalhar offshore?") && p.includes("Nem tudo é dinheiro, folga e helicóptero.") && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal: título, chamada, autor, leitura, capa, CTA");
+  const sec = h.slice(h.indexOf('<div class="dc-sec">'));
+  expect(sec.indexOf("Sem o meu time, eu não sou ninguém") > 0 && sec.indexOf("O offshore que construímos") > sec.indexOf("Sem o meu time") && !h.includes("O offshore não é um morango"), "secundários: Sem o meu time, O offshore que construímos");
+  expect(h.includes('Conteúdo autoral') && h.includes('<a class="dc-todos" href="/do-conves" data-dc="todos">Ver todos os editoriais →</a>'), "selo + CTA");
+  expect(h.includes('data-dc="psicologico"') && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
+  expect(!/lorem|em breve|placeholder|carousel|carrossel|swiper/i.test(h));
+  expect(!/<img/.test(h), "sem foto enquanto não houver foto real autorizada");
 });
-test("Home com 1 editorial só: sem CTA; um mais novo entra no lugar", () => {
+test("Home com 1 editorial só: sem secundários; um mais novo vira o destaque", () => {
   const orig = lib.DC_ARTIGOS.slice();
   try {
     lib.DC_ARTIGOS.length = 0; lib.DC_ARTIGOS.push(orig[0]);
     let h = lib.blocoDoConvesHome();
-    expect(h.includes('class="dc-n1"') && !h.includes("Ver todos"), "1 editorial, sem CTA");
-    lib.DC_ARTIGOS.push(Object.assign({}, orig[0], { slug: "teste-1", titulo: "Teste 1", publicadoEm: "2027-01-01T07:00:00-03:00" }));
+    expect((h.match(/<article/g) || []).length === 1 && !h.includes('class="dc-sec"') && h.includes("dc-grade-1"), "1 editorial");
+    lib.DC_ARTIGOS.push(Object.assign({}, orig[0], { slug: "teste-1", chave: "teste", titulo: "Teste 1", publicadoEm: "2027-01-01T07:00:00-03:00" }));
     h = lib.blocoDoConvesHome();
-    expect(h.includes("Teste 1") && !h.includes("O offshore não é um morango</a>") && h.includes("Ver todos no Do Convés"), "mais novo + CTA");
+    expect(h.indexOf("Teste 1") < h.indexOf('class="dc-sec"') && h.includes("Ver todos os editoriais"), "mais novo no destaque");
   } finally { lib.DC_ARTIGOS.length = 0; orig.forEach((x) => lib.DC_ARTIGOS.push(x)); }
 });
 // Textos integrais aprovados pelo Oliver (19/12/2026): qualquer alteração de uma vírgula quebra a soma.
@@ -81,7 +86,9 @@ const TEXTOS_APROVADOS = {
   "o-offshore-que-construimos-para-as-proximas-geracoes": { n: 18, sha: "0f1acd6f6667875a", destaque: "Nós, que somos mais antigos, arrumamos a cama para os mais novos deitarem.", data: "2026-12-19",
     fina: "Uma reflexão sobre a evolução da segurança offshore, o legado dos profissionais mais antigos e a responsabilidade das novas gerações." },
   "sem-o-meu-time-eu-nao-sou-ninguem": { n: 37, sha: "9161cb41edce1b5d", destaque: "Sem o meu time, eu não sou ninguém.", data: "2026-12-19",
-    fina: "O que quase 18 anos de offshore me ensinaram sobre crescimento profissional, humildade e liderança." }
+    fina: "O que quase 18 anos de offshore me ensinaram sobre crescimento profissional, humildade e liderança." },
+  "voce-tem-psicologico-para-trabalhar-offshore": { n: 51, sha: "b3ed2ee3d95d38c2", destaque: "Antes de desejar o salário de um profissional offshore, procure entender a vida que ele leva para conquistá-lo.", data: "2026-12-20",
+    fina: "Antes de pensar no salário, nas folgas e nas viagens de helicóptero, conheça a realidade de quem vive embarcado." }
 };
 for (const [slug, ap] of Object.entries(TEXTOS_APROVADOS)) {
   test("editorial " + slug + ": texto integral preservado, autoria, destaque, SEO e JSON-LD", () => {
@@ -97,19 +104,34 @@ for (const [slug, ap] of Object.entries(TEXTOS_APROVADOS)) {
     expect((html.match(/class="dc-destaque"/g) || []).length === 1, "destaque uma vez só");
     expect(html.includes('"u":"/do-conves/' + slug + '"') && html.includes('"tipo":"article"') && html.includes('og-ownews.jpg'), "canonical / og");
     expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"' + ap.data) && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified"), "JSON-LD");
-    expect(html.includes("Mais do Convés") && html.includes("O offshore não é um morango"), "navegação da seção");
+    expect(html.includes("Mais do Convés") && html.includes('<a class="dc-voltar" href="/do-conves">← Voltar ao Do Convés</a>'), "navegação da seção");
+    expect(html.includes('"dc_leitura_"') && html.includes('"dc_compartilhar_"') && html.includes('"dc_outro_editorial_"'), "métricas de leitura/compartilhamento");
   });
 }
+test("Você tem psicológico: chamada, meta description, tags, link contextual e capa sem foto falsa", () => {
+  const a = lib.DC_ARTIGOS.find((x) => x.slug === "voce-tem-psicologico-para-trabalhar-offshore");
+  expect(a.titulo === "Você tem psicológico para trabalhar offshore?" && a.chamada === "Nem tudo é dinheiro, folga e helicóptero.");
+  const meta = "Trabalhar offshore vai muito além do salário e das folgas. Oliver Camacam compartilha os desafios emocionais, familiares e profissionais da vida embarcada.";
+  expect(a.metaDescricao === meta);
+  expect(JSON.stringify(a.tags) === JSON.stringify(["Carreira Offshore", "Inteligência Emocional", "Vida Offshore", "Trabalho Embarcado", "Desenvolvimento Profissional"]));
+  const html = lib.renderDoConvesArtigo(a.slug);
+  expect(html.includes('"d":"' + meta + '"') && html.includes('"description":"' + meta + '"') && html.includes('"keywords":"Carreira Offshore, Inteligência Emocional, Vida Offshore, Trabalho Embarcado, Desenvolvimento Profissional"'), "meta + keywords");
+  expect(html.includes('<a class="dc-link-texto" href="/do-conves/sem-o-meu-time-eu-nao-sou-ninguem">Ninguém é tão ruim que não possa te ensinar alguma coisa.</a>'), "link contextual");
+  expect(html.includes('class="dc-capa dc-capa-tipo dc-capa-art"') && !/<img[^>]*dc-capa/.test(html), "capa tipográfica");
+  expect(html.includes('<p class="dc-tags">') && (html.match(/data-dc="/g) || []).length === 3, "tags + 3 outros editoriais");
+  for (const t of ["Seu táxi não é um helicóptero de luxo", "Nem todo salário offshore é extraordinário", "O psicológico também precisa estar preparado", "Você consegue conviver com pessoas diferentes?", "Antes de gastar dinheiro com cursos, reflita"]) expect(html.includes("<h2>" + esc(t) + "</h2>"), t);
+  expect(!html.includes("## "));
+});
 test("intertítulos do próprio texto viram <h2>, sem o marcador", () => {
   const html = lib.renderDoConvesArtigo("sem-o-meu-time-eu-nao-sou-ninguem");
   for (const t of ["O trabalho de formiguinha", "Antes de chegar, aprenda a observar", "Empatia com equilíbrio", "Não espere apenas pela oportunidade"]) expect(html.includes("<h2>" + t + "</h2>"), t);
   expect(!html.includes("## "));
 });
-test("/do-conves: 3 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
+test("/do-conves: 4 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
   const html = lib.renderDoConvesIndex();
-  expect((html.match(/class="dc-ler"/g) || []).length === 3);
+  expect((html.match(/class="dc-ler"/g) || []).length === 4 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
   expect(lib.DC_POSICIONAMENTO.every((t) => html.includes(esc(t))) && html.includes(lib.DC_LEMA) && !/fleet deck/i.test(html), "sem Fleet Deck Supervisor (Oliver assume em janeiro)");
-  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 3);
+  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 4);
 });
 test("rota /do-conves, sitemap, menu e link contextual existem", () => {
   expect(SRC.includes('url.pathname === "/do-conves"') && SRC.includes('url.pathname.startsWith("/do-conves/")'));
