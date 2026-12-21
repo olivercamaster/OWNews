@@ -121,3 +121,20 @@ html[data-theme="light"]{--dc-cobre:#8a5e2c;--dc-ardosia:#4d6678;--dc-leitura:#1
 .dc-voltar:hover{color:var(--white)}
 .dc-capa-art{aspect-ratio:2.1/1}
 @media(min-width:900px){.dc-p .dc-capa{aspect-ratio:2/1}.dc-p .dc-capa-frase{font-size:26px}}
+
+/* 21/12/2026 — Compartilhar nos Stories */
+.dc-story[hidden],.dc-story [hidden]{display:none!important}
+.dc-story{margin:30px 0 0;padding:18px 0 0;border-top:1px solid var(--line)}
+.dc-story-btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border:1px solid var(--dc-cobre);border-radius:999px;background:transparent;color:var(--white);font-family:var(--ui);font-weight:800;font-size:14px;letter-spacing:.04em;cursor:pointer}
+.dc-story-btn:before{content:"";width:16px;height:16px;border:2px solid var(--dc-cobre);border-radius:5px;box-sizing:border-box}
+.dc-story-btn:hover,.dc-story-btn[aria-expanded="true"]{background:rgba(216,180,106,.12)}
+.dc-story-painel{display:grid;gap:14px;margin-top:16px;justify-items:start}
+.dc-story-prev{display:block;width:min(240px,62vw);height:auto;aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dc-story-acoes{display:flex;flex-wrap:wrap;gap:10px}
+.dc-story-pri,.dc-story-sec{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-family:var(--ui);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+.dc-story-pri{border:0;background:var(--dc-cobre);color:#0a1824}
+.dc-story-sec{border:1px solid var(--line);background:transparent;color:var(--white)}
+.dc-story-sec[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.dc-story-dica,.dc-story-status{margin:0;max-width:34rem;font-family:var(--ui);font-size:13.5px;line-height:1.55;color:var(--muted)}
+.dc-story-status:empty{display:none}
+.dc-story-status{color:var(--white);font-weight:600}
