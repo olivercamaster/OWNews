@@ -4857,6 +4857,68 @@ function classeEditorial(fonte, tituloOriginal) {
   return selecaoInternacional(tituloOriginal).motivo === 'brasil' ? 'B' : 'C';
 }
 
+/* ==== TRIAGEM EDITORIAL DE ESCOPO (Quality First 1.0, 21/12/2026) ====
+   Cópia da régua de producao-ownews-git/acervo/triagem.js (o portal usa a mesma para o índice);
+   tests/triagem_test.mjs confere que as duas cópias são idênticas e roda os casos reais da auditoria.
+   Aqui ela roda ANTES de publicar: grava o veredito no score_reason (rastreável) e retém na fila
+   /revisao o que pede olho humano (ANP de outro país; release promocional). Sem ligação com o Brasil
+   a notícia internacional continua publicada — o portal só não a indexa. */
+const triSa = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Ligação com o offshore brasileiro: país, operadora/órgão brasileiro, bacias, campos e polos.
+const TRI_LIGACAO_BRASIL_RE = /\bbrasil|brasileir|petrobras|\banp\b|\bppsa\b|\bmme\b|\bepe\b|pre-?sal|bacias? (?:de |do |da )?(?:campos|santos|espirito santo|sergipe|alagoas|potiguar|pelotas|ceara|barreirinhas|para-maranhao|foz do amazonas|camamu|jequitinhonha|cumuruxatiba|reconcavo|solimoes|parnaiba)|margem equatorial|foz do amazonas|macae|rio de janeiro|niteroi|buzios|\bmero\b|\bprio\b|sapinhoa|\blibra\b|\btupi\b|guanabara|amapa|bacalhau|\batapu\b|\bsepia\b|itapu|marlim|roncador|jubarte|parque das baleias|papa-terra|albacora|\bpeoni|\bfrade\b|polvo|peregrino/g;
+// Sinais de que "ANP" é a autoridade de outro país: aí a sigla não conta como Brasil.
+const TRI_ANP_ESTRANGEIRA_RE = /timor|autoridade nacional do petroleo|\banpg\b|angola|national petroleum authority/;
+// País/região estrangeira no TÍTULO: só então uma fonte brasileira precisa provar a ligação no texto.
+const TRI_EXTERIOR_RE = /\b(guiana|suriname|golfo do mexico|golfo dos eua|mar do norte|noruega|norueg\w*|reino unido|britanic\w*|escocia|angola|namibia|nigeria|mocambique|timor|australia|malasia|indonesia|india|china|chines\w*|japao|coreia|arabia saudita|saudi|catar|emirados|oriente medio|golfo persico|ormuz|iran\w*|irania\w*|teera|israel|egito|libia|argelia|africa\w*|europ\w*|uniao europeia|eua|estados unidos|texas|canada|mexico|argentin\w*|vaca muerta|venezuela|trinidad|uruguai|chile|colombia|equador|turquia|russia|ucrania|chipre|grecia|italia|holanda|dinamarca|alemanha|franca|espanha|portugal|singapura|vietna|filipinas|tailandia|bahamas|gabao|gana|senegal|costa do marfim|congo|guine|sudeste asiatico|asia)\b/;
+// Relevância internacional substancial para quem trabalha embarcado (vale sem o Brasil).
+const TRI_RELEVANCIA_TRABALHO_RE = /\b(acidente\w*|explos\w*|incendio\w*|vazamento\w*|naufrag\w*|afund\w*|resgat\w*|mortes?|mort[oa]s?|feridos?|desaparecid\w*|evacua\w*|tripula\w*|trabalhador\w*|marit(?:imo|imos)s? embarcad\w*|seguranca operacional|blowout|greve)\b/;
+// Prévia datada: o título anuncia algo que vai acontecer em dias.
+const TRI_PREVIA_RE = /\b(nest[ae] (?:segunda|terca|quarta|quinta|sexta|sabado|domingo)(?:-feira)?|na proxima (?:segunda|terca|quarta|quinta|sexta|semana)|amanha|sera realizad[oa]|serao realizad[oa]s|acontece (?:nesta|neste|amanha|hoje)|comeca (?:nesta|neste|amanha|hoje)|vai revelar|vao revelar)\b/;
+// Release promocional: lançamento de produto/serviço, prêmio, chegada ao mercado. Órgão oficial brasileiro
+// não entra. "Participa de evento" já é tratado como evento (noticiaNoEscopo).
+const TRI_RELEASE_RE = /\b(lanca|lancam|patrocina|vence premio|recebe premio|premiad[oa]|chega ao mercado|inaugura escritorio|apresenta (?:solucao|tecnologia|portfolio|novidades))\b/;
+// Declaração de executivo/autoridade: só sinaliza (muitas trazem fato novo — ANP cobrando a Petrobras).
+const TRI_DECLARACAO_RE = /^[^:]{0,80}\b(diz|afirma|avalia|defende|destaca|ressalta|aponta|reforca|comemora|celebra|elogia|acredita)\b/;
+
+const TRI_FONTES_INTERNACIONAIS = new Set(['Offshore Energy', 'Marine Technology News', 'Transocean', 'SBM Offshore', 'OE Digital', 'World Oil']);
+const TRI_FONTES_OFICIAIS_BR = new Set(['ANP', 'Petrobras', 'PPSA', 'MME', 'EPE', 'Marinha do Brasil', 'ANTAQ', 'IBAMA']);
+
+function triOcorrencias(texto) {
+  let t = triSa(texto);
+  if (TRI_ANP_ESTRANGEIRA_RE.test(t)) t = t.replace(/\banp\b/g, ' ');
+  return t.match(TRI_LIGACAO_BRASIL_RE) || [];
+}
+
+/* Entrada: o texto PRÓPRIO da matéria (título, corpo, Buddy). O bloco de impacto (why_it_matters) é
+ * análise da IA e NUNCA conta como evidência — não é aceito aqui. */
+function triagemEditorial({ titulo, corpo, buddy, fonte }) {
+  const tt = triSa(titulo);
+  const noTitulo = triOcorrencias(titulo);
+  const noTexto = triOcorrencias(String(corpo || '') + '\n' + String(buddy || ''));
+  // Forte: o título já é sobre o Brasil, ou o texto volta ao Brasil em dois pontos distintos.
+  // Uma única menção no corpo é incidental (sócio minoritário, comparação, nota de rodapé).
+  const ligacao = noTitulo.length ? 'forte' : new Set(noTexto).size >= 2 || noTexto.length >= 3 ? 'forte' : noTexto.length ? 'incidental' : 'nenhuma';
+  const anpEstrangeira = TRI_ANP_ESTRANGEIRA_RE.test(triSa(titulo + ' ' + corpo + ' ' + buddy)) && /\banp\b/.test(triSa(titulo + ' ' + corpo + ' ' + buddy));
+  const internacional = TRI_FONTES_INTERNACIONAIS.has(fonte);
+  const exterior = TRI_EXTERIOR_RE.test(tt);
+  const relevanciaTrabalho = TRI_RELEVANCIA_TRABALHO_RE.test(tt.replace(/\b(?:nao|un)[ -]?tripulad\w*|unmanned|uncrewed/g, ' '));
+  const previa = TRI_PREVIA_RE.test(tt);
+  const oficial = TRI_FONTES_OFICIAIS_BR.has(fonte);
+  const release = !oficial && TRI_RELEASE_RE.test(tt);
+  const declaracao = TRI_DECLARACAO_RE.test(tt);
+  const motivos = [];
+  const precisaProvarBrasil = internacional || exterior;
+  if (precisaProvarBrasil && ligacao !== 'forte' && !relevanciaTrabalho) motivos.push(ligacao === 'incidental' ? 'ligacao_brasil_incidental' : 'sem_ligacao_brasil');
+  if (previa) motivos.push('previa_datada');
+  // Revisão humana antes de publicar: ANP de outro país sem outra ligação; release promocional de fonte
+  // brasileira não oficial sem fato do offshore brasileiro (o internacional sem Brasil já fica fora do índice).
+  const revisar = anpEstrangeira && ligacao !== 'forte' ? 'anp_estrangeira'
+    : release && !internacional && !exterior && ligacao !== 'forte' ? 'release_promocional' : null;
+  return { indexavel: motivos.length === 0, motivos, revisar, ligacao, anpEstrangeira, exterior, relevanciaTrabalho, previa, release, declaracao };
+}
+/* ==== TRIAGEM EDITORIAL: FIM ==== */
+
 /* ==== PIPELINE EDITORIAL v2 — PACOTE DE CONTEXTO (04/11/2026) ====
    Antes da redação, monta um pacote com o que dá para VERIFICAR: documento oficial citado pela
    matéria (fonte primária), dados do Radar Offshore sobre a unidade/campo/operador citado (entidade
@@ -5759,6 +5821,12 @@ function mesmoEventoRedigido(nova, r) {
   let comuns = 0;
   for (const a of an) if (ar.has(a)) comuns++;
   if (comuns < 2) return false;
+  // Quality First 1.0 (21/12/2026): muitos fatos em comum (>= 5 âncoras: números, unidades, nomes) com Buddy
+  // parecido (>= 0,3) é o mesmo acontecimento contado de outro ângulo — caso real: "Produção brasileira
+  // alcança 5,851 milhões de boe/d" × "ANP divulga dados consolidados da produção" (10 âncoras, Buddy 0,36).
+  // Calibrado nas 780 matérias publicadas: 0 falso positivo. A régua de "mesmo ciclo/leilão numerado" foi
+  // testada e descartada: juntava os lotes distintos do leilão de 07/10 (84 pares, quase todos errados).
+  if (comuns >= 5 && sb >= 0.3) return true;
   return sb >= 0.4 || simMin(nova.title, r.title) >= 0.5;
 }
 
@@ -6128,7 +6196,7 @@ slug: criarSlug(tituloPublicado),
       };
 
       // Automação Editorial 2.0: classificar risco antes de publicar
-      const risco = classificarRiscoEditorial(artigo);
+      let risco = classificarRiscoEditorial(artigo);
       if (risco.nivel === 'SENSIVEL') {
         // O banco não aceita 'draft' (articles_status_check): a matéria era
         // recusada na gravação e voltava a gastar IA a cada execução. Retida =
@@ -6294,6 +6362,23 @@ slug: criarSlug(tituloPublicado),
           fonte
         });
         continue;
+      }
+
+      // Quality First 1.0 (21/12/2026): triagem de escopo ANTES de publicar, com o texto já redigido
+      // (título, corpo, Buddy — o impacto da IA não conta como evidência). O veredito fica no score_reason
+      // para auditoria; o que pede olho humano (ANP de outro país; release promocional de fonte nacional
+      // não oficial) é retido na fila /revisao, como as sensíveis. Sem ligação com o Brasil a nota segue
+      // publicada (o portal não a indexa) — notícia internacional relevante nunca é bloqueada aqui.
+      if (artigo.buddy_source === MATERIA_OWNEWS) {
+        const tri = triagemEditorial({ titulo: artigo.title, corpo: artigo.content, buddy: artigo.buddy_summary, fonte });
+        if (artigo.score_reason && typeof artigo.score_reason === 'object') artigo.score_reason.triagem = { v: 1, indexavel: tri.indexavel, motivos: tri.motivos, ligacao: tri.ligacao, revisar: tri.revisar, release: tri.release, declaracao: tri.declaracao };
+        if (!tri.indexavel) resultado.triagem_fora_indice = (resultado.triagem_fora_indice || 0) + 1;
+        if (tri.revisar && !artigo.is_sensitive) {
+          artigo.status = 'rejected';
+          artigo.is_sensitive = true;
+          if (!risco || risco.nivel !== 'SENSIVEL') risco = { nivel: 'SENSIVEL', motivo: 'TRIAGEM_' + tri.revisar.toUpperCase() };
+          artigo.score_reason = '[RETIDO:' + risco.motivo + '] ' + (typeof artigo.score_reason === 'object' ? JSON.stringify(artigo.score_reason) : String(artigo.score_reason || ''));
+        }
       }
 
       // Barreira final de idioma: nenhum campo público sai em inglês (título,

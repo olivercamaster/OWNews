@@ -119,3 +119,10 @@ test('âncoras ignoram anos e números de 1–2 dígitos até 31', () => {
   assert.ok(s.has('P77') && s.has('FZA-M-59') && s.has('1552') && s.has('2886'));
   assert.ok(!s.has('2026') && !s.has('25'));
 });
+
+// Quality First 1.0 (21/12/2026): par REAL que escapava — mesmo boletim da ANP contado de dois ângulos.
+test('QF1: muitas âncoras em comum + Buddy parecido = mesmo evento (produção ANP, 5,851 milhões de boe/d)', () => {
+  const [a, b] = JSON.parse(fs.readFileSync(new URL('./fixtures/dedupe_ancoras_2026-12-21.json', import.meta.url), 'utf8'));
+  assert.equal(W.mesmoEventoRedigido(a, b), true);
+  assert.equal(W.mesmoEventoRedigido(b, a), true);
+});

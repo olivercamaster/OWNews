@@ -11,6 +11,8 @@ import { detectarPautas } from '../ingestao/pautas.mjs';
 import { simplificarAnel } from '../ingestao/geo.mjs';
 import worker, { __limparMemoria } from '../worker/index.mjs';
 import { fichaIndexavel } from '../worker/paginas.mjs';
+import { combinarJazidas, rankingCampos, quedaAtipica } from '../worker/jazidas.mjs';
+import { barris, gas } from '../worker/ui.mjs';
 import { ambiente } from './_ambiente.mjs';
 
 const testes = [];
@@ -363,6 +365,60 @@ teste('baixar(): com RADAR_PROXY_URL o download vai pelo worker com o segredo; s
     await baixar('https://www.gov.br/anp/a.csv');
     assert.equal(pedidos[1][0], 'https://www.gov.br/anp/a.csv');
   } finally { globalThis.fetch = orig; delete process.env.RADAR_PROXY_URL; delete process.env.RADAR_INGEST_SECRET; }
+});
+
+
+// ─── Quality First 1.0 (21/12/2026): jazida compartilhada e queda atípica — valores reais da ANP, out/2026 ───
+const JZ = [
+  { id: 'campo-4598', slug: 'buzios', nome: 'Búzios', nome_anp: 'BÚZIOS', contrato: 'C_Onerosa_2010', producao: { mes: '2026-10', petroleo_bbl_d: 289327, gas_mil_m3_d: 11797.6, pocos: 38 }, serie: [{ mes: '2026-09', petroleo_bbl_d: 310828, gas_mil_m3_d: 1, pocos: 37 }, { mes: '2026-10', petroleo_bbl_d: 289327, gas_mil_m3_d: 11797.6, pocos: 38 }] },
+  { id: 'campo-4827', slug: 'buzios-eco', nome: 'Búzios_Eco', nome_anp: 'BÚZIOS_ECO', contrato: 'Búzios_EXC', producao: { mes: '2026-10', petroleo_bbl_d: 818336, gas_mil_m3_d: 33368.4, pocos: 38 }, serie: [{ mes: '2026-09', petroleo_bbl_d: 879149, gas_mil_m3_d: 2, pocos: 37 }, { mes: '2026-10', petroleo_bbl_d: 818336, gas_mil_m3_d: 33368.4, pocos: 38 }] },
+  { id: 'campo-4684', slug: 'mero', nome: 'Mero', nome_anp: 'MERO', producao: { mes: '2026-10', petroleo_bbl_d: 524442, gas_mil_m3_d: 35122.2, pocos: 22 } },
+];
+teste('jazida: Búzios exibe Cessão Onerosa + Excedente (1,108 mi bbl/d), poços não somados', () => {
+  const c = combinarJazidas(JZ);
+  const b = c.find((x) => x.slug === 'buzios');
+  assert.equal(b.producao.petroleo_bbl_d, 289327 + 818336);
+  assert.equal(b.producao.pocos, 38);
+  assert.equal(b.serie.find((x) => x.mes === '2026-09').petroleo_bbl_d, 310828 + 879149);
+  assert.equal(b.jazida.partes.length, 2);
+  assert.equal(c.find((x) => x.slug === 'buzios-eco').jazida_base.slug, 'buzios');
+  assert.equal(c.find((x) => x.slug === 'buzios-eco').producao.petroleo_bbl_d, 818336, 'registro _Eco mantém o valor oficial');
+  assert.equal(c.find((x) => x.slug === 'mero').producao.petroleo_bbl_d, 524442, 'campo sem _Eco não muda');
+  assert.equal(JZ[0].producao.petroleo_bbl_d, 289327, 'não muta o snapshot');
+});
+teste('jazida: meses diferentes nunca são somados', () => {
+  const c = combinarJazidas([{ ...JZ[0] }, { ...JZ[1], producao: { mes: '2026-09', petroleo_bbl_d: 1, gas_mil_m3_d: 1, pocos: 1 } }]);
+  assert.equal(c[0].producao.mes, '2026-10');
+  assert.equal(c[0].producao.petroleo_bbl_d, 289327);
+});
+teste('ranking de campos: total da jazida, sem duplicar o registro _Eco', () => {
+  const c = combinarJazidas(JZ);
+  const r = rankingCampos(JZ.map((x) => ({ id: x.id, petroleo_bbl_d: x.producao.petroleo_bbl_d, gas_mil_m3_d: x.producao.gas_mil_m3_d })), c);
+  assert.deepEqual(r.map((x) => x.id), ['campo-4598', 'campo-4684']);
+  assert.equal(r[0].petroleo_bbl_d, 1107663);
+});
+teste('queda atípica: FPSO Guanabara out/26 (9,7 mil após ~182 mil) é sinalizada; oscilação normal não', () => {
+  const g = [181753, 184706, 184867, 180577, 181891, 179467, 182885, 182903, 184345, 184376, 184619, 9748].map((v, i) => ({ mes: `m${i}`, petroleo_bbl_d: v }));
+  assert.equal(quedaAtipica(g), true);
+  assert.equal(quedaAtipica(g.slice(0, -1)), false);
+  assert.equal(quedaAtipica([{ petroleo_bbl_d: 3000 }, { petroleo_bbl_d: 3100 }, { petroleo_bbl_d: 2900 }, { petroleo_bbl_d: 100 }]), false, 'campo pequeno não dispara');
+});
+teste('formatação: 1,11 milhão (singular) e 4,53 milhões', () => {
+  assert.equal(barris(1107663), '1,11 milhão de barris/dia');
+  assert.equal(barris(4529159), '4,53 milhões de barris/dia');
+  assert.equal(gas(1105.9), '1,1 milhão de m³/dia');
+});
+
+teste('Quality First 1.0: ficha ↔ dados ANP ligadas nos dois sentidos, mesmos 12 pares do portal, sem canonical cruzado', async () => {
+  const { FICHA_PORTAL } = await import('../worker/paginas.mjs');
+  const fs = await import('node:fs');
+  const portal = fs.readFileSync(new URL('../../producao-ownews-git/worker.js', import.meta.url), 'utf8');
+  const { RADAR_ANP_UNIDADE: ida } = await import('../../producao-ownews-git/acervo/qualidade.js');
+  assert.equal(Object.keys(FICHA_PORTAL).length, 12);
+  assert.deepEqual(Object.fromEntries(Object.entries(ida).map(([f, a]) => [a, f])), FICHA_PORTAL);
+  assert.ok(portal.includes("href=\"/radar-offshore/unidades/' + RADAR_ANP_UNIDADE[unidade.slug] + '\""), 'ficha sem link para a ANP');
+  const src = fs.readFileSync(new URL('../worker/paginas.mjs', import.meta.url), 'utf8');
+  assert.ok(src.includes('href="/radar/${FICHA_PORTAL[u.slug]}"') && src.includes('canonical: `${BASE}/unidades/${u.slug}`'), 'página ANP sem link para a ficha ou canonical cruzado');
 });
 
 for (const [n, f] of testes) {

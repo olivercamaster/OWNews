@@ -19,14 +19,14 @@ export const n0 = (v) => (Number.isFinite(v) ? fmt0.format(v) : '—');
 /** Barris/dia legíveis: 4.529.159 → "4,53 milhões"; 162.604 → "162,6 mil"; 950 → "950". */
 export function barris(v) {
   if (!Number.isFinite(v)) return null;
-  if (v >= 1e6) return `${fmt2.format(v / 1e6)} milhões de barris/dia`;
+  if (v >= 1e6) return `${fmt2.format(v / 1e6)} ${v < 2e6 ? 'milhão' : 'milhões'} de barris/dia`;
   if (v >= 1e3) return `${fmt1.format(v / 1e3)} mil barris/dia`;
   return `${fmt0.format(v)} barris/dia`;
 }
 /** Gás em mil m³/dia: 194.751,6 → "194,8 milhões de m³/dia"; 6.278,5 → "6,3 milhões de m³/dia". */
 export function gas(vMil) {
   if (!Number.isFinite(vMil)) return null;
-  if (vMil >= 1000) return `${fmt1.format(vMil / 1000)} milhões de m³/dia`;
+  if (vMil >= 1000) return `${fmt1.format(vMil / 1000)} ${vMil < 2000 ? 'milhão' : 'milhões'} de m³/dia`;
   return `${fmt0.format(vMil)} mil m³/dia`;
 }
 export function reais(v) {

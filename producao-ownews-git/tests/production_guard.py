@@ -519,7 +519,7 @@ def _check_home_thin_filter():
     # Topo Fresco (2026-10-20): thin/duplicada nunca entra em vaga editorial —
     # o antigo fallback "se tudo for thin, usa a lista inteira" saiu (o topo
     # mostra menos em vez de promover matéria sem texto OWNews).
-    expect_in("const validas = noticias.filter((n) => !ehMateriaThin(n, null))", fn, "thin filtrado antes de tudo")
+    expect_in("const validas = noticias.filter((n) => !ehMateriaThin(n, null) && (n._noIndice !== false || urgenteHome(n)))", fn, "thin e fora do índice (salvo urgente) filtrados antes de tudo")
     expect(fn.index("const validas") < fn.index("hero = melhorHome"), "filtro antes do hero")
     expect("semThin.length >= 3 ? semThin : noticias" not in fn, "fallback que promovia thin voltou")
 
