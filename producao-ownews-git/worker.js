@@ -6202,7 +6202,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    capa tipográfica com a frase de destaque — nunca foto de terceiros nem imagem
    que finja ser registro da trajetória do autor.
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = '825cd07238'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = 'e0bbbf5de5'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6412,6 +6412,72 @@ const DC_ARTIGOS = [
     "Bons ventos e águas tranquilas.",
     "Oliver Camacam — Um simples OffshoreWorker."
   ]
+  },
+  // 21/12/2026: texto integral aprovado pelo Oliver (entrevista de 21/12/2026). Não editar.
+  // Título, subtítulo e "Por Oliver Camacam | Do Convés — OWNews" do texto oficial viram o cabeçalho da página.
+  // realces = índices de parágrafos destacados editorialmente (sem mudar uma letra). Sem destaqueApos:
+  // a frase de destaque já é um parágrafo do texto (realce) e alimenta capa, Home e arte de Stories.
+  {
+    slug: 'seu-amigo-de-embarque-e-realmente-seu-amigo',
+    chave: 'amigo',
+    titulo: 'Seu amigo de embarque é realmente seu amigo?',
+    linhaFina: 'Um dos maiores erros que podemos cometer na carreira é confundir amizade com responsabilidade profissional.',
+    chamada: 'Até onde uma amizade pode influenciar suas decisões profissionais?',
+    metaDescricao: 'Oliver Camacam reflete sobre os limites entre amizade, confiança, ética e responsabilidade profissional na vida offshore.',
+    tags: ['Liderança', 'Amizade', 'Ética', 'Carreira', 'Relações interpessoais no offshore'],
+    publicadoEm: '2026-12-21T08:00:00-03:00',
+    destaque: 'A amizade pode caminhar ao lado do profissionalismo. Nunca acima dele.',
+    realces: [22, 43],
+    linksNoTexto: { 22: '/do-conves/sem-o-meu-time-eu-nao-sou-ninguem' },
+    links: [['/carreiras', 'Carreira Offshore'], ['/do-conves', 'Todos os editoriais do Do Convés']],
+    corpo: [
+    "Falar sobre erros no offshore nem sempre é simples.",
+    "Quando pensamos em erros profissionais, normalmente imaginamos falhas operacionais, decisões técnicas equivocadas ou falta de experiência.",
+    "Mas existem erros que não estão relacionados à nossa capacidade técnica. Estão relacionados às pessoas em quem escolhemos confiar.",
+    "E esses também podem custar caro.",
+    "## Quando a confiança se torna uma fragilidade",
+    "Ao longo da minha trajetória, aprendi que nem todas as pessoas que caminham ao nosso lado desejam chegar ao mesmo destino que nós.",
+    "Existem profissionais que buscam crescer através do próprio esforço, da dedicação e da competência. Entretanto, também existem aqueles que, na busca pelo crescimento, não medem as consequências de suas atitudes sobre outras pessoas.",
+    "Não pensam no impacto profissional, psicológico ou familiar que podem causar.",
+    "Por trás de um trabalhador existe uma vida inteira. Existem responsabilidades, sonhos, compromissos e pessoas que dependem dele.",
+    "Quando depositamos cegamente nossa confiança nas pessoas erradas, podemos tornar nossa própria trajetória muito mais complicada.",
+    "Isso não significa que devemos desconfiar de todos. Significa que precisamos aprender a confiar com maturidade.",
+    "## Amizade não pode estar acima da justiça",
+    "O ambiente offshore proporciona uma convivência muito intensa.",
+    "Trabalhamos, fazemos refeições, conversamos e compartilhamos dificuldades durante vários dias consecutivos. É natural que amizades sejam construídas.",
+    "E não existe nada de errado nisso.",
+    "O problema começa quando não conseguimos mais separar o amigo do profissional.",
+    "Quando uma amizade passa a interferir em nossas decisões, precisamos refletir sobre a maneira como estamos conduzindo nossas responsabilidades.",
+    "Ser amigo de alguém não significa concordar com tudo o que essa pessoa faz.",
+    "Também não significa assumir as consequências das escolhas dela.",
+    "Cada pessoa é responsável por suas próprias decisões.",
+    "## Empatia com equilíbrio",
+    "Quem acompanha meus editoriais já conhece um conceito que carrego comigo:",
+    "Empatia com equilíbrio.",
+    "Precisamos compreender aquilo que o outro está vivendo, mas não necessariamente tomar para nós todas as suas dores.",
+    "Precisamos saber ouvir, ajudar e apoiar, sem perder nossa capacidade de avaliar uma situação com justiça.",
+    "Isso se torna ainda mais importante quando assumimos uma posição de liderança.",
+    "Nem sempre aquilo que nosso coração deseja fazer é aquilo que nossa responsabilidade profissional exige.",
+    "E, muitas vezes, tomar a decisão correta pode doer.",
+    "## Seu amigo está preparado para receber um não?",
+    "A maturidade de uma amizade profissional também aparece quando existe uma divergência.",
+    "Nem todas as pessoas estão preparadas para receber um não de alguém que consideram amigo.",
+    "Algumas confundem proximidade com privilégio, amizade com proteção e confiança com obrigação de concordar.",
+    "Mas uma amizade verdadeira não deveria exigir que você abandone seus princípios para preservá-la.",
+    "Precisamos aprender a separar o amigo, o irmão e o camarada do profissional que possui responsabilidades a cumprir.",
+    "Ser justo não significa deixar de ser humano.",
+    "## A vida é feita de escolhas",
+    "Sempre digo que a vida é feita de escolhas.",
+    "Escolhemos nossas atitudes, nossos caminhos e as pessoas com quem desejamos caminhar.",
+    "Mas também precisamos ter humildade para reconhecer que aquilo que acreditamos ser certo nem sempre é realmente o certo.",
+    "Amadurecer profissionalmente é desenvolver a capacidade de analisar situações sem permitir que nossas relações pessoais determinem aquilo que é justo ou injusto.",
+    "Se existe um erro que considero importante evitar na carreira, é justamente confundir amizade com responsabilidade profissional.",
+    "Construa amizades. Valorize as pessoas. Seja parceiro. Tenha empatia.",
+    "Mas nunca permita que uma relação pessoal faça você abandonar seus valores.",
+    "A amizade pode caminhar ao lado do profissionalismo. Nunca acima dele.",
+    "Bons ventos e águas tranquilas.",
+    "Oliver Camacam — Um simples OffshoreWorker."
+  ]
   }
 ];
 // Posicionamento editorial permanente da seção (aprovado pelo Oliver em 19/12; atualizado no Do Convés 2.0, 20/12/2026).
@@ -6523,7 +6589,7 @@ function renderDoConvesArtigo(slug) {
   const emLink = (i, html) => (a.linksNoTexto && a.linksNoTexto[i] ? '<a class="dc-link-texto" href="' + a.linksNoTexto[i] + '">' + html + '</a>' : html);
   const texto = a.corpo.map((t, i) => (/^## /.test(t) ? '<h2>' + escaparHTML(t.slice(3)) + '</h2>'
     : /^“.+”$/.test(t) ? '<blockquote>' + emLink(i, escaparHTML(t)) + '</blockquote>'
-    : '<p' + (i === ult ? ' class="dc-fecho"' : '') + '>' + emLink(i, escaparHTML(t)) + '</p>') +
+    : '<p' + (i === ult ? ' class="dc-fecho"' : a.realces && a.realces.includes(i) ? ' class="dc-realce"' : '') + '>' + emLink(i, escaparHTML(t)) + '</p>') +
     (a.destaque && a.destaqueApos === i ? citacao : '')).join('');
   const outros = dcOrdenados().filter((x) => x.slug !== a.slug).slice(0, 3);
   const descricao = a.metaDescricao || a.linhaFina;

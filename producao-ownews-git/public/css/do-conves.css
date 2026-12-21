@@ -138,3 +138,6 @@ html[data-theme="light"]{--dc-cobre:#8a5e2c;--dc-ardosia:#4d6678;--dc-leitura:#1
 .dc-story-dica,.dc-story-status{margin:0;max-width:34rem;font-family:var(--ui);font-size:13.5px;line-height:1.55;color:var(--muted)}
 .dc-story-status:empty{display:none}
 .dc-story-status{color:var(--white);font-weight:600}
+
+/* 21/12/2026 — frases destacadas do próprio texto (realces) */
+.dc-corpo p.dc-realce{margin:1.5em 0 1.6em;padding:4px 0 4px 20px;border-left:3px solid var(--dc-cobre);font-weight:600;font-size:clamp(24px,6.4vw,31px);line-height:1.28;letter-spacing:-.008em;color:var(--white)}
