@@ -58,15 +58,15 @@ test("nenhum empregador é citado como responsável ou endossante", () => {
   expect(!/seadrill/i.test(MODULO));
 });
 test("Home (Do Convés 2.0): destaque principal + 2 secundários + 'Ver todos os editoriais'; sem placeholder", () => {
-  expect(lib.DC_ARTIGOS.length === 4, "esperado 4 editoriais no site, há " + lib.DC_ARTIGOS.length);
+  expect(lib.DC_ARTIGOS.length === 5, "esperado 5 editoriais no site, há " + lib.DC_ARTIGOS.length);
   const h = lib.blocoDoConvesHome();
   expect((h.match(/<article/g) || []).length === 3, "3 editoriais na Home");
   const p = h.slice(h.indexOf('<article class="dc-p">'), h.indexOf('<div class="dc-sec">'));
-  expect(p.includes("Você tem psicológico para trabalhar offshore?") && p.includes("Nem tudo é dinheiro, folga e helicóptero.") && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal: título, chamada, autor, leitura, capa, CTA");
+  expect(p.includes("Seu amigo de embarque é realmente seu amigo?") && p.includes("Até onde uma amizade pode influenciar suas decisões profissionais?") && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal: título, chamada, autor, leitura, capa, CTA");
   const sec = h.slice(h.indexOf('<div class="dc-sec">'));
-  expect(sec.indexOf("Sem o meu time, eu não sou ninguém") > 0 && sec.indexOf("O offshore que construímos") > sec.indexOf("Sem o meu time") && !h.includes("O offshore não é um morango"), "secundários: Sem o meu time, O offshore que construímos");
+  expect(sec.indexOf("Você tem psicológico para trabalhar offshore?") > 0 && sec.indexOf("Sem o meu time") > sec.indexOf("Você tem psicológico") && !h.includes("O offshore que construímos") && !h.includes("O offshore não é um morango"), "secundários: Você tem psicológico, Sem o meu time");
   expect(h.includes('Conteúdo autoral') && h.includes('<a class="dc-todos" href="/do-conves" data-dc="todos">Ver todos os editoriais →</a>'), "selo + CTA");
-  expect(h.includes('data-dc="psicologico"') && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
+  expect(h.includes('data-dc="amigo"') && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
   expect(!/lorem|em breve|placeholder|carousel|carrossel|swiper/i.test(h));
   expect(!/<img/.test(h), "sem foto enquanto não houver foto real autorizada");
 });
@@ -127,16 +127,35 @@ test("intertítulos do próprio texto viram <h2>, sem o marcador", () => {
   for (const t of ["O trabalho de formiguinha", "Antes de chegar, aprenda a observar", "Empatia com equilíbrio", "Não espere apenas pela oportunidade"]) expect(html.includes("<h2>" + t + "</h2>"), t);
   expect(!html.includes("## "));
 });
-test("/do-conves: 4 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
+test("/do-conves: 5 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
   const html = lib.renderDoConvesIndex();
-  expect((html.match(/class="dc-ler"/g) || []).length === 4 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
+  expect((html.match(/class="dc-ler"/g) || []).length === 5 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
   expect(lib.DC_POSICIONAMENTO.every((t) => html.includes(esc(t))) && html.includes(lib.DC_LEMA) && !/fleet deck/i.test(html), "sem Fleet Deck Supervisor (Oliver assume em janeiro)");
-  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 4);
+  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 5);
 });
 test("rota /do-conves, sitemap, menu e link contextual existem", () => {
   expect(SRC.includes('url.pathname === "/do-conves"') && SRC.includes('url.pathname.startsWith("/do-conves/")'));
   expect(SRC.includes('xmlUrl(base + "/do-conves"') && SRC.includes("['/do-conves', 'DO CONVÉS', 'Do Convés']"), "sitemap e menu principal");
   expect(SRC.includes('<a href="/do-conves/o-offshore-nao-e-um-morango">Do Convés: O offshore não é um morango →</a>'));
+});
+test("Seu amigo de embarque (21/12): texto integral, cabeçalho, realces, link, SEO e JSON-LD", () => {
+  const a = lib.DC_ARTIGOS.find((x) => x.slug === "seu-amigo-de-embarque-e-realmente-seu-amigo");
+  expect(a, "não publicado");
+  const sha = crypto.createHash("sha256").update(a.corpo.join("\n")).digest("hex").slice(0, 16);
+  expect(a.corpo.length === 46 && sha === "62b72f2fd2c2ce7e", "texto aprovado alterado: " + a.corpo.length + " parágrafos, sha " + sha);
+  expect(a.titulo === "Seu amigo de embarque é realmente seu amigo?" && a.linhaFina === "Um dos maiores erros que podemos cometer na carreira é confundir amizade com responsabilidade profissional." && a.chamada === "Até onde uma amizade pode influenciar suas decisões profissionais?");
+  const meta = "Oliver Camacam reflete sobre os limites entre amizade, confiança, ética e responsabilidade profissional na vida offshore.";
+  expect(a.metaDescricao === meta && a.publicadoEm.startsWith("2026-12-21"));
+  const html = lib.renderDoConvesArtigo(a.slug);
+  expect(html.includes("Por <b>Oliver Camacam</b>") && !/Redação OWNews/.test(html), "autoria");
+  expect(html.includes('<p class="dc-realce"><a class="dc-link-texto" href="/do-conves/sem-o-meu-time-eu-nao-sou-ninguem">Empatia com equilíbrio.</a></p>'), "realce 1 + link para Sem o meu time");
+  expect(html.includes('<p class="dc-realce">A amizade pode caminhar ao lado do profissionalismo. Nunca acima dele.</p>'), "realce 2");
+  expect(!html.includes('class="dc-destaque"'), "sem citação duplicada");
+  for (const t of ["Quando a confiança se torna uma fragilidade", "Amizade não pode estar acima da justiça", "Empatia com equilíbrio", "Seu amigo está preparado para receber um não?", "A vida é feita de escolhas"]) expect(html.includes("<h2>" + esc(t) + "</h2>"), t);
+  expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"') && html.includes('og-ownews.jpg'), "canonical / og / description");
+  expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"2026-12-21') && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified") && html.includes('"keywords":"Liderança, Amizade, Ética, Carreira, Relações interpessoais no offshore"'), "JSON-LD");
+  expect((html.match(/data-dc="/g) || []).length === 3 && html.includes("Você tem psicológico") && html.includes('<a class="dc-voltar" href="/do-conves">'), "links para editoriais anteriores");
+  expect(!/(?<!“)Seu amigo de embarque é realmente seu amigo\?<\/p>/.test(html) && !html.includes("Por Oliver Camacam | Do Convés"), "cabeçalho não duplicado no corpo");
 });
 // "Compartilhar nos Stories" (21/12/2026)
 const STORY_JS = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-stories.js"), "utf8");
