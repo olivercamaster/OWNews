@@ -20,9 +20,15 @@ const ini = SRC.indexOf("==== DO CONVÉS: INICIO");
 const fim = SRC.indexOf("==== DO CONVÉS: FIM");
 const MODULO = SRC.slice(SRC.indexOf("const DC_CSS_VERSAO", ini), SRC.lastIndexOf("/*", fim));
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO",
+let STORIES; // ESM via require (Node ≥ 20.19/22.12); em Node mais antigo, avalia o módulo sem os "export"
+try { STORIES = require(path.join(RAIZ, "do-conves", "stories.js")); }
+catch (e) {
+  STORIES = new Function(fs.readFileSync(path.join(RAIZ, "do-conves", "stories.js"), "utf8").replace(/^export /gm, "") +
+    "\nreturn { dcTrechosStories, dcStoryHtml, DC_STORIES_EDICAO, DC_STORY_TIPOS };")();
+}
+const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml",
   MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura };")(
-  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg");
+  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml);
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
 test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => {
@@ -163,7 +169,7 @@ test("Stories: asset versionado pelo hash, leve e sem terceiros/capacidade inven
   const v = crypto.createHash("sha256").update(STORY_JS).digest("hex").slice(0, 10);
   const m = SRC.match(/const DC_STORY_JS_VERSAO = '([0-9a-f]{10})'/);
   expect(m && m[1] === v, "constante " + (m && m[1]) + " ≠ arquivo " + v);
-  expect(Buffer.byteLength(STORY_JS) < 12000, "peso " + Buffer.byteLength(STORY_JS));
+  expect(Buffer.byteLength(STORY_JS) < 24000, "peso " + Buffer.byteLength(STORY_JS));
   expect(!/https?:\/\//.test(STORY_JS.replace(/\/\*[\s\S]*?\*\//g, "")), "nenhuma URL externa no código");
   expect(!/instagram-stories:|ADD_TO_STORY|intent:\/\//.test(STORY_JS), "não simula o fluxo nativo da Meta");
   expect(STORY_JS.includes("navigator.canShare({ files: [arquivo] })") && STORY_JS.includes("c.width = W; c.height = H;") && /var W = 1080, H = 1920/.test(STORY_JS), "Web Share de arquivo + 1080×1920");
@@ -181,5 +187,50 @@ for (const a of lib.DC_ARTIGOS) {
   });
 }
 test("Stories: nada na Home", () => expect(!lib.blocoDoConvesHome().includes("dcStory")));
+
+// Stories 2.0 (21/12/2026): ≥5 artes por episódio, só trechos reais, sem cortar.
+const semAspas = (t) => String(t).trim().replace(/^[“"]+|[”"]+$/g, "").trim();
+const TIPOS = ["impacto", "reflexao", "experiencia", "aprendizado", "provocacao"];
+for (const a of lib.DC_ARTIGOS) {
+  test("Stories 2.0 " + a.slug + ": 5 trechos distintos, fiéis ao texto, um por aspecto", () => {
+    const tr = STORIES.dcTrechosStories(a);
+    if (process.env.DC_STORIES_VER) for (const t of tr) console.log("      [" + t.tipo + "/" + t.origem + "] " + t.texto);
+    expect(tr.length >= 5, "só " + tr.length + " trechos");
+    expect(new Set(tr.map((t) => t.texto)).size === tr.length, "trechos repetidos");
+    expect(TIPOS.every((k) => tr.some((t) => t.tipo === k)), "faltou aspecto: " + tr.map((t) => t.tipo).join(","));
+    expect(tr[0].tipo === "impacto" && tr[0].texto === a.destaque, "arte 1 = frase de destaque aprovada");
+    const corpo = a.corpo.map(semAspas);
+    for (const t of tr) {
+      // Fidelidade: o trecho é a frase de destaque ou um parágrafo inteiro do corpo, letra por letra.
+      expect(t.texto === a.destaque || corpo.includes(t.texto), "trecho inventado/alterado: " + t.texto);
+      expect(!/^## /.test(t.texto) && !/^(Bons ventos|Oliver Camacam)/.test(t.texto) && !/:$/.test(t.texto), "trecho impróprio: " + t.texto);
+      expect(t.texto.length <= 280, "longo demais para a arte: " + t.texto.length);
+    }
+    const html = lib.renderDoConvesArtigo(a.slug);
+    const m = html.match(/data-trechos="([^"]*)"/);
+    const json = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+    expect(json.length === tr.length && json.every((x, i) => x[0] === tr[i].tipo && x[2] === tr[i].texto), "data-trechos = seleção");
+    expect(html.includes('data-acao="zip"') && html.includes('data-acao="baixar"') && html.includes('data-acao="share"') && html.includes('data-acao="copiar"') && html.includes("dc-story-trilho"), "galeria completa");
+  });
+}
+test("Stories 2.0: troca editorial (campo stories) entra primeiro; trecho inexistente é ignorado", () => {
+  const a = lib.DC_ARTIGOS[0];
+  const fixo = semAspas(a.corpo.find((p) => !/^## /.test(p) && semAspas(p).length > 60 && semAspas(p).length < 200 && semAspas(p) !== a.destaque));
+  expect(Object.keys(STORIES.DC_STORIES_EDICAO).every((k) => lib.DC_ARTIGOS.some((x) => x.slug === k)), "slug da curadoria existe");
+  const tr = STORIES.dcTrechosStories(Object.assign({}, a, { stories: [{ tipo: "aprendizado", texto: fixo }, "Frase que o autor nunca escreveu."] }));
+  expect(tr.some((t) => t.tipo === "aprendizado" && t.texto === fixo && t.origem === "edicao"), "fixado entrou");
+  expect(!tr.some((t) => t.texto.includes("nunca escreveu")), "inventado barrado");
+  expect(tr.length >= 5 && tr[0].texto === a.destaque);
+  for (const x of lib.DC_ARTIGOS) for (const f of x.stories || STORIES.DC_STORIES_EDICAO[x.slug] || []) {
+    const t = semAspas(typeof f === "string" ? f : f.texto);
+    expect(STORIES.dcTrechosStories(x).some((y) => y.texto === t && y.origem === "edicao"), "trecho fixado inválido em " + x.slug + ": " + t);
+  }
+});
+test("Stories 2.0: episódio novo ganha 5 artes sem configuração extra", () => {
+  const corpo = ["Comecei embarcado em 2009 e aprendi que segurança é atitude de todo dia.", "## Sobre o time", "Precisamos compreender que ninguém trabalha sozinho no mar.",
+    "Aprendi com os bons exemplos e também com os maus exemplos de liderança.", "O respeito é o que sustenta uma equipe em quatorze dias de embarque.", "Você já parou para pensar no que deixa para quem chega depois?", "Bons ventos e águas tranquilas."];
+  const tr = STORIES.dcTrechosStories({ slug: "x", titulo: "X", destaque: "Ninguém trabalha sozinho no mar.", corpo });
+  expect(tr.length >= 5 && TIPOS.every((k) => tr.some((t) => t.tipo === k)), tr.map((t) => t.tipo).join(","));
+});
 console.log("\n" + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);
