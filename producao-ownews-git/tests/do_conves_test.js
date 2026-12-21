@@ -138,5 +138,29 @@ test("rota /do-conves, sitemap, menu e link contextual existem", () => {
   expect(SRC.includes('xmlUrl(base + "/do-conves"') && SRC.includes("['/do-conves', 'DO CONVÉS', 'Do Convés']"), "sitemap e menu principal");
   expect(SRC.includes('<a href="/do-conves/o-offshore-nao-e-um-morango">Do Convés: O offshore não é um morango →</a>'));
 });
+// "Compartilhar nos Stories" (21/12/2026)
+const STORY_JS = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-stories.js"), "utf8");
+test("Stories: asset versionado pelo hash, leve e sem terceiros/capacidade inventada", () => {
+  const v = crypto.createHash("sha256").update(STORY_JS).digest("hex").slice(0, 10);
+  const m = SRC.match(/const DC_STORY_JS_VERSAO = '([0-9a-f]{10})'/);
+  expect(m && m[1] === v, "constante " + (m && m[1]) + " ≠ arquivo " + v);
+  expect(Buffer.byteLength(STORY_JS) < 12000, "peso " + Buffer.byteLength(STORY_JS));
+  expect(!/https?:\/\//.test(STORY_JS.replace(/\/\*[\s\S]*?\*\//g, "")), "nenhuma URL externa no código");
+  expect(!/instagram-stories:|ADD_TO_STORY|intent:\/\//.test(STORY_JS), "não simula o fluxo nativo da Meta");
+  expect(STORY_JS.includes("navigator.canShare({ files: [arquivo] })") && STORY_JS.includes("c.width = W; c.height = H;") && /var W = 1080, H = 1920/.test(STORY_JS), "Web Share de arquivo + 1080×1920");
+  for (const t of ["Leia o editorial completo no OWNews", "DO CONVÉS — OWNEWS", "A visão de quem vive o offshore."]) expect(STORY_JS.includes(t), t);
+  for (const a of lib.DC_ARTIGOS) expect(!STORY_JS.includes(a.destaque.slice(0, 20)), "frase não pode estar fixa no JS");
+  const nomes = (STORY_JS.match(/ev\('([a-z0-9_]+)/g) || []).map((x) => x.slice(4));
+  expect(nomes.length >= 4 && nomes.includes("do_conves_story_share") && nomes.every((n) => /^[a-z0-9_]{1,50}$/.test(n)), "eventos " + nomes.join(","));
+});
+for (const a of lib.DC_ARTIGOS) {
+  test("Stories no editorial " + a.slug + ": frase cadastrada, URL exata, nasce oculto", () => {
+    const html = lib.renderDoConvesArtigo(a.slug);
+    expect(html.includes('<section class="dc-story" id="dcStory" hidden aria-label="Compartilhar nos Stories" data-frase="' + esc(a.destaque || a.titulo) + '" data-url="https://ownews.com.br/do-conves/' + a.slug + '" data-autor="Oliver Camacam"'), "data-*");
+    expect(html.includes(">Compartilhar nos Stories</button>") && html.includes('src="/js/do-conves-stories.js?v=') && (html.match(/id="dcStory"/g) || []).length === 1);
+    expect(!/id="share[A-Za-z]*"[^>]*dc-story/.test(html), "não colide com o rastreio de compartilhamento existente");
+  });
+}
+test("Stories: nada na Home", () => expect(!lib.blocoDoConvesHome().includes("dcStory")));
 console.log("\n" + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);
