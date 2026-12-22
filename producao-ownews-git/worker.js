@@ -4,6 +4,7 @@ import { futebolConfigurar, futebolResponder, futebolModuloHome } from './ao-viv
 import { NOINDEX_EDITORIAL, DESFECHOS_NOTICIAS, TITULOS_DESFECHO, tituloCorrigido, RADAR_ANP_UNIDADE } from './acervo/qualidade.js';
 import { triagemEditorial } from './acervo/triagem.js';
 import { dcStoryHtml } from './do-conves/stories.js';
+import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
 
 /* Script único, reaproveitado na Home e em paginaChrome. Consulta o DOM
    só dentro do callback assíncrono do fetch — evita depender da ordem
@@ -6521,7 +6522,8 @@ const DC_ARTIGOS = [
     "Bons ventos e águas tranquilas.",
     "Oliver Camacam — Um simples OffshoreWorker."
   ]
-  }
+  },
+  DC_EP_PROMOCAO // 22/12/2026 — texto integral em do-conves/episodios/ (worker no limite de tamanho)
 ];
 // Posicionamento editorial permanente da seção (aprovado pelo Oliver em 19/12; atualizado no Do Convés 2.0, 20/12/2026).
 // Fleet Deck Supervisor fica FORA até janeiro, por decisão do Oliver (docs/do-conves-fleet-deck-supervisor-janeiro.md).
@@ -6609,8 +6611,8 @@ function renderDoConvesIndex() {
 }
 // Stories 2.0 (21/12/2026): 5 artes 9:16 por episódio, trechos reais do texto (do-conves/stories.js;
 // a edição troca via campo `stories`), desenhadas no navegador (public/js/do-conves-stories.js).
-const DC_STORY_JS_VERSAO = '1894e44064'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
-function dcStoryBloco(a) { return dcStoryHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a), DC_AUTOR, DC_STORY_JS_VERSAO); }
+const DC_STORY_JS_VERSAO = '153f2ccd09'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
+function dcStoryBloco(a) { return dcStoryHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a), DC_AUTOR, DC_STORY_JS_VERSAO, dcOrdenados().reverse().indexOf(a) + 1); }
 function renderDoConvesArtigo(slug) {
   const a = DC_ARTIGOS.find((x) => x.slug === slug);
   if (!a) return null;
