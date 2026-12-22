@@ -23,6 +23,7 @@
   var autor = raiz.getAttribute('data-autor') || '';
   var slug = raiz.getAttribute('data-slug') || 'editorial';
   var titulo = raiz.getAttribute('data-titulo') || '';
+  var episodio = raiz.getAttribute('data-episodio') || '';
   var trechos;
   try { trechos = JSON.parse(raiz.getAttribute('data-trechos') || '[]'); } catch (e) { trechos = []; }
   if (!trechos.length && frase) trechos = [['impacto', 'Frase de impacto', frase]];
@@ -56,13 +57,16 @@
     for (var i = 0; i < texto.length; i++) { ctx.fillText(texto[i], x, y); x += ctx.measureText(texto[i]).width + esp; }
     return x;
   }
-  function quebrar(ctx, texto, larg) {
-    var palavras = texto.split(/\s+/), linhas = [], atualL = '';
-    for (var i = 0; i < palavras.length; i++) {
-      var teste = atualL ? atualL + ' ' + palavras[i] : palavras[i];
-      if (ctx.measureText(teste).width > larg && atualL) { linhas.push(atualL); atualL = palavras[i]; } else { atualL = teste; }
+  function quebrar(ctx, texto, larg) { // "\n" no trecho = quebra de parágrafo definida pela edição
+    var linhas = [], blocos = texto.split(/\n+/);
+    for (var b = 0; b < blocos.length; b++) {
+      var palavras = blocos[b].trim().split(/\s+/), atualL = '';
+      for (var i = 0; i < palavras.length; i++) {
+        var teste = atualL ? atualL + ' ' + palavras[i] : palavras[i];
+        if (ctx.measureText(teste).width > larg && atualL) { linhas.push(atualL); atualL = palavras[i]; } else { atualL = teste; }
+      }
+      if (atualL) linhas.push(atualL);
     }
-    if (atualL) linhas.push(atualL);
     return linhas;
   }
   // Maior corpo que cabe inteiro (sem cortar nem estourar a largura) na área dada.
@@ -129,7 +133,7 @@
     ctx.textAlign = 'left';
 
     // episódio de origem (até 2 linhas)
-    var t = ajustar(ctx, 'Do episódio “' + titulo + '”', W - 2 * M, 80, 30, 24, '600', SANS, 1.32, 2);
+    var t = ajustar(ctx, (episodio ? 'Episódio ' + episodio + ' · “' : 'Do episódio “') + titulo + '”', W - 2 * M, 80, 30, 24, '600', SANS, 1.32, 2);
     ctx.fillStyle = CINZA;
     for (var j = 0; j < t.linhas.length; j++) ctx.fillText(t.linhas[j], M, 1206 + j * t.tam * 1.32);
 

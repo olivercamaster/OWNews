@@ -11,7 +11,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const SRC = fs.readFileSync(path.join(DIR, '..', 'worker.js'), 'utf8');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ownews-vagas-'));
 const arq = path.join(tmp, 'w.mjs');
-fs.writeFileSync(arq, SRC.replace("from './ao-vivo/futebol.js'", 'from ' + JSON.stringify(pathToFileURL(path.join(DIR, '..', 'ao-vivo', 'futebol.js')).href)) +
+fs.writeFileSync(arq, SRC.replace(/from '\.\/([\w\/.-]+\.js)'/g, (_, rel) => 'from ' + JSON.stringify(pathToFileURL(path.join(DIR, '..', rel)).href)) +
   '\nexport const __t = { zerarEstado: () => { vagasEstado = null; }, localizacaoVaga, categoriaVaga, intercalarVagasPorEmpresa, cardVaga, reconciliarVagas, classificarPaginaSF, classificarPaginaGupy, blocoVagasHome, alertasRadarVagas, chaveVaga, VAGAS_RADAR, vagasAbertasEspecificas, getVagasRadar, refreshVagasRadar, renderVagasIndex, renderVagaDetalhe, slugVaga };\n');
 const T = (await import(pathToFileURL(arq).href)).__t;
 fs.rmSync(tmp, { recursive: true, force: true });

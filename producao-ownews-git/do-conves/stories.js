@@ -14,6 +14,14 @@
  * letra por letra, no texto é ignorado — e o teste (tests/do_conves_test.js) acusa.
  */
 export const DC_STORIES_EDICAO = {
+  // 22/12/2026: as 5 artes definidas pelo autor para o episódio, nesta ordem (cada frase existe no texto).
+  'voce-quer-uma-promocao-ou-esta-preparado-para-ela': [
+    { tipo: 'provocacao', rotulo: 'Provocação', texto: 'Você quer uma promoção ou está preparado para ela?' },
+    { tipo: 'impacto', rotulo: 'Frase de impacto', texto: 'Quem pede não tem direito de errar. Quem é convidado tem a sua segunda chance.' },
+    { tipo: 'reflexao', rotulo: 'Ego e liderança', texto: 'Ter ambição não é errado. O problema é quando esse desejo nasce do ego.' },
+    { tipo: 'aprendizado', rotulo: 'Desenvolvimento profissional', texto: 'O crescimento profissional não acontece apenas quando recebemos uma promoção.' },
+    { tipo: 'experiencia', rotulo: 'Essência do editorial', texto: 'Quando entendemos que sozinhos nós não somos nada, tudo na nossa vida é transformado.\nEu preciso de você. E você precisa de mim.' }
+  ],
   // Curadoria inicial (21/12/2026): no texto de estreia, de frases curtas em sequência, a seleção
   // automática pegava fragmentos que dependem do parágrafo anterior. Só escolha de parágrafos; nada reescrito.
   'o-offshore-nao-e-um-morango': [
@@ -84,11 +92,11 @@ function parecido(x, y) {
 /* O bloco do editorial (botão + galeria). A arte é desenhada no navegador, sob demanda, só quando o
  * leitor abre a galeria (sem servidor de imagem, sem armazenamento, sem custo). O worker só passa
  * escaparHTML, a URL absoluta, o autor e a versão do JS (assim o worker.js não cresce). */
-export function dcStoryHtml(a, esc, url, autor, versao) {
+export function dcStoryHtml(a, esc, url, autor, versao, num) {
   const trechos = dcTrechosStories(a).map((t) => [t.tipo, t.rotulo, t.texto]);
   return '<section class="dc-story" id="dcStory" hidden aria-label="Compartilhar nos Stories" data-frase="' + esc(a.destaque || a.titulo) +
     '" data-url="' + url + '" data-autor="' + autor + '" data-slug="' + esc(a.slug) + '" data-titulo="' + esc(a.titulo) +
-    '" data-trechos="' + esc(JSON.stringify(trechos)) + '">' +
+    (num ? '" data-episodio="' + String(num).padStart(2, '0') : '') + '" data-trechos="' + esc(JSON.stringify(trechos)) + '">' +
     '<button type="button" class="dc-story-btn" aria-expanded="false" aria-controls="dcStoryPainel">Compartilhar nos Stories</button>' +
     '<div class="dc-story-painel" id="dcStoryPainel" hidden>' +
     '<p class="dc-story-intro">' + trechos.length + ' artes com trechos reais deste episódio. Escolha uma, compartilhe ou baixe.</p>' +
@@ -104,22 +112,32 @@ export function dcStoryHtml(a, esc, url, autor, versao) {
     '<script src="/js/do-conves-stories.js?v=' + versao + '" defer></script>';
 }
 
+/* Fidelidade: cada frase do trecho (até o ponto, ou a quebra de linha) existe, letra por letra, no título,
+ * na frase de destaque ou no corpo aprovado. Permite juntar parágrafos seguidos e encerrar uma frase antes
+ * do fim (como a edição faz numa citação), nunca trocar palavras. Frases com menos de 3 palavras não valem. */
+export function dcTrechoFiel(a, texto) {
+  const fonte = [a.titulo, a.destaque].concat(a.corpo || []).map((t) => norm(String(t || '').replace(/^## /, ''))).join('\n');
+  const frases = semAspas(texto).split(/\n+|(?<=[.!?…])\s+/).map((f) => norm(f).replace(/[.,;:!?…\s]+$/, '')).filter(Boolean);
+  return frases.length > 0 && frases.every((f) => f.split(/\s+/).length >= 3 && fonte.includes(f));
+}
+
 /* Devolve [{ tipo, rotulo, texto, origem }] com pelo menos DC_STORY_MIN itens quando o texto permite. */
 export function dcTrechosStories(a) {
   const cands = candidatos(a);
   const total = (a.corpo || []).length;
   const usados = [];
   const ja = (t) => usados.some((u) => parecido(norm(u.texto), norm(t)));
-  const pushar = (tipo, texto, origem) => { if (texto && !ja(texto)) usados.push({ tipo, rotulo: DC_STORY_TIPOS[tipo], texto: semAspas(texto), origem }); };
+  const pushar = (tipo, texto, origem, rotulo) => { if (texto && !ja(texto)) usados.push({ tipo, rotulo: rotulo || DC_STORY_TIPOS[tipo], texto: semAspas(texto), origem }); };
 
-  // 1) Trechos fixados pela edição (só se existirem, letra por letra, no corpo ou forem o destaque).
-  const corpoNorm = (a.corpo || []).map(norm);
-  for (const f of a.stories || DC_STORIES_EDICAO[a.slug] || []) {
+  // 1) Trechos fixados pela edição: só entram se cada frase existir no título ou no texto aprovado.
+  const fixados = a.stories || DC_STORIES_EDICAO[a.slug] || [];
+  for (const f of fixados) {
     const texto = semAspas(typeof f === 'string' ? f : f && f.texto);
     const tipo = (f && f.tipo && DC_STORY_TIPOS[f.tipo]) ? f.tipo : ORDEM[usados.length % ORDEM.length];
-    const n = norm(texto);
-    if (n && (corpoNorm.some((p) => p.includes(n)) || n === norm(a.destaque))) pushar(tipo, texto, 'edicao');
+    if (texto && dcTrechoFiel(a, texto)) pushar(tipo, texto, 'edicao', f && f.rotulo);
   }
+  // Seleção completa da edição (5+ artes fixadas): vale a ordem que a edição definiu.
+  if (usados.length >= DC_STORY_MIN && usados.length === fixados.length) return usados;
   // 2) Frase de impacto = a frase de destaque cadastrada (a mesma da arte única aprovada).
   if (!usados.some((u) => u.tipo === 'impacto') && a.destaque) pushar('impacto', a.destaque, 'destaque');
   // 3) Um trecho por aspecto que ainda falta, melhor pontuação; empate fica com o que vem antes no texto.
