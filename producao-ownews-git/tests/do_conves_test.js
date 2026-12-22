@@ -30,9 +30,13 @@ const EP_ARQ = path.join(RAIZ, "do-conves", "episodios", "voce-quer-uma-promocao
 let EP_PROMOCAO;
 try { EP_PROMOCAO = require(EP_ARQ).default; }
 catch (e) { EP_PROMOCAO = new Function("return " + fs.readFileSync(EP_ARQ, "utf8").replace(/^[\s\S]*?export default /, "").replace(/;\s*$/, ""))(); }
-const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO",
+const EP7_ARQ = path.join(RAIZ, "do-conves", "episodios", "em-2019-eu-quis-abandonar-o-offshore.js");
+let EP_RECOMECO;
+try { EP_RECOMECO = require(EP7_ARQ).default; }
+catch (e) { EP_RECOMECO = new Function("return " + fs.readFileSync(EP7_ARQ, "utf8").replace(/^[\s\S]*?export default /, "").replace(/;\s*$/, ""))(); }
+const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO",
   MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura, dcOrdenados };")(
-  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO);
+  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO);
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
 test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => {
@@ -68,15 +72,15 @@ test("nenhum empregador é citado como responsável ou endossante", () => {
   expect(!/seadrill/i.test(MODULO));
 });
 test("Home (Do Convés 2.0): destaque principal + 2 secundários + 'Ver todos os editoriais'; sem placeholder", () => {
-  expect(lib.DC_ARTIGOS.length === 6, "esperado 6 editoriais no site, há " + lib.DC_ARTIGOS.length);
+  expect(lib.DC_ARTIGOS.length === 7, "esperado 7 editoriais no site, há " + lib.DC_ARTIGOS.length);
   const h = lib.blocoDoConvesHome();
   expect((h.match(/<article/g) || []).length === 3, "3 editoriais na Home");
   const p = h.slice(h.indexOf('<article class="dc-p">'), h.indexOf('<div class="dc-sec">'));
-  expect(p.includes("Você quer uma promoção ou está preparado para ela?") && p.includes("Nem todo profissional que deseja subir está preparado para o próximo nível.") && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal: título, chamada, autor, leitura, capa, CTA");
+  expect(p.includes("Em 2019, eu quis abandonar o offshore.") && p.includes("Eu queria deixar o offshore, abrir uma cafeteria e recomeçar. Então, tudo deu errado.") && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal: título, chamada, autor, leitura, capa, CTA");
   const sec = h.slice(h.indexOf('<div class="dc-sec">'));
-  expect(sec.indexOf("Seu amigo de embarque é realmente seu amigo?") > 0 && sec.indexOf("Você tem psicológico") > sec.indexOf("Seu amigo de embarque") && !h.includes("Sem o meu time") && !h.includes("O offshore que construímos") && !h.includes("O offshore não é um morango"), "secundários: Seu amigo de embarque, Você tem psicológico");
+  expect(sec.indexOf("Você quer uma promoção ou está preparado para ela?") > 0 && sec.indexOf("Seu amigo de embarque") > sec.indexOf("Você quer uma promoção") && !h.includes("Você tem psicológico") && !h.includes("Sem o meu time") && !h.includes("O offshore que construímos") && !h.includes("O offshore não é um morango"), "secundários: Você quer uma promoção, Seu amigo de embarque");
   expect(h.includes('Conteúdo autoral') && h.includes('<a class="dc-todos" href="/do-conves" data-dc="todos">Ver todos os editoriais →</a>'), "selo + CTA");
-  expect(h.includes('data-dc="promocao"') && h.includes('data-dc="amigo"') && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
+  expect(h.includes('data-dc="recomeco"') && h.includes('data-dc="promocao"') && h.includes('data-dc="amigo"') && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
   expect(!/lorem|em breve|placeholder|carousel|carrossel|swiper/i.test(h));
   expect(!/<img/.test(h), "sem foto enquanto não houver foto real autorizada");
 });
@@ -137,11 +141,11 @@ test("intertítulos do próprio texto viram <h2>, sem o marcador", () => {
   for (const t of ["O trabalho de formiguinha", "Antes de chegar, aprenda a observar", "Empatia com equilíbrio", "Não espere apenas pela oportunidade"]) expect(html.includes("<h2>" + t + "</h2>"), t);
   expect(!html.includes("## "));
 });
-test("/do-conves: 6 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
+test("/do-conves: 7 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
   const html = lib.renderDoConvesIndex();
-  expect((html.match(/class="dc-ler"/g) || []).length === 6 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
+  expect((html.match(/class="dc-ler"/g) || []).length === 7 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
   expect(lib.DC_POSICIONAMENTO.every((t) => html.includes(esc(t))) && html.includes(lib.DC_LEMA) && !/fleet deck/i.test(html), "sem Fleet Deck Supervisor (Oliver assume em janeiro)");
-  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 6);
+  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 7);
 });
 test("rota /do-conves, sitemap, menu e link contextual existem", () => {
   expect(SRC.includes('url.pathname === "/do-conves"') && SRC.includes('url.pathname.startsWith("/do-conves/")'));
@@ -175,7 +179,7 @@ test("Você quer uma promoção (22/12): texto integral, cabeçalho, realces, Ho
   expect(a.corpo[0] === "Eu costumo dizer uma coisa que pode parecer um pouco dura:" && a.corpo[a.corpo.length - 3] === "Bora pra cima!" && a.corpo[a.corpo.length - 1] === "Oliver Camacam — Um simples OffshoreWorker.");
   expect(crypto.createHash("sha256").update(a.corpo.join("\n")).digest("hex").slice(0, 16) === "454d77afdd1f04b4", "texto aprovado alterado");
   expect(a.titulo === "Você quer uma promoção ou está preparado para ela?" && a.linhaFina === "Existe uma grande diferença entre desejar um cargo e ter maturidade para assumir suas responsabilidades.");
-  expect(lib.dcOrdenados()[0] === a, "episódio mais recente");
+  expect(lib.dcOrdenados()[1] === a, "episódio 06, logo abaixo do 07");
   const html = lib.renderDoConvesArtigo(a.slug);
   const meta = "Oliver Camacam reflete sobre ambição, ego, humildade e maturidade para assumir novas responsabilidades na carreira offshore.";
   expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"'), "canonical / og / description");
@@ -186,6 +190,24 @@ test("Você quer uma promoção (22/12): texto integral, cabeçalho, realces, Ho
   const tr = STORIES.dcTrechosStories(a);
   expect(JSON.stringify(tr.map((t) => [t.tipo, t.rotulo])) === JSON.stringify([["provocacao", "Provocação"], ["impacto", "Frase de impacto"], ["reflexao", "Ego e liderança"], ["aprendizado", "Desenvolvimento profissional"], ["experiencia", "Essência do editorial"]]), "5 artes do autor, na ordem");
   expect(tr[2].texto === "Ter ambição não é errado. O problema é quando esse desejo nasce do ego." && tr[4].texto.includes("\nEu preciso de você. E você precisa de mim."), "textos das artes");
+});
+test("Em 2019, eu quis abandonar o offshore (22/12): texto integral, cabeçalho, Home, SEO, JSON-LD e artes", () => {
+  const a = lib.DC_ARTIGOS.find((x) => x.slug === "em-2019-eu-quis-abandonar-o-offshore");
+  expect(a && a.chave === "recomeco" && lib.dcOrdenados()[0] === a && lib.DC_ARTIGOS.filter((x) => x.slug === a.slug).length === 1, "mais recente, cadastrado uma vez");
+  expect(a.corpo.length === 81 && a.corpo.filter((t) => t.startsWith("## ")).length === 6, "estrutura " + a.corpo.length);
+  expect(crypto.createHash("sha256").update(a.corpo.join("\n")).digest("hex").slice(0, 16) === "83c3aba68e890578", "texto aprovado alterado");
+  // integridade: a fé do autor fica; o cenário da cafeteria segue hipotético; nenhuma empresa/pessoa nomeada
+  expect(a.corpo.includes("Acredito que Deus estava interrompendo algo que poderia prejudicar a minha vida.") && a.corpo.includes("Não tenho como saber exatamente qual teria sido o resultado."));
+  expect(!/petrobras|transocean|foresea|constellation|valaris|seadrill|ocyan|modec|sbm|brava/i.test(a.corpo.join(" ")), "sem empresa nomeada");
+  const html = lib.renderDoConvesArtigo(a.slug);
+  const meta = "Oliver Camacam conta como enfrentou o desgaste emocional, pensou em abandonar o offshore em 2019 e encontrou forças para reconstruir sua trajetória profissional.";
+  expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"'), "canonical / og / description");
+  expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"2026-12-22') && html.includes('"name":"Oliver Camacam"'), "JSON-LD");
+  expect((html.match(/class="dc-realce"/g) || []).length === 2 && html.includes("<h2>Em 2019, tentei sair do offshore</h2>") && !html.includes("Por Oliver Camacam | Do Convés"), "realces, intertítulos, cabeçalho");
+  expect(html.includes('data-episodio="07"'), "nº do episódio nas artes");
+  const tr = STORIES.dcTrechosStories(a);
+  expect(JSON.stringify(tr.map((t) => t.rotulo)) === JSON.stringify(["A revelação", "Vulnerabilidade", "Identificação", "Transformação", "Família"]), "5 artes do autor, na ordem: " + tr.map((t) => t.rotulo));
+  expect(tr.filter((t) => t.origem === "autor").length === 1 && tr[2].origem === "autor" && tr.filter((t) => t.origem === "edicao").length === 4, "só a arte 03 é texto escrito pelo autor para a arte");
 });
 // "Compartilhar nos Stories" (21/12/2026)
 const STORY_JS = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-stories.js"), "utf8");
@@ -222,11 +244,14 @@ for (const a of lib.DC_ARTIGOS) {
     expect(tr.length >= 5, "só " + tr.length + " trechos");
     expect(new Set(tr.map((t) => t.texto)).size === tr.length, "trechos repetidos");
     expect(TIPOS.every((k) => tr.some((t) => t.tipo === k)), "faltou aspecto: " + tr.map((t) => t.tipo).join(","));
-    expect(tr.some((t) => t.texto === a.destaque), "a frase de destaque aprovada é uma das artes");
+    const peloAutor = tr.filter((t) => t.origem === "edicao" || t.origem === "autor").length >= 5; // autor definiu as 5
+    expect(peloAutor || tr.some((t) => t.texto === a.destaque), "a frase de destaque aprovada é uma das artes");
     const corpo = a.corpo.map(semAspas);
     for (const t of tr) {
       // Fidelidade: o trecho é a frase de destaque ou um parágrafo inteiro do corpo, letra por letra.
       // automático: parágrafo inteiro; edição: cada frase existe, letra por letra, no título/texto aprovado
+      // "autor": frase escrita pelo próprio autor para a arte; só com fonte registrada na curadoria
+      if (t.origem === "autor") { expect((STORIES.DC_STORIES_EDICAO[a.slug] || []).some((f) => f.doAutor && f.fonte && f.texto === t.texto), "texto do autor sem fonte: " + t.texto); continue; }
       expect(t.origem === "edicao" ? STORIES.dcTrechoFiel(a, t.texto) : (t.texto === a.destaque || corpo.includes(t.texto)), "trecho inventado/alterado: " + t.texto);
       expect(!/^## /.test(t.texto) && !/^(Bons ventos|Oliver Camacam)/.test(t.texto) && !/:$/.test(t.texto), "trecho impróprio: " + t.texto);
       expect(t.texto.length <= 280, "longo demais para a arte: " + t.texto.length);
@@ -248,7 +273,7 @@ test("Stories 2.0: troca editorial (campo stories) entra primeiro; trecho inexis
   expect(tr.length >= 5 && tr[0].texto === a.destaque);
   for (const x of lib.DC_ARTIGOS) for (const f of x.stories || STORIES.DC_STORIES_EDICAO[x.slug] || []) {
     const t = semAspas(typeof f === "string" ? f : f.texto);
-    expect(STORIES.dcTrechosStories(x).some((y) => y.texto === t && y.origem === "edicao"), "trecho fixado inválido em " + x.slug + ": " + t);
+    expect(STORIES.dcTrechosStories(x).some((y) => y.texto === t && (y.origem === "edicao" || (y.origem === "autor" && f.doAutor && f.fonte))), "trecho fixado inválido em " + x.slug + ": " + t);
   }
 });
 test("Stories 2.0: episódio novo ganha 5 artes sem configuração extra", () => {
