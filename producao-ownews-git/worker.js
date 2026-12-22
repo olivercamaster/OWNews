@@ -2,6 +2,7 @@
 import { futebolConfigurar, futebolResponder, futebolModuloHome } from './ao-vivo/futebol.js';
 import { dcStoryHtml } from './do-conves/stories.js';
 import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
+import DC_EP_RECOMECO from './do-conves/episodios/em-2019-eu-quis-abandonar-o-offshore.js';
 
 /* Script único, reaproveitado na Home e em paginaChrome. Consulta o DOM
    só dentro do callback assíncrono do fetch — evita depender da ordem
@@ -6481,7 +6482,8 @@ const DC_ARTIGOS = [
     "Oliver Camacam — Um simples OffshoreWorker."
   ]
   },
-  DC_EP_PROMOCAO // 22/12/2026 — texto integral em do-conves/episodios/ (worker no limite de tamanho)
+  DC_EP_PROMOCAO, // 22/12/2026 — textos integrais em do-conves/episodios/ (worker no limite de tamanho)
+  DC_EP_RECOMECO
 ];
 // Posicionamento editorial permanente da seção (aprovado pelo Oliver em 19/12; atualizado no Do Convés 2.0, 20/12/2026).
 // Fleet Deck Supervisor fica FORA até janeiro, por decisão do Oliver (docs/do-conves-fleet-deck-supervisor-janeiro.md).

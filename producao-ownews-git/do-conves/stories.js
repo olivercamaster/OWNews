@@ -14,6 +14,16 @@
  * letra por letra, no texto é ignorado — e o teste (tests/do_conves_test.js) acusa.
  */
 export const DC_STORIES_EDICAO = {
+  // 22/12/2026: as 5 artes definidas pelo autor para o episódio 07, nesta ordem. A arte 03 tem uma frase
+  // escrita pelo próprio autor para a arte (doAutor + fonte): não está no texto e por isso não é citação
+  // dele; a variação "E eu já não entregava…" é do Oliver, na missão de 22/12/2026.
+  'em-2019-eu-quis-abandonar-o-offshore': [
+    { tipo: 'provocacao', rotulo: 'A revelação', texto: 'Em 2019, eu quis abandonar o offshore.' },
+    { tipo: 'reflexao', rotulo: 'Vulnerabilidade', texto: 'Nem sempre fui o profissional que gostaria de ter sido. E nem sempre consegui entregar o meu melhor.' },
+    { tipo: 'impacto', rotulo: 'Identificação', texto: 'O salário me prendia. Os benefícios me prendiam. E eu já não entregava aquilo que sabia que podia entregar.', doAutor: true, fonte: 'Texto da arte escrito pelo autor (missão do episódio 07, 22/12/2026)' },
+    { tipo: 'aprendizado', rotulo: 'Transformação', texto: 'Minha mudança não começou com uma promoção.\nComeçou dentro de mim.' },
+    { tipo: 'experiencia', rotulo: 'Família', texto: 'Quero que minha esposa e minha filha olhem para mim e tenham orgulho do homem que têm dentro de casa.' }
+  ],
   // 22/12/2026: as 5 artes definidas pelo autor para o episódio, nesta ordem (cada frase existe no texto).
   'voce-quer-uma-promocao-ou-esta-preparado-para-ela': [
     { tipo: 'provocacao', rotulo: 'Provocação', texto: 'Você quer uma promoção ou está preparado para ela?' },
@@ -135,6 +145,7 @@ export function dcTrechosStories(a) {
     const texto = semAspas(typeof f === 'string' ? f : f && f.texto);
     const tipo = (f && f.tipo && DC_STORY_TIPOS[f.tipo]) ? f.tipo : ORDEM[usados.length % ORDEM.length];
     if (texto && dcTrechoFiel(a, texto)) pushar(tipo, texto, 'edicao', f && f.rotulo);
+    else if (texto && f && f.doAutor && f.fonte) pushar(tipo, texto, 'autor', f.rotulo); // escrito pelo autor para a arte
   }
   // Seleção completa da edição (5+ artes fixadas): vale a ordem que a edição definiu.
   if (usados.length >= DC_STORY_MIN && usados.length === fixados.length) return usados;
