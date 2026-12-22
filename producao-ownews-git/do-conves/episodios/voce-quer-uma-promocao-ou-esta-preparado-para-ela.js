@@ -11,7 +11,7 @@ export default {
   chamada: 'Nem todo profissional que deseja subir está preparado para o próximo nível.',
   metaDescricao: 'Oliver Camacam reflete sobre ambição, ego, humildade e maturidade para assumir novas responsabilidades na carreira offshore.',
   tags: ['Carreira offshore', 'Promoção', 'Liderança', 'Humildade', 'Maturidade profissional', 'Feedback'],
-  publicadoEm: '2026-12-22T18:00:00-03:00',
+  publicadoEm: '2026-12-22T17:45:00-03:00',
   destaque: 'Quem pede não tem direito de errar. Quem é convidado tem a sua segunda chance.',
   realces: [1, 43],
   links: [['/carreiras', 'Carreira Offshore'], ['/do-conves/sem-o-meu-time-eu-nao-sou-ninguem', 'Sem o meu time, eu não sou ninguém'], ['/do-conves', 'Todos os editoriais do Do Convés']],
