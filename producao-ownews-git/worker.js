@@ -1,5 +1,7 @@
 // Placares de futebol (serviço AO VIVO): módulo separado, ver ao-vivo/futebol.js.
 import { futebolConfigurar, futebolResponder, futebolModuloHome } from './ao-vivo/futebol.js';
+import { dcStoryHtml } from './do-conves/stories.js';
+import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
 
 /* Script único, reaproveitado na Home e em paginaChrome. Consulta o DOM
    só dentro do callback assíncrono do fetch — evita depender da ordem
@@ -6202,7 +6204,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    capa tipográfica com a frase de destaque — nunca foto de terceiros nem imagem
    que finja ser registro da trajetória do autor.
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = 'e0bbbf5de5'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = '1c4c9d7d61'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6478,7 +6480,8 @@ const DC_ARTIGOS = [
     "Bons ventos e águas tranquilas.",
     "Oliver Camacam — Um simples OffshoreWorker."
   ]
-  }
+  },
+  DC_EP_PROMOCAO // 22/12/2026 — texto integral em do-conves/episodios/ (worker no limite de tamanho)
 ];
 // Posicionamento editorial permanente da seção (aprovado pelo Oliver em 19/12; atualizado no Do Convés 2.0, 20/12/2026).
 // Fleet Deck Supervisor fica FORA até janeiro, por decisão do Oliver (docs/do-conves-fleet-deck-supervisor-janeiro.md).
@@ -6564,22 +6567,10 @@ function renderDoConvesIndex() {
       hasPart: dcOrdenados().map((a) => ({ '@type': 'Article', headline: a.titulo, url: 'https://ownews.com.br' + dcUrl(a), datePublished: a.publicadoEm, author: { '@type': 'Person', name: DC_AUTOR } })) }
   });
 }
-// "Compartilhar nos Stories" (21/12/2026): arte 9:16 gerada no navegador com a frase de destaque
-// cadastrada (sem hardcode por artigo). Lógica em public/js/do-conves-stories.js (asset, só nesta página).
-// Nasce hidden: o JS revela; sem JS não aparece nada quebrado.
-const DC_STORY_JS_VERSAO = '06c2c38e53'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
-function dcStoryBloco(a) {
-  return '<section class="dc-story" id="dcStory" hidden aria-label="Compartilhar nos Stories" data-frase="' + escaparHTML(a.destaque || a.titulo) +
-    '" data-url="https://ownews.com.br' + dcUrl(a) + '" data-autor="' + DC_AUTOR + '" data-slug="' + escaparHTML(a.slug) + '">' +
-    '<button type="button" class="dc-story-btn" aria-expanded="false" aria-controls="dcStoryPainel">Compartilhar nos Stories</button>' +
-    '<div class="dc-story-painel" id="dcStoryPainel" hidden>' +
-    '<img class="dc-story-prev" alt="Prévia da arte para Stories com a frase de destaque do editorial" width="1080" height="1920" hidden>' +
-    '<div class="dc-story-acoes"><button type="button" class="dc-story-pri" data-acao="share" hidden disabled>Compartilhar arte</button>' +
-    '<a class="dc-story-sec" data-acao="baixar" href="#" aria-disabled="true">Baixar arte</a>' +
-    '<button type="button" class="dc-story-sec" data-acao="copiar">Copiar link do artigo</button></div>' +
-    '<p class="dc-story-dica">Gerando a arte…</p><p class="dc-story-status" aria-live="polite"></p></div></section>' +
-    '<script src="/js/do-conves-stories.js?v=' + DC_STORY_JS_VERSAO + '" defer></script>';
-}
+// Stories 2.0 (21/12/2026): 5 artes 9:16 por episódio, trechos reais do texto (do-conves/stories.js;
+// a edição troca via campo `stories`), desenhadas no navegador (public/js/do-conves-stories.js).
+const DC_STORY_JS_VERSAO = '153f2ccd09'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
+function dcStoryBloco(a) { return dcStoryHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a), DC_AUTOR, DC_STORY_JS_VERSAO, dcOrdenados().reverse().indexOf(a) + 1); }
 function renderDoConvesArtigo(slug) {
   const a = DC_ARTIGOS.find((x) => x.slug === slug);
   if (!a) return null;
