@@ -119,3 +119,23 @@ export function dcNavCapitulos(a, artigos, h) {
     '<a class="dc-nav-todos" href="/do-conves">Ver todos os ' + artigos.length + ' capítulos</a></nav>';
 }
 
+/* Home (23/12/2026, adendo do Oliver): a seção Do Convés em cards — o capítulo principal com borda dourada fina
+ * e dois secundários com linha vertical dourada, cada um com fundo próprio e o número do capítulo em dourado.
+ * Mesmo formato (1 principal + 2 secundários), mesmos textos, mesma tipografia serifada, mesmas métricas.
+ * h = { esc, url, meta, chamada, capa, lema, script, max } (funções do worker, para não duplicar regra). */
+export function dcHomeHtml(artigos, h) {
+  const todos = artigos.slice().sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm));
+  const v = todos.slice(0, h.max);
+  if (!v.length) return '';
+  const num = dcNumeracao(artigos), p = v[0], sec = v.slice(1);
+  const rot = (a) => '<p class="dc-h-num">Capítulo ' + dcNum2(num[a.slug]) + '</p>';
+  const link = (a, txt, cls) => '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + h.url(a) + '" data-dc="' + a.chave + '">' + txt + '</a>';
+  const topo = '<div class="dc-top"><a class="dc-marca" href="/do-conves">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span><span class="dc-ass">' + h.esc(h.lema) + '</span></div>';
+  const principal = '<article class="dc-p dc-hcard"><a class="dc-p-capa" href="' + h.url(p) + '" data-dc="' + p.chave + '" tabindex="-1" aria-hidden="true">' + h.capa(p) + '</a>' +
+    '<div class="dc-p-txt">' + rot(p) + '<h2>' + link(p, h.esc(p.titulo)) + '</h2><p class="dc-fina">' + h.esc(h.chamada(p)) + '</p>' + h.meta(p) +
+    link(p, 'Ler editorial →', 'dc-ler') + '</div></article>';
+  const secundarios = sec.length ? '<div class="dc-sec">' + sec.map((a) => '<article class="dc-s dc-hcard">' + rot(a) + h.meta(a) + '<h3>' + link(a, h.esc(a.titulo)) + '</h3><p class="dc-fina">' + h.esc(h.chamada(a)) + '</p></article>').join('') + '</div>' : '';
+  return '<section class="dc-home dc-home2 dc-home3" id="do-conves" aria-label="Do Convés">' + topo +
+    '<div class="dc-grade' + (sec.length ? '' : ' dc-grade-1') + '">' + principal + secundarios + '</div>' +
+    '<a class="dc-todos" href="/do-conves" data-dc="todos">Explorar todos os capítulos →</a></section>' + h.script;
+}

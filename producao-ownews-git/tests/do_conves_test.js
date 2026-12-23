@@ -34,9 +34,9 @@ const DC_EPISODIOS = [...INDICE.matchAll(/from '\.\/([a-z0-9-]+\.js)'/g)].map((m
 const COMUNIDADE = require(path.join(RAIZ, "do-conves", "comunidade.js")); // Community 1.0 (ESM via require)
 const SCRIPTS = require(path.join(RAIZ, "do-conves", "scripts.js"));
 const COLECAO = require(path.join(RAIZ, "do-conves", "colecao.js")); // Identidade dos Capítulos 2.0
-const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EPISODIOS", "dcInteracaoHtml", "DC_ART_SCRIPT", "dcColecaoHtml", "dcCapituloRotulo", "dcNavCapitulos", "dcNumeracao", "dcOgImagem", "dcShareTopoHtml",
+const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EPISODIOS", "dcInteracaoHtml", "DC_ART_SCRIPT", "dcColecaoHtml", "dcCapituloRotulo", "dcNavCapitulos", "dcNumeracao", "dcOgImagem", "dcShareTopoHtml", "dcHomeHtml",
   MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura, dcOrdenados };")(
-  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, DC_EPISODIOS, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT, COLECAO.dcColecaoHtml, COLECAO.dcCapituloRotulo, COLECAO.dcNavCapitulos, COLECAO.dcNumeracao, COLECAO.dcOgImagem, COMUNIDADE.dcShareTopoHtml);
+  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, DC_EPISODIOS, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT, COLECAO.dcColecaoHtml, COLECAO.dcCapituloRotulo, COLECAO.dcNavCapitulos, COLECAO.dcNumeracao, COLECAO.dcOgImagem, COMUNIDADE.dcShareTopoHtml, COLECAO.dcHomeHtml);
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
 test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => {
@@ -71,17 +71,22 @@ test("primeiro editorial: título, assinatura, autor e aviso de opinião pessoal
 test("nenhum empregador é citado como responsável ou endossante", () => {
   expect(!/seadrill/i.test(MODULO));
 });
-test("Home (Do Convés 2.0): destaque principal + 2 secundários + 'Ver todos os editoriais'; sem placeholder", () => {
+test("Home: capítulo principal + 2 secundários em cards numerados + 'Explorar todos os capítulos'; sem placeholder", () => {
   expect(lib.DC_ARTIGOS.length >= 7, "os 7 capítulos publicados continuam no site (" + lib.DC_ARTIGOS.length + ")");
   const h = lib.blocoDoConvesHome();
   expect((h.match(/<article/g) || []).length === 3, "3 editoriais na Home");
   const [ult, s1, s2, ...resto] = lib.dcOrdenados();
-  const p = h.slice(h.indexOf('<article class="dc-p">'), h.indexOf('<div class="dc-sec">'));
+  const p = h.slice(h.indexOf('<article class="dc-p dc-hcard">'), h.indexOf('<div class="dc-sec">'));
   expect(p.includes(esc(ult.titulo)) && (!ult.chamada || p.includes(esc(ult.chamada))) && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal = capítulo mais recente");
   if (ult.slug === "em-2019-eu-quis-abandonar-o-offshore") expect(p.includes("Eu queria deixar o offshore, abrir uma cafeteria e recomeçar. Então, tudo deu errado."), "chamada do 07");
   const sec = h.slice(h.indexOf('<div class="dc-sec">'));
   expect(sec.indexOf(esc(s1.titulo)) > 0 && sec.indexOf(esc(s2.titulo)) > sec.indexOf(esc(s1.titulo)) && resto.every((x) => !h.includes(esc(x.titulo))), "secundários = os 2 seguintes; os demais fora");
-  expect(h.includes('Conteúdo autoral') && h.includes('<a class="dc-todos" href="/do-conves" data-dc="todos">Ver todos os editoriais →</a>'), "selo + CTA");
+  expect(h.includes('Conteúdo autoral') && h.includes('<a class="dc-todos" href="/do-conves" data-dc="todos">Explorar todos os capítulos →</a>'), "selo + CTA");
+  const nums = COLECAO.dcNumeracao(lib.DC_ARTIGOS);
+  expect(h.includes('<section class="dc-home dc-home2 dc-home3"') && (h.match(/class="dc-h-num"/g) || []).length === 3 && [ult, s1, s2].every((x) => h.includes('<p class="dc-h-num">Capítulo ' + String(nums[x.slug]).padStart(2, "0") + '</p>')), "cards numerados com o número permanente");
+  expect((h.match(/dc-hcard/g) || []).length === 3 && h.includes('<article class="dc-p dc-hcard">') && (h.match(/<article class="dc-s dc-hcard">/g) || []).length === 2, "1 principal + 2 secundários em cards");
+  const css = fs.readFileSync(path.join(RAIZ, "public", "css", "do-conves.css"), "utf8");
+  expect(css.includes("--dc-ouro:#C8A66A;--dc-ouro-claro:#D5B77D") && css.includes(".dc-home3 .dc-p{gap:0;padding:14px 14px 22px;border:1px solid var(--dc-ouro)}") && css.includes("border-left:2px solid var(--dc-ouro)"), "borda dourada no principal e linha vertical nos secundários");
   expect([ult, s1, s2].every((x) => h.includes('data-dc="' + x.chave + '"')) && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
   expect(!/lorem|em breve|placeholder|carousel|carrossel|swiper/i.test(h));
   expect(!/<img/.test(h), "sem foto enquanto não houver foto real autorizada");
@@ -94,7 +99,7 @@ test("Home com 1 editorial só: sem secundários; um mais novo vira o destaque",
     expect((h.match(/<article/g) || []).length === 1 && !h.includes('class="dc-sec"') && h.includes("dc-grade-1"), "1 editorial");
     lib.DC_ARTIGOS.push(Object.assign({}, orig[0], { slug: "teste-1", chave: "teste", titulo: "Teste 1", publicadoEm: "2027-01-01T07:00:00-03:00" }));
     h = lib.blocoDoConvesHome();
-    expect(h.indexOf("Teste 1") < h.indexOf('class="dc-sec"') && h.includes("Ver todos os editoriais"), "mais novo no destaque");
+    expect(h.indexOf("Teste 1") < h.indexOf('class="dc-sec"') && h.includes("Explorar todos os capítulos"), "mais novo no destaque");
   } finally { lib.DC_ARTIGOS.length = 0; orig.forEach((x) => lib.DC_ARTIGOS.push(x)); }
 });
 // Textos integrais aprovados pelo Oliver (19/12/2026): qualquer alteração de uma vírgula quebra a soma.

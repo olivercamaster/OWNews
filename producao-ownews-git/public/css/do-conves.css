@@ -296,3 +296,24 @@ a.dc-nav-cap:hover .dc-nav-tit{text-decoration:underline;text-decoration-color:v
 /* A barra genérica "Compartilhar / Instagram" do portal sai dos capítulos enquanto o bloco próprio estiver ativo
    (com JS). Sem JS o bloco próprio não aparece e a barra genérica continua. */
 .hub-main:has(.dc-interacao:not([hidden]))>.compartilhar-bloco{display:none}
+/* ===== Home: seção Do Convés em cards (23/12/2026). Só esta seção; nada mais da Home muda. ===== */
+.dc-home3{--dc-ouro:#C8A66A;--dc-ouro-claro:#D5B77D;--dc-ouro-txt:#D5B77D}
+html[data-theme="light"] .dc-home3{--dc-ouro-txt:#8A6A30} /* tom do mesmo dourado com contraste AA para texto pequeno no fundo claro */
+.dc-home3 .dc-grade{gap:16px}
+.dc-home3 .dc-hcard{background:var(--dc-card);border-radius:14px}
+.dc-home3 .dc-p{gap:0;padding:14px 14px 22px;border:1px solid var(--dc-ouro)}
+.dc-home3 .dc-p-txt{padding:18px 8px 0}
+.dc-home3 .dc-p h2{margin-top:6px}
+.dc-home3 .dc-sec{gap:14px}
+.dc-home3 .dc-s{padding:18px 20px 20px 22px;border:0;border-left:2px solid var(--dc-ouro);border-radius:0 14px 14px 0}
+.dc-home3 .dc-h-num{margin:0;font:800 12px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--dc-ouro-txt)}
+.dc-home3 .dc-s .dc-h-num{margin-bottom:6px}
+.dc-home3 .dc-s h3{margin-top:8px}
+.dc-home3 .dc-todos{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;color:var(--dc-ouro-txt)}
+.dc-home3 .dc-todos:hover{color:var(--white)}
+@media(min-width:560px){.dc-home3 .dc-p{padding:16px 16px 26px}.dc-home3 .dc-p-txt{padding:20px 14px 0}}
+@media(min-width:900px){
+  .dc-home3 .dc-grade{gap:0 22px}
+  .dc-home3 .dc-sec{padding-left:0;border-left:0}
+  .dc-home3 .dc-s:first-child{padding-top:18px;border-left:2px solid var(--dc-ouro)}
+}
