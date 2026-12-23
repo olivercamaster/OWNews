@@ -28,6 +28,12 @@ export const DC_CATEGORIAS = {
   'em-2019-eu-quis-abandonar-o-offshore': 'Trajetória'
 };
 export const DC_COLECAO_JS_VERSAO = '34bbc2dcf6'; // sha256(public/js/do-conves-colecao.js)[0:10] — o teste confere
+// Imagem de apresentação (Open Graph, 1200×630) de cada capítulo numerado: tipográfica (título aprovado,
+// número, autor — sem foto e sem IA), gerada por tests/gerar_og_do_conves.js em public/img/do-conves/og/.
+// É o que aparece na prévia do link no WhatsApp, Telegram, Facebook e LinkedIn. O teste exige o arquivo de
+// todo capítulo de DC_CAPITULOS. Mudou a arte? Suba DC_OG_VERSAO (as redes guardam a prévia pela URL).
+export const DC_OG_VERSAO = '1';
+export const dcOgImagem = (slug) => (DC_CAPITULOS[slug] ? 'https://ownews.com.br/img/do-conves/og/' + slug + '.jpg?v=' + DC_OG_VERSAO : null);
 export const DC_NOVO_DIAS = 7; // "Novo capítulo" por 7 dias; depois, "Último capítulo"
 
 const cron = (a, b) => a.publicadoEm.localeCompare(b.publicadoEm) || a.slug.localeCompare(b.slug);

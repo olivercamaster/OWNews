@@ -15,7 +15,7 @@ import { DC_FLAGS_PADRAO } from './comunidade-do.js';
 
 const SUPA = 'https://awyowuhwkqfyhwgdpepp.supabase.co';
 const SUPA_KEY = 'sb_publishable_9cRatirjls8SQIoHdTUkLQ_8jt6psGt';
-export const DC_COM_JS_VERSAO = 'c6b7b3e30a'; // sha256(public/js/do-conves-comunidade.js)[0:10] — o teste confere
+export const DC_COM_JS_VERSAO = '891b80ec22'; // sha256(public/js/do-conves-comunidade.js)[0:10] — o teste confere
 export const DC_MET_JS_VERSAO = '467f96ccd5'; // sha256(public/js/do-conves-metricas.js)[0:10] — o teste confere
 export const DC_CC_JS_VERSAO = '162c98577b';   // sha256(public/js/cc-do-conves.js)[0:10] — o teste confere
 export const DC_TEXTO_MAX = 1500, DC_TEXTO_MIN = 3, DC_NOME_MAX = 40;
@@ -63,24 +63,38 @@ export function dcPergunta(a) {
 const ICO = {
   coracao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.5 8 3.6 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.9 1.4-1.8 2.9-2.9 4.9-2.9 3.5 0 5.6 3.5 4.4 6.8-1.8 4.8-9.3 9.2-9.3 9.2z"/></svg>',
   balao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>',
-  enviar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',
-  stories: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="12" r="3"/></svg>'
+  enviar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>'
 };
+/* Compartilhar (23/12/2026, feedback de leitor: "só vem pedaços pequenos"). Duas opções, com nomes distintos:
+ * 1) "Compartilhar história completa" = a URL canônica do capítulo (título, resumo e imagem de apresentação via Open Graph);
+ * 2) "Compartilhar trechos nos Stories" = as 5 artes (galeria do stories.js), que são TRECHOS.
+ * A história completa aparece no início e no fim do capítulo; os canais ficam à vista no fim. */
+const CANAIS = [['whatsapp', 'WhatsApp'], ['telegram', 'Telegram'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn']];
+function dcCanaisHtml(id, oculto) {
+  return '<div class="dc-share" id="' + id + '"' + (oculto ? ' hidden' : '') + '>' +
+    CANAIS.map((c) => '<a class="dc-share-op" data-canal="' + c[0] + '" href="#" target="_blank" rel="noopener">' + c[1] + '</a>').join('') +
+    '<button type="button" class="dc-share-op" data-canal="copiar">Copiar link</button>' +
+    '<p class="dc-share-status" aria-live="polite"></p></div>';
+}
+/* Topo do capítulo (logo abaixo de autor/data): visível já no HTML para não empurrar o texto depois. */
+export function dcShareTopoHtml() {
+  return '<div class="dc-share-topo" id="dcShareTopo">' +
+    '<button type="button" class="dc-bt-topo" data-acao="compartilhar-topo" aria-expanded="false" aria-controls="dcShareTopoCanais">' + ICO.enviar + '<span>Compartilhar história completa</span></button>' +
+    '<a class="dc-ir-stories" href="#dcStory" data-acao="stories">ou trechos nos Stories</a>' +
+    dcCanaisHtml('dcShareTopoCanais', true) + '</div>';
+}
 export function dcInteracaoHtml(a, esc, urlCanonica) {
   const t = esc(a.titulo), u = esc(urlCanonica);
-  const canais = [['whatsapp', 'WhatsApp'], ['telegram', 'Telegram'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn']];
-  return '<section class="dc-interacao" id="dcInteracao" hidden aria-label="Interagir com o episódio" data-ep="' + esc(a.slug) + '" data-url="' + u + '" data-titulo="' + t + '">' +
+  return '<section class="dc-interacao" id="dcInteracao" hidden aria-label="Interagir com o capítulo" data-ep="' + esc(a.slug) + '" data-url="' + u + '" data-titulo="' + t + '">' +
+    '<div class="dc-share-completo">' +
+    '<h2 class="dc-share-tit">Compartilhar a história completa</h2>' +
+    '<p class="dc-share-sub">Envia o link do capítulo inteiro, com título, resumo e imagem de apresentação.</p>' +
+    '<button type="button" class="dc-bt-primario dc-bt-completo" data-acao="compartilhar" aria-controls="dcShare">' + ICO.enviar + '<span>Compartilhar história completa</span></button>' +
+    dcCanaisHtml('dcShare', false) + '</div>' +
     '<div class="dc-barra">' +
     '<button type="button" class="dc-bt dc-curtir" data-acao="curtir" aria-pressed="false" hidden>' + ICO.coracao + '<span class="dc-n" data-n="curtidas">Curtir</span></button>' +
     '<a class="dc-bt dc-ir-conversa" href="#conversa" data-acao="conversa" hidden>' + ICO.balao + '<span class="dc-n" data-n="comentarios">Comentar</span></a>' +
-    '<button type="button" class="dc-bt" data-acao="compartilhar" aria-expanded="false" aria-controls="dcShare">' + ICO.enviar + '<span>Compartilhar</span></button>' +
-    '<button type="button" class="dc-bt dc-bt-stories" data-acao="stories" aria-label="Compartilhar nos Stories" title="Compartilhar nos Stories">' + ICO.stories + '<span>Stories</span></button>' +
     '</div>' +
-    '<div class="dc-share" id="dcShare" hidden>' +
-    canais.map((c) => '<a class="dc-share-op" data-canal="' + c[0] + '" href="#" target="_blank" rel="noopener">' + c[1] + '</a>').join('') +
-    '<button type="button" class="dc-share-op" data-canal="copiar">Copiar link</button>' +
-    '<button type="button" class="dc-share-op" data-canal="nativo" hidden>Mais opções…</button>' +
-    '<p class="dc-share-status" aria-live="polite"></p></div>' +
     '</section>' +
     '<section class="dc-conversa" id="conversa" hidden aria-labelledby="dcConversaTit" data-ep="' + esc(a.slug) + '">' +
     '<h2 id="dcConversaTit">Conversa de Convés</h2><p class="dc-conversa-sub">Quem vive o offshore também tem voz.</p>' +

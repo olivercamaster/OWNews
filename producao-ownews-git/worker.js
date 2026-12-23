@@ -6,10 +6,10 @@ import { triagemEditorial } from './acervo/triagem.js';
 import { dcStoryHtml } from './do-conves/stories.js';
 import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
 import DC_EP_RECOMECO from './do-conves/episodios/em-2019-eu-quis-abandonar-o-offshore.js';
-import { dcInteracaoHtml, dcRotaPublica, dcRotaAdmin, dcExcluirConta, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
+import { dcInteracaoHtml, dcShareTopoHtml, dcRotaPublica, dcRotaAdmin, dcExcluirConta, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
 import { dcConsolidar, dcIntelRota } from './do-conves/inteligencia.js';
 import { DC_ART_SCRIPT } from './do-conves/scripts.js';
-import { dcColecaoHtml, dcCapituloRotulo, dcNavCapitulos, dcNumeracao } from './do-conves/colecao.js';
+import { dcColecaoHtml, dcCapituloRotulo, dcNavCapitulos, dcNumeracao, dcOgImagem } from './do-conves/colecao.js';
 export { DoConvesComunidade } from './do-conves/comunidade-do.js';
 
 /* Script único, reaproveitado na Home e em paginaChrome. Consulta o DOM
@@ -6252,7 +6252,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    capa tipográfica com a frase de destaque — nunca foto de terceiros nem imagem
    que finja ser registro da trajetória do autor.
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = 'b2c6a88a9d'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = 'b968e01c6e'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6611,7 +6611,7 @@ function renderDoConvesIndex(ordem) {
 }
 // Stories 2.0 (21/12/2026): 5 artes 9:16 por episódio, trechos reais do texto (do-conves/stories.js;
 // a edição troca via campo `stories`), desenhadas no navegador (public/js/do-conves-stories.js).
-const DC_STORY_JS_VERSAO = '9d271bdec9'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
+const DC_STORY_JS_VERSAO = '0ae752b402'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
 function dcStoryBloco(a) { return dcStoryHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a), DC_AUTOR, DC_STORY_JS_VERSAO, dcNumeracao(DC_ARTIGOS)[a.slug]); }
 function renderDoConvesArtigo(slug) {
   const a = DC_ARTIGOS.find((x) => x.slug === slug);
@@ -6626,10 +6626,10 @@ function renderDoConvesArtigo(slug) {
     (a.destaque && a.destaqueApos === i ? citacao : '')).join('');
   const outros = dcOrdenados().filter((x) => x.slug !== a.slug).slice(0, 3);
   const descricao = a.metaDescricao || a.linhaFina;
-  const imagem = a.capa && a.capa.src ? 'https://ownews.com.br' + a.capa.src : OG_IMAGEM_PADRAO;
+  const imagem = a.capa && a.capa.src ? 'https://ownews.com.br' + a.capa.src : dcOgImagem(a.slug) || OG_IMAGEM_PADRAO;
   const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés', href: '/do-conves' }, { nome: a.titulo }]) +
     '<article class="dc-art"><div class="dc-cab"><a class="dc-eyebrow" href="/do-conves" style="text-decoration:none">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span>' + dcCapituloRotulo(a, DC_ARTIGOS, escaparHTML) + '<h1>' + escaparHTML(a.titulo) + '</h1>' +
-    '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p>' + dcMeta(a) + '</div>' +
+    '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p>' + dcMeta(a) + dcShareTopoHtml() + '</div>' +
     // No artigo a capa traz a chamada (a frase de destaque já aparece no corpo, logo abaixo).
     dcCapa(a, 'dc-capa-art', dcChamada(a)) +
     '<div class="dc-corpo">' + texto + '</div>' +

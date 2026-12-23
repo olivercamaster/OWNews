@@ -104,20 +104,21 @@ function parecido(x, y) {
  * escaparHTML, a URL absoluta, o autor e a versão do JS (assim o worker.js não cresce). */
 export function dcStoryHtml(a, esc, url, autor, versao, num) {
   const trechos = dcTrechosStories(a).map((t) => [t.tipo, t.rotulo, t.texto]);
-  return '<section class="dc-story" id="dcStory" hidden aria-label="Compartilhar nos Stories" data-frase="' + esc(a.destaque || a.titulo) +
+  return '<section class="dc-story" id="dcStory" hidden aria-label="Compartilhar trechos nos Stories" data-frase="' + esc(a.destaque || a.titulo) +
     '" data-url="' + url + '" data-autor="' + autor + '" data-slug="' + esc(a.slug) + '" data-titulo="' + esc(a.titulo) +
     (num ? '" data-episodio="' + String(num).padStart(2, '0') : '') + '" data-trechos="' + esc(JSON.stringify(trechos)) + '">' +
-    '<button type="button" class="dc-story-btn" aria-expanded="false" aria-controls="dcStoryPainel">Compartilhar nos Stories</button>' +
+    '<button type="button" class="dc-story-btn" aria-expanded="false" aria-controls="dcStoryPainel">Compartilhar trechos nos Stories</button>' +
     '<div class="dc-story-painel" id="dcStoryPainel" hidden>' +
-    '<p class="dc-story-intro">' + trechos.length + ' artes com trechos reais deste episódio. Escolha uma, compartilhe ou baixe.</p>' +
+    '<p class="dc-story-intro">' + trechos.length + ' artes com <b>trechos</b> reais deste capítulo, feitas para os Stories. Escolha uma, compartilhe ou baixe.</p>' +
+    '<p class="dc-story-completo">Quer enviar a história inteira? <a href="#dcShare" data-dc-completo>Compartilhar história completa</a></p>' +
     '<div class="dc-story-galeria"><button type="button" class="dc-story-nav" data-acao="ant" aria-label="Arte anterior">‹</button>' +
-    '<div class="dc-story-trilho" tabindex="0" role="group" aria-label="Artes para Stories"></div>' +
+    '<div class="dc-story-trilho" tabindex="0" role="group" aria-label="Artes com trechos para Stories"></div>' +
     '<button type="button" class="dc-story-nav" data-acao="prox" aria-label="Próxima arte">›</button></div>' +
     '<p class="dc-story-legenda" aria-live="polite"></p>' +
     '<div class="dc-story-acoes"><button type="button" class="dc-story-pri" data-acao="share" hidden disabled>Compartilhar esta arte</button>' +
     '<a class="dc-story-sec" data-acao="baixar" href="#" aria-disabled="true">Baixar PNG</a>' +
     '<button type="button" class="dc-story-sec" data-acao="zip" disabled>Baixar todas (ZIP)</button>' +
-    '<button type="button" class="dc-story-sec" data-acao="copiar">Copiar link do episódio</button></div>' +
+    '<button type="button" class="dc-story-sec" data-acao="copiar">Copiar link do capítulo</button></div>' +
     '<p class="dc-story-dica">Gerando as artes…</p><p class="dc-story-status" aria-live="polite"></p></div></section>' +
     '<script src="/js/do-conves-stories.js?v=' + versao + '" defer></script>';
 }
