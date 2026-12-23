@@ -102,6 +102,12 @@ export class DoConvesComunidade {
     const flags = this.flags();
 
     /* ---------- leitura pública ---------- */
+    if (p === '/resumo') { // coleção /do-conves: os MESMOS contadores do /estado, de todos os episódios, numa leitura
+      const curtidas = {}, comentarios = {};
+      if (flags.curtidas) for (const r of this.all('SELECT ep, COUNT(*) c FROM curtidas GROUP BY ep')) curtidas[r.ep] = r.c;
+      if (flags.comentarios) for (const r of this.all("SELECT ep, COUNT(*) c FROM comentarios WHERE status = 'aprovado' GROUP BY ep")) comentarios[r.ep] = r.c;
+      return j({ curtidas, comentarios, flags: { curtidas: flags.curtidas, comentarios: flags.comentarios } });
+    }
     if (p === '/estado') { // contadores reais do episódio + flags
       const ep = q('ep'), chaves = [q('u') ? 'u:' + q('u') : '', q('s') ? 's:' + q('s') : ''].filter(Boolean);
       const curtidas = this.one('SELECT COUNT(*) c FROM curtidas WHERE ep = ?', ep).c;

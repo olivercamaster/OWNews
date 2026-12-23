@@ -216,3 +216,60 @@ html[data-theme="light"]{--dc-cobre:#8a5e2c;--dc-ardosia:#4d6678;--dc-leitura:#1
 .dc-regras a{color:var(--cyan-dim)}
 @media (max-width:420px){.dc-bt{padding:0 11px;font-size:13.5px}.dc-bt-stories span{display:none}.dc-bt-stories{padding:0 12px}}
 .dc-interacao+.dc-conversa{border-top:0;margin-top:18px;padding-top:4px}
+/* Identidade dos Capítulos 2.0 (23/12/2026): a coleção como livro em crescimento. Cards independentes,
+   numeração permanente como marca-d'água discreta; sem sombra, brilho ou imagem genérica. */
+:root{--dc-card:rgba(9,22,35,.78);--dc-card-dest:rgba(12,30,47,.88);--dc-card-borda:rgba(216,180,106,.16);--dc-num:rgba(216,180,106,.085)}
+html[data-theme="light"]{--dc-card:rgba(255,255,255,.86);--dc-card-dest:#fff;--dc-card-borda:rgba(138,94,44,.22);--dc-num:rgba(138,94,44,.09)}
+.dc-colecao-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 18px;margin:26px 0 14px}
+.dc-colecao-total{margin:0;font-family:var(--ui);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.dc-colecao-total b{font-family:var(--editorial);font-size:20px;font-weight:700;color:var(--dc-cobre);margin-right:2px}
+.dc-colecao-ordem{display:flex;gap:4px;font-family:var(--ui);font-size:13px;font-weight:600}
+.dc-colecao-ordem a,.dc-colecao-ordem span{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid transparent;color:var(--muted);text-decoration:none}
+.dc-colecao-ordem span{border-color:var(--dc-card-borda);color:var(--white)}
+.dc-colecao-ordem a:hover{color:var(--white)}
+.dc-colecao{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.dc-cap{position:relative;overflow:hidden;padding:24px 22px 18px;background:var(--dc-card);border:1px solid var(--dc-card-borda);border-radius:14px}
+.dc-cap:before{content:"";position:absolute;left:22px;top:0;width:44px;height:2px;background:var(--dc-cobre);opacity:.75}
+.dc-cap-marca{position:absolute;right:-6px;top:-22px;font-family:var(--editorial);font-weight:700;font-size:clamp(120px,30vw,176px);line-height:1;letter-spacing:-.04em;color:var(--dc-num);pointer-events:none;user-select:none}
+.dc-cap>*:not(.dc-cap-marca){position:relative}
+.dc-cap-id{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;font-family:var(--ui);font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.dc-cap-num{color:var(--dc-cobre)}
+.dc-cap-cat{color:var(--dc-ardosia);letter-spacing:.12em}
+.dc-cap-cat:before{content:"";display:inline-block;width:4px;height:4px;margin:0 10px 2px 0;border-radius:50%;background:var(--dc-ardosia);vertical-align:middle;opacity:.7}
+.dc-cap-selo{padding:3px 9px;border:1px solid var(--dc-cobre);border-radius:999px;color:var(--dc-cobre);font-size:10.5px;letter-spacing:.14em}
+.dc-cap h2{font-family:var(--editorial);font-weight:700;font-size:clamp(25px,6.4vw,32px);line-height:1.14;letter-spacing:-.012em;margin:12px 0 0;max-width:34rem;text-wrap:balance}
+.dc-cap h2 a{color:var(--white);text-decoration:none}
+.dc-cap h2 a:hover{text-decoration:underline;text-decoration-color:var(--dc-cobre);text-underline-offset:5px}
+.dc-cap .dc-fina{font-size:16.5px;margin-top:10px;max-width:38rem}
+.dc-cap .dc-meta{margin-top:14px}
+.dc-cap-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.dc-cap-ler{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--cyan);border-radius:10px;font-family:var(--ui);font-weight:800;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-dim);text-decoration:none}
+.dc-cap-ler:after{content:"→";margin-left:10px;letter-spacing:0}
+.dc-cap-ler:hover{background:var(--cyan);color:#fff}
+.dc-cap-sociais{display:flex;align-items:center;gap:4px}
+.dc-cap-cont,.dc-cap-share{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;justify-content:center;padding:0 10px;border:0;border-radius:10px;background:none;font-family:var(--ui);font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none;cursor:pointer}
+.dc-cap-cont:hover,.dc-cap-share:hover{color:var(--white)}
+.dc-cap-cont[hidden]{display:none}
+.dc-cap-destaque{padding:30px 24px 20px;background:var(--dc-card-dest);border-color:rgba(216,180,106,.34)}
+html[data-theme="light"] .dc-cap-destaque{border-color:rgba(138,94,44,.38)}
+.dc-cap-destaque h2{font-size:clamp(30px,8vw,44px);line-height:1.06}
+.dc-cap-destaque .dc-fina{font-size:18px}
+.dc-cap-destaque .dc-cap-marca{font-size:clamp(150px,40vw,240px);top:-30px}
+.dc-cap-destaque .dc-cap-ler{background:var(--cyan);color:#fff}
+.dc-colecao-status{min-height:1.4em;margin:8px 0 0;font-family:var(--ui);font-size:13px;color:var(--cyan-dim)}
+@media(min-width:760px){.dc-cap{padding:30px 32px 22px}.dc-cap:before{left:32px}.dc-cap-destaque{padding:38px 36px 24px}}
+@media(max-width:419px){.dc-cap-share span{display:none}.dc-cap{padding:22px 18px 16px}.dc-cap:before{left:18px}}
+/* dentro do editorial */
+.dc-cap-id-art{margin:14px 0 0}
+.dc-nav-caps{display:grid;gap:12px;margin:34px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+.dc-nav-cap{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--dc-card-borda);border-radius:12px;background:var(--dc-card);text-decoration:none}
+.dc-nav-rot{font-family:var(--ui);font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--dc-cobre)}
+.dc-nav-tit{font-family:var(--editorial);font-size:19px;font-weight:700;line-height:1.25;color:var(--white)}
+a.dc-nav-cap:hover .dc-nav-tit{text-decoration:underline;text-decoration-color:var(--dc-cobre);text-underline-offset:4px}
+.dc-nav-vazio{opacity:.7}
+.dc-nav-vazio .dc-nav-tit{font-family:var(--ui);font-size:14px;font-weight:500;color:var(--muted)}
+.dc-nav-prox{text-align:right}
+.dc-nav-todos{justify-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-family:var(--ui);font-weight:800;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-dim);text-decoration:none}
+@media(min-width:640px){.dc-nav-caps{grid-template-columns:1fr 1fr}.dc-nav-todos{grid-column:1/-1}}
+@media(max-width:639px){.dc-nav-prox{text-align:left}}
+@media(max-width:559px){.dc-cap-marca{font-size:96px;top:auto;bottom:62px;right:-4px}.dc-cap-destaque .dc-cap-marca{font-size:138px;top:auto;bottom:66px}}

@@ -36,9 +36,10 @@ try { EP_RECOMECO = require(EP7_ARQ).default; }
 catch (e) { EP_RECOMECO = new Function("return " + fs.readFileSync(EP7_ARQ, "utf8").replace(/^[\s\S]*?export default /, "").replace(/;\s*$/, ""))(); }
 const COMUNIDADE = require(path.join(RAIZ, "do-conves", "comunidade.js")); // Community 1.0 (ESM via require)
 const SCRIPTS = require(path.join(RAIZ, "do-conves", "scripts.js"));
-const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO", "dcInteracaoHtml", "DC_ART_SCRIPT",
+const COLECAO = require(path.join(RAIZ, "do-conves", "colecao.js")); // Identidade dos Capítulos 2.0
+const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO", "dcInteracaoHtml", "DC_ART_SCRIPT", "dcColecaoHtml", "dcCapituloRotulo", "dcNavCapitulos", "dcNumeracao",
   MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura, dcOrdenados };")(
-  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT);
+  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT, COLECAO.dcColecaoHtml, COLECAO.dcCapituloRotulo, COLECAO.dcNavCapitulos, COLECAO.dcNumeracao);
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
 test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => {
@@ -120,7 +121,7 @@ for (const [slug, ap] of Object.entries(TEXTOS_APROVADOS)) {
     expect((html.match(/class="dc-destaque"/g) || []).length === 1, "destaque uma vez só");
     expect(html.includes('"u":"/do-conves/' + slug + '"') && html.includes('"tipo":"article"') && html.includes('og-ownews.jpg'), "canonical / og");
     expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"' + ap.data) && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified"), "JSON-LD");
-    expect(html.includes("Mais do Convés") && html.includes('<a class="dc-voltar" href="/do-conves">← Voltar ao Do Convés</a>'), "navegação da seção");
+    expect(html.includes("Mais do Convés") && html.includes('<nav class="dc-nav-caps"') && html.includes('<a class="dc-nav-todos" href="/do-conves">'), "navegação da seção");
     expect(html.includes('"dc_leitura_"') && html.includes('"dc_compartilhar_"') && html.includes('"dc_outro_editorial_"'), "métricas de leitura/compartilhamento");
   });
 }
@@ -145,7 +146,7 @@ test("intertítulos do próprio texto viram <h2>, sem o marcador", () => {
 });
 test("/do-conves: 7 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
   const html = lib.renderDoConvesIndex();
-  expect((html.match(/class="dc-ler"/g) || []).length === 7 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
+  expect((html.match(/class="dc-cap-ler"/g) || []).length === 7 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
   expect(lib.DC_POSICIONAMENTO.every((t) => html.includes(esc(t))) && html.includes(lib.DC_LEMA) && !/fleet deck/i.test(html), "sem Fleet Deck Supervisor (Oliver assume em janeiro)");
   expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 7);
 });
@@ -170,7 +171,7 @@ test("Seu amigo de embarque (21/12): texto integral, cabeçalho, realces, link, 
   for (const t of ["Quando a confiança se torna uma fragilidade", "Amizade não pode estar acima da justiça", "Empatia com equilíbrio", "Seu amigo está preparado para receber um não?", "A vida é feita de escolhas"]) expect(html.includes("<h2>" + esc(t) + "</h2>"), t);
   expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"') && html.includes('og-ownews.jpg'), "canonical / og / description");
   expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"2026-12-21') && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified") && html.includes('"keywords":"Liderança, Amizade, Ética, Carreira, Relações interpessoais no offshore"'), "JSON-LD");
-  expect((html.match(/data-dc="/g) || []).length === 3 && html.includes("Você tem psicológico") && html.includes('<a class="dc-voltar" href="/do-conves">'), "links para editoriais anteriores");
+  expect((html.match(/data-dc="/g) || []).length === 3 && html.includes("Você tem psicológico") && html.includes('<a class="dc-nav-todos" href="/do-conves">'), "links para editoriais anteriores");
   expect(!/(?<!“)Seu amigo de embarque é realmente seu amigo\?<\/p>/.test(html) && !html.includes("Por Oliver Camacam | Do Convés"), "cabeçalho não duplicado no corpo");
 });
 test("Você quer uma promoção (22/12): texto integral, cabeçalho, realces, Home, SEO e JSON-LD", () => {
@@ -283,6 +284,82 @@ test("Stories 2.0: episódio novo ganha 5 artes sem configuração extra", () =>
     "Aprendi com os bons exemplos e também com os maus exemplos de liderança.", "O respeito é o que sustenta uma equipe em quatorze dias de embarque.", "Você já parou para pensar no que deixa para quem chega depois?", "Bons ventos e águas tranquilas."];
   const tr = STORIES.dcTrechosStories({ slug: "x", titulo: "X", destaque: "Ninguém trabalha sozinho no mar.", corpo });
   expect(tr.length >= 5 && TIPOS.every((k) => tr.some((t) => t.tipo === k)), tr.map((t) => t.tipo).join(","));
+});
+
+// ===== Identidade dos Capítulos 2.0 (23/12/2026) =====
+const ESPERADO = { "o-offshore-nao-e-um-morango": 1, "o-offshore-que-construimos-para-as-proximas-geracoes": 2, "sem-o-meu-time-eu-nao-sou-ninguem": 3,
+  "voce-tem-psicologico-para-trabalhar-offshore": 4, "seu-amigo-de-embarque-e-realmente-seu-amigo": 5, "voce-quer-uma-promocao-ou-esta-preparado-para-ela": 6, "em-2019-eu-quis-abandonar-o-offshore": 7 };
+test("capítulos: numeração permanente = ordem cronológica original, sem buracos nem repetição", () => {
+  const num = COLECAO.dcNumeracao(lib.DC_ARTIGOS);
+  for (const [slug, n] of Object.entries(ESPERADO)) expect(num[slug] === n, slug + " = " + num[slug] + " (esperado " + n + ")");
+  const ns = Object.values(num).sort((x, y) => x - y);
+  expect(ns.every((n, i) => n === i + 1), "1..N contínuo: " + ns);
+  const cron = lib.DC_ARTIGOS.slice().sort((a, b) => a.publicadoEm.localeCompare(b.publicadoEm)).map((a) => num[a.slug]);
+  expect(cron.every((n, i) => n === i + 1), "segue a data de publicação: " + cron);
+});
+test("capítulos: todo episódio publicado tem número fixo e categoria registrados (não depende de cálculo)", () => {
+  for (const a of lib.DC_ARTIGOS) {
+    expect(COLECAO.DC_CAPITULOS[a.slug], "sem número fixo em do-conves/colecao.js: " + a.slug);
+    expect(COLECAO.DC_CATEGORIAS[a.slug], "sem categoria: " + a.slug);
+  }
+  expect(new Set(Object.values(COLECAO.DC_CAPITULOS)).size === Object.keys(COLECAO.DC_CAPITULOS).length, "número repetido");
+});
+test("capítulos: novo episódio recebe o próximo número sozinho; data retroativa não renumera os antigos", () => {
+  const novo = { slug: "capitulo-futuro", titulo: "X", publicadoEm: "2027-01-10T08:00:00-03:00" };
+  const antigo = { slug: "data-retroativa", titulo: "Y", publicadoEm: "2026-01-01T08:00:00-03:00" };
+  const num = COLECAO.dcNumeracao(lib.DC_ARTIGOS.concat([novo, antigo]));
+  expect(num["capitulo-futuro"] === 9 && num["data-retroativa"] === 8, JSON.stringify(num));
+  for (const [slug, n] of Object.entries(ESPERADO)) expect(num[slug] === n, "renumerou " + slug);
+});
+test("/do-conves: 7 cards numerados, total real, ordem padrão do mais recente e destaque no 1º", () => {
+  const html = lib.renderDoConvesIndex();
+  const nums = [...html.matchAll(/<li class="dc-cap[^"]*" data-ep="[^"]+" data-n="(\d+)"/g)].map((m) => m[1]);
+  expect(nums.join(",") === "07,06,05,04,03,02,01", "ordem: " + nums);
+  expect(html.includes("<b>7</b> capítulos publicados"), "total real no cabeçalho");
+  expect((html.match(/dc-cap-destaque/g) || []).length === 1 && /<li class="dc-cap dc-cap-destaque" data-ep="em-2019-eu-quis-abandonar-o-offshore"/.test(html), "destaque só no mais recente");
+  expect((html.match(/class="dc-cap-selo"/g) || []).length === 1, "selo só no mais recente");
+  expect((html.match(/<span class="dc-cap-marca" aria-hidden="true">\d\d<\/span>/g) || []).length === 7, "marca-d'água numérica decorativa");
+  expect((html.match(/Por <b>Oliver Camacam<\/b>/g) || []).length === 7 && (html.match(/min de leitura/g) || []).length === 7, "autor, data e leitura em cada card");
+  for (const a of lib.DC_ARTIGOS) expect(html.includes(">" + esc(a.titulo) + "</a></h2>") && html.includes(esc(a.linhaFina)) && html.includes('href="/do-conves/' + a.slug + '"'), "título/resumo/URL intactos: " + a.slug);
+  expect(!/data-cont="[^"]+" href="[^"]+">/.test(html) || (html.match(/data-cont="[^"]+" href="[^"]+" hidden>/g) || []).length === 14, "contadores nascem ocultos (nunca 0)");
+  expect(html.includes('"u":"/do-conves"'), "canonical continua /do-conves");
+  expect(html.includes('<span aria-current="true">Mais recentes</span>') && html.includes('href="/do-conves?ordem=primeiro" rel="nofollow"'), "ordenação discreta");
+});
+test("/do-conves?ordem=primeiro: do capítulo 01 ao 07, sem card gigante, mesma canonical", () => {
+  const html = lib.renderDoConvesIndex("primeiro");
+  const nums = [...html.matchAll(/data-n="(\d+)"/g)].map((m) => m[1]);
+  expect(nums.join(",") === "01,02,03,04,05,06,07", "ordem: " + nums);
+  expect(!html.includes("dc-cap-destaque") && (html.match(/class="dc-cap-selo"/g) || []).length === 1, "selo continua no mais recente");
+  expect(html.includes('"u":"/do-conves"') && html.includes('<span aria-current="true">Desde o primeiro capítulo</span>'));
+});
+test("selo: 'Novo capítulo' até 7 dias, depois 'Último capítulo'", () => {
+  const h = { esc, url: (a) => "/do-conves/" + a.slug, data: () => "d", leitura: () => 5, autor: "Oliver Camacam", cab: "", autorBloco: "" };
+  const ult = Date.parse("2026-12-22T18:00:00-03:00");
+  expect(COLECAO.dcColecaoHtml(lib.DC_ARTIGOS, null, ult + 2 * 864e5, h).includes(">Novo capítulo<"));
+  expect(COLECAO.dcColecaoHtml(lib.DC_ARTIGOS, null, ult + 9 * 864e5, h).includes(">Último capítulo<"));
+});
+test("editorial: identificação do capítulo e navegação anterior / próximo / todos", () => {
+  const meio = lib.renderDoConvesArtigo("voce-tem-psicologico-para-trabalhar-offshore");
+  expect(meio.includes('<span class="dc-cap-num">Capítulo 04</span><span class="dc-cap-cat">Vida embarcada</span>'), "rótulo no topo");
+  expect(meio.includes('href="/do-conves/sem-o-meu-time-eu-nao-sou-ninguem" data-dcnav="meu_time" rel="prev"><span class="dc-nav-rot">← Anterior · Capítulo 03</span>'), "anterior = 03");
+  expect(meio.includes('href="/do-conves/seu-amigo-de-embarque-e-realmente-seu-amigo" data-dcnav="amigo" rel="next"><span class="dc-nav-rot">Próximo → · Capítulo 05</span>'), "próximo = 05");
+  expect(meio.includes('>Ver todos os 7 capítulos</a>'));
+  const p1 = lib.renderDoConvesArtigo("o-offshore-nao-e-um-morango"), p7 = lib.renderDoConvesArtigo("em-2019-eu-quis-abandonar-o-offshore");
+  expect(p1.includes("Este é o primeiro capítulo") && !p1.includes('rel="prev"') && p1.includes("Capítulo 02</span>"), "cap. 01 sem anterior");
+  expect(p7.includes("Este é o capítulo mais recente") && !p7.includes('rel="next"') && p7.includes("← Anterior · Capítulo 06"), "cap. 07 sem próximo");
+  for (const slug of Object.keys(ESPERADO)) {
+    const html = lib.renderDoConvesArtigo(slug);
+    expect(html.includes('id="dcInteracao"') && html.includes('id="conversa"') && html.includes('data-episodio="' + String(ESPERADO[slug]).padStart(2, "0") + '"'), "comunidade + Stories com o número permanente: " + slug);
+  }
+});
+test("Stories: rótulo 'Capítulo NN' nas artes, sem mudar o resto do layout aprovado", () => {
+  const js = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-stories.js"), "utf8");
+  expect(js.includes("'Capítulo ' + episodio + ' · “'") && !js.includes("'Episódio ' + episodio"));
+});
+test("coleção: JS versionado = sha256 do arquivo e sem innerHTML", () => {
+  const js = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-colecao.js"), "utf8");
+  expect(COLECAO.DC_COLECAO_JS_VERSAO === crypto.createHash("sha256").update(js).digest("hex").slice(0, 10), "versão");
+  expect(!/innerHTML|insertAdjacentHTML|document\.write/.test(js), "só textContent");
 });
 console.log("\n" + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);
