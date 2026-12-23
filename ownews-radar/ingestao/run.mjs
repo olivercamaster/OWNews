@@ -117,11 +117,12 @@ async function main() {
   }
   if (geo.campos) ligarCamposAoRadar(geo.campos.g, snap.campos);
 
-  // notícias OWNews relacionadas (só leitura pública)
+  // notícias OWNews relacionadas (só leitura pública). Quality First 1.0 (21/12/2026): só matéria OWNews completa —
+  // duplicada, insuficiente e fora de escopo não viram link no Radar (ex.: 72ea71c6, duplicada, ligada à P-78).
   let noticias = lerJson('saida/noticias.json', { unidades: {}, campos: {}, operadores: {} });
   try {
     const sel = 'id,title,buddy_summary,published_at';
-    const artigos = await buscarJson(`${NOTICIAS.url}?select=${sel}&status=eq.published&order=published_at.desc&limit=${NOTICIAS.limite}`, { apikey: NOTICIAS.chave, Authorization: `Bearer ${NOTICIAS.chave}` });
+    const artigos = await buscarJson(`${NOTICIAS.url}?select=${sel}&status=eq.published&buddy_source=eq.ownews&order=published_at.desc&limit=${NOTICIAS.limite}`, { apikey: NOTICIAS.chave, Authorization: `Bearer ${NOTICIAS.chave}` });
     noticias = relacionarNoticias(artigos, snap);
     log('noticias_relacionadas', { artigos: artigos.length, unidades: Object.keys(noticias.unidades).length, campos: Object.keys(noticias.campos).length, operadores: Object.keys(noticias.operadores).length });
   } catch (e) { log('noticias_falhou', { erro: e.message }); }

@@ -11,6 +11,7 @@ import * as P from './paginas.mjs';
 import { CSS, JS_FILTROS, JS_MAPA } from './estaticos.mjs';
 import { BASE, barris, gas, mesExtenso } from './ui.mjs';
 import { relacionarNoticias } from '../ingestao/noticias.mjs';
+import { combinarJazidas } from './jazidas.mjs';
 
 /** Versão do HTML: suba a cada mudança de página/CSS (entra na chave do cache de borda). */
 const VERSAO_UI = '4';
@@ -29,7 +30,10 @@ async function ler(env, chave) {
 }
 async function lerVarias(env, nomes) {
   const vals = await Promise.all(nomes.map((n) => ler(env, `radar:${n}`)));
-  return Object.fromEntries(nomes.map((n, i) => [n, vals[i]]));
+  const d = Object.fromEntries(nomes.map((n, i) => [n, vals[i]]));
+  // Jazida compartilhada (Búzios + Búzios_Eco): o campo-base exibe o total oficial da ANP (jazidas.mjs).
+  if (d.campos) d.campos = combinarJazidas(d.campos);
+  return d;
 }
 
 function igualSeguro(a, b) {
