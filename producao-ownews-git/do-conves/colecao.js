@@ -6,8 +6,9 @@
 
 // Numeração PERMANENTE, na ordem cronológica original de publicação. Fixada aqui para nunca mudar
 // (nem com reordenação da página, nem com capítulos novos, nem com ajuste posterior de data).
-// Capítulo novo sem número aqui recebe automaticamente o próximo (maior + 1, pela ordem de publicação);
-// o teste exige que todo capítulo publicado entre nesta lista no mesmo commit da publicação.
+// Capítulo novo (arquivo em do-conves/episodios/) NÃO precisa entrar aqui: recebe sozinho o próximo número, pela
+// ordem de publicação (ou o do campo `capitulo`, se o arquivo trouxer). O teste recusa data retroativa anterior
+// ao último capítulo já numerado, que é o único jeito de um número mudar.
 export const DC_CAPITULOS = {
   'o-offshore-nao-e-um-morango': 1,
   'o-offshore-que-construimos-para-as-proximas-geracoes': 2,
@@ -28,12 +29,14 @@ export const DC_CATEGORIAS = {
   'em-2019-eu-quis-abandonar-o-offshore': 'Trajetória'
 };
 export const DC_COLECAO_JS_VERSAO = '34bbc2dcf6'; // sha256(public/js/do-conves-colecao.js)[0:10] — o teste confere
-// Imagem de apresentação (Open Graph, 1200×630) de cada capítulo numerado: tipográfica (título aprovado,
-// número, autor — sem foto e sem IA), gerada por tests/gerar_og_do_conves.js em public/img/do-conves/og/.
-// É o que aparece na prévia do link no WhatsApp, Telegram, Facebook e LinkedIn. O teste exige o arquivo de
-// todo capítulo de DC_CAPITULOS. Mudou a arte? Suba DC_OG_VERSAO (as redes guardam a prévia pela URL).
-export const DC_OG_VERSAO = '1';
-export const dcOgImagem = (slug) => (DC_CAPITULOS[slug] ? 'https://ownews.com.br/img/do-conves/og/' + slug + '.jpg?v=' + DC_OG_VERSAO : null);
+// Imagem de apresentação (Open Graph, 1200×630) de cada capítulo: tipográfica (título aprovado, número,
+// categoria, autor — sem foto e sem IA), DESENHADA NO BUILD por do-conves/publicacao/preparar.mjs em
+// public/img/do-conves/og/<slug>.png (não vai para o git). É a prévia do link no WhatsApp, Telegram, Facebook
+// e LinkedIn. O ?v= muda sozinho quando título, número, categoria ou a arte (DC_OG_VERSAO) mudam — as redes
+// guardam a prévia pela URL e passam a buscar a nova.
+export const DC_OG_VERSAO = '2';
+function hash36(t) { let x = 2166136261; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); }
+export const dcOgImagem = (a, num) => 'https://ownews.com.br/img/do-conves/og/' + a.slug + '.png?v=' + hash36([DC_OG_VERSAO, a.titulo, num, dcCategoria(a)].join('|'));
 export const DC_NOVO_DIAS = 7; // "Novo capítulo" por 7 dias; depois, "Último capítulo"
 
 const cron = (a, b) => a.publicadoEm.localeCompare(b.publicadoEm) || a.slug.localeCompare(b.slug);
@@ -41,12 +44,15 @@ const cron = (a, b) => a.publicadoEm.localeCompare(b.publicadoEm) || a.slug.loca
 export function dcNumeracao(artigos) {
   const m = {};
   let maior = 0;
-  for (const a of artigos) if (DC_CAPITULOS[a.slug]) { m[a.slug] = DC_CAPITULOS[a.slug]; maior = Math.max(maior, DC_CAPITULOS[a.slug]); }
+  for (const a of artigos) { const n = DC_CAPITULOS[a.slug] || a.capitulo; if (n) { m[a.slug] = n; maior = Math.max(maior, n); } }
   for (const a of artigos.slice().sort(cron)) if (!m[a.slug]) m[a.slug] = ++maior;
   return m;
 }
 export const dcNum2 = (n) => String(n).padStart(2, '0');
 export const dcCategoria = (a) => a.categoria || DC_CATEGORIAS[a.slug] || 'Do Convés';
+// Temas válidos para o campo `categoria` de um capítulo novo (o teste recusa outro valor, para a taxonomia não se
+// espalhar por erro de digitação). Tema novo de verdade: acrescentar aqui.
+export const DC_TEMAS = [...new Set(Object.values(DC_CATEGORIAS))];
 
 const ICO_COR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 20.3 4.4 12.9a4.7 4.7 0 0 1 6.6-6.7L12 7.2l1-1a4.7 4.7 0 0 1 6.6 6.7Z"/></svg>';
 const ICO_BAL = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5.5h16v10H9l-5 4Z"/></svg>';
@@ -112,3 +118,4 @@ export function dcNavCapitulos(a, artigos, h) {
     (prox ? item(prox, 'dc-nav-prox', 'Próximo →') : '<span class="dc-nav-cap dc-nav-vazio"><span class="dc-nav-rot">Este é o capítulo mais recente</span><span class="dc-nav-tit">O próximo chega em breve.</span></span>') +
     '<a class="dc-nav-todos" href="/do-conves">Ver todos os ' + artigos.length + ' capítulos</a></nav>';
 }
+

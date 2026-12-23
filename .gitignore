@@ -7,3 +7,6 @@
 cloudflare.env
 cf_token*
 .wrangler/
+
+# Do Convés: imagens de apresentação geradas no build (do-conves/publicacao/preparar.mjs)
+producao-ownews-git/public/img/do-conves/og/*.png

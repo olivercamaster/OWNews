@@ -7,6 +7,13 @@
 set -u
 cd "$(dirname "$0")/.."
 falhas=0
+# Do Convés: prepara os capítulos (lista de episódios + imagem de apresentação de cada um) ANTES dos testes.
+# Publicar um capítulo = criar do-conves/episodios/<slug>.js; o resto acontece aqui, no build.
+if node do-conves/publicacao/preparar.mjs >/tmp/ow_dc_prep.log 2>&1; then
+  echo "ok   do-conves/publicacao/preparar.mjs ($(grep -c '^og ' /tmp/ow_dc_prep.log) imagens de capítulo)"
+else
+  echo "FAIL do-conves/publicacao/preparar.mjs"; tail -20 /tmp/ow_dc_prep.log; echo "deploy bloqueado"; exit 1
+fi
 for t in tests/*_test.js tests/*_test.mjs; do
   if node "$t" >/tmp/ow_teste.log 2>&1; then
     echo "ok   $t"
