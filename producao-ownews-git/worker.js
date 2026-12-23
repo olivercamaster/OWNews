@@ -9,6 +9,7 @@ import DC_EP_RECOMECO from './do-conves/episodios/em-2019-eu-quis-abandonar-o-of
 import { dcInteracaoHtml, dcRotaPublica, dcRotaAdmin, dcExcluirConta, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
 import { dcConsolidar, dcIntelRota } from './do-conves/inteligencia.js';
 import { DC_ART_SCRIPT } from './do-conves/scripts.js';
+import { dcColecaoHtml, dcCapituloRotulo, dcNavCapitulos, dcNumeracao } from './do-conves/colecao.js';
 export { DoConvesComunidade } from './do-conves/comunidade-do.js';
 
 /* Script único, reaproveitado na Home e em paginaChrome. Consulta o DOM
@@ -6251,7 +6252,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    capa tipográfica com a frase de destaque — nunca foto de terceiros nem imagem
    que finja ser registro da trajetória do autor.
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = '92b035b940'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = 'b2c6a88a9d'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6595,13 +6596,13 @@ function dcAutorBloco() {
     '<ul class="dc-trilha">' + trilha.map((t) => '<li><b>' + t[0] + '</b><span>' + t[1] + '</span></li>').join('') + '</ul>' +
     '<p class="dc-nota">' + escaparHTML(DC_NOTA) + '</p></section>';
 }
-function renderDoConvesIndex() {
-  const itens = dcOrdenados().map((a) => '<li>' + dcMeta(a) + '<h2><a href="' + dcUrl(a) + '">' + escaparHTML(a.titulo) + '</a></h2><p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p><a class="dc-ler" href="' + dcUrl(a) + '">Ler editorial →</a></li>').join('');
-  const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés' }]) +
-    '<div class="dc-pg"><div class="dc-cab"><span class="dc-eyebrow">Do Convés · Conteúdo autoral</span><h1>A visão de quem vive o offshore.</h1>' +
+// Identidade dos Capítulos 2.0 (23/12/2026): cards numerados e ordenação em do-conves/colecao.js.
+function renderDoConvesIndex(ordem) {
+  const cab = '<div class="dc-cab"><span class="dc-eyebrow">Do Convés · Conteúdo autoral</span><h1>A visão de quem vive o offshore.</h1>' +
     '<p class="dc-sublema">' + escaparHTML(DC_SUBLEMA) + '</p>' +
-    DC_POSICIONAMENTO.map((t) => '<p>' + escaparHTML(t) + '</p>').join('') + '<p class="dc-lema">' + escaparHTML(DC_LEMA) + '</p></div>' +
-    '<ul class="dc-lista">' + itens + '</ul>' + dcAutorBloco() + '</div>';
+    DC_POSICIONAMENTO.map((t) => '<p>' + escaparHTML(t) + '</p>').join('') + '<p class="dc-lema">' + escaparHTML(DC_LEMA) + '</p></div>';
+  const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés' }]) + '<div class="dc-pg">' +
+    dcColecaoHtml(DC_ARTIGOS, ordem, Date.now(), { esc: escaparHTML, url: dcUrl, data: dcData, leitura: dcLeitura, autor: DC_AUTOR, cab, autorBloco: dcAutorBloco() }) + '</div>';
   return paginaChrome('Do Convés: a visão de quem vive o offshore', 'Relatos e reflexões de ' + DC_AUTOR + ', profissional offshore desde 2009. A visão de quem vive o offshore.', conteudo, '/do-conves', {
     imagemUrl: OG_IMAGEM_PADRAO,
     jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Do Convés', description: 'A visão de quem vive o offshore.', inLanguage: 'pt-BR', url: 'https://ownews.com.br/do-conves', isPartOf: { '@type': 'WebSite', name: 'OWNews', url: 'https://ownews.com.br' },
@@ -6610,8 +6611,8 @@ function renderDoConvesIndex() {
 }
 // Stories 2.0 (21/12/2026): 5 artes 9:16 por episódio, trechos reais do texto (do-conves/stories.js;
 // a edição troca via campo `stories`), desenhadas no navegador (public/js/do-conves-stories.js).
-const DC_STORY_JS_VERSAO = '1c8cd84f2e'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
-function dcStoryBloco(a) { return dcStoryHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a), DC_AUTOR, DC_STORY_JS_VERSAO, dcOrdenados().reverse().indexOf(a) + 1); }
+const DC_STORY_JS_VERSAO = '9d271bdec9'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
+function dcStoryBloco(a) { return dcStoryHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a), DC_AUTOR, DC_STORY_JS_VERSAO, dcNumeracao(DC_ARTIGOS)[a.slug]); }
 function renderDoConvesArtigo(slug) {
   const a = DC_ARTIGOS.find((x) => x.slug === slug);
   if (!a) return null;
@@ -6627,7 +6628,7 @@ function renderDoConvesArtigo(slug) {
   const descricao = a.metaDescricao || a.linhaFina;
   const imagem = a.capa && a.capa.src ? 'https://ownews.com.br' + a.capa.src : OG_IMAGEM_PADRAO;
   const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés', href: '/do-conves' }, { nome: a.titulo }]) +
-    '<article class="dc-art"><div class="dc-cab"><a class="dc-eyebrow" href="/do-conves" style="text-decoration:none">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span><h1>' + escaparHTML(a.titulo) + '</h1>' +
+    '<article class="dc-art"><div class="dc-cab"><a class="dc-eyebrow" href="/do-conves" style="text-decoration:none">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span>' + dcCapituloRotulo(a, DC_ARTIGOS, escaparHTML) + '<h1>' + escaparHTML(a.titulo) + '</h1>' +
     '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p>' + dcMeta(a) + '</div>' +
     // No artigo a capa traz a chamada (a frase de destaque já aparece no corpo, logo abaixo).
     dcCapa(a, 'dc-capa-art', dcChamada(a)) +
@@ -6639,7 +6640,7 @@ function renderDoConvesArtigo(slug) {
     '<p class="dc-nota">' + escaparHTML(DC_NOTA) + '</p>' +
     (outros.length ? '<section class="dc-mais"><h2>Mais do Convés</h2><ul class="dc-lista">' + outros.map((x) => '<li>' + dcMeta(x) + '<h2><a href="' + dcUrl(x) + '" data-dc="' + x.chave + '">' + escaparHTML(x.titulo) + '</a></h2></li>').join('') + '</ul></section>' : '') +
     (a.links && a.links.length ? '<nav class="dc-links" aria-label="Relacionados no OWNews"><span>No OWNews</span>' + a.links.map((l) => '<a href="' + l[0] + '">' + escaparHTML(l[1]) + ' →</a>').join('') + '</nav>' : '') +
-    '<a class="dc-voltar" href="/do-conves">← Voltar ao Do Convés</a>' +
+    dcNavCapitulos(a, DC_ARTIGOS, { esc: escaparHTML, url: dcUrl }) +
     '</article>' + DC_ART_SCRIPT;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: a.titulo, alternativeHeadline: a.linhaFina, description: descricao, inLanguage: 'pt-BR', articleSection: 'Do Convés',
     mainEntityOfPage: 'https://ownews.com.br' + dcUrl(a), url: 'https://ownews.com.br' + dcUrl(a), datePublished: a.publicadoEm, wordCount: dcPalavras(a), image: imagem,
@@ -22847,7 +22848,7 @@ export default {
 
     if (url.pathname === "/do-conves/") return Response.redirect(url.origin + "/do-conves", 301);
     if (url.pathname === "/do-conves") {
-      return new Response(renderDoConvesIndex(), { headers: { "Content-Type": "text/html; charset=UTF-8" } });
+      return new Response(renderDoConvesIndex(url.searchParams.get("ordem")), { headers: { "Content-Type": "text/html; charset=UTF-8" } });
     }
     if (url.pathname.startsWith("/do-conves/")) {
       const paginaDC = renderDoConvesArtigo(url.pathname.slice("/do-conves/".length));

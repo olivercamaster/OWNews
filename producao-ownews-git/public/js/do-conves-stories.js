@@ -23,7 +23,7 @@
   var autor = raiz.getAttribute('data-autor') || '';
   var slug = raiz.getAttribute('data-slug') || 'editorial';
   var titulo = raiz.getAttribute('data-titulo') || '';
-  var episodio = raiz.getAttribute('data-episodio') || '';
+  var episodio = raiz.getAttribute('data-episodio') || ''; // número PERMANENTE do capítulo (do-conves/colecao.js)
   var trechos;
   try { trechos = JSON.parse(raiz.getAttribute('data-trechos') || '[]'); } catch (e) { trechos = []; }
   if (!trechos.length && frase) trechos = [['impacto', 'Frase de impacto', frase]];
@@ -133,7 +133,7 @@
     ctx.textAlign = 'left';
 
     // episódio de origem (até 2 linhas)
-    var t = ajustar(ctx, (episodio ? 'Episódio ' + episodio + ' · “' : 'Do episódio “') + titulo + '”', W - 2 * M, 80, 30, 24, '600', SANS, 1.32, 2);
+    var t = ajustar(ctx, (episodio ? 'Capítulo ' + episodio + ' · “' : 'Do Convés · “') + titulo + '”', W - 2 * M, 80, 30, 24, '600', SANS, 1.32, 2);
     ctx.fillStyle = CINZA;
     for (var j = 0; j < t.linhas.length; j++) ctx.fillText(t.linhas[j], M, 1206 + j * t.tam * 1.32);
 

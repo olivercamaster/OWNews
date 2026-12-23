@@ -363,6 +363,24 @@ await test('flag de emergência: pausa novos comentários e edições, mantém o
   await chamarDO(D, '/adm/flags', { novosComentarios: true });
 });
 
+await test('coleção: /api/dc/resumo = os mesmos contadores do /estado, sem dado pessoal, respeitando as flags', async () => {
+  await chamarDO(D, '/adm/flags', { curtidas: true, comentarios: false });
+  db.prepare("INSERT OR IGNORE INTO curtidas (ep, chave, ts) VALUES ('slug-que-nao-existe', 's:x', 1)").run();
+  const r = await pub('resumo');
+  const e1 = await chamarDO(D, '/estado?ep=' + EP), e2 = await chamarDO(D, '/estado?ep=' + EP2);
+  expect(r._s === 200 && (r.curtidas[EP] || 0) === e1.curtidas && (r.curtidas[EP2] || 0) === e2.curtidas, JSON.stringify(r.curtidas));
+  expect(Object.keys(r.comentarios).length === 0 && r.flags.comentarios === false, 'comentários desligados: nenhum número sai');
+  expect(!('slug-que-nao-existe' in r.curtidas), 'só episódios publicados');
+  expect(!/uid|chave|sid|@/.test(JSON.stringify(r)), 'sem identificador nem e-mail');
+  const url = new URL('https://ownews.com.br/api/dc/resumo');
+  const resp = await dcRotaPublica(new Request(url), env, url, deps);
+  expect(resp.headers.get('Cache-Control') === 'public, max-age=60', 'cache curto');
+  await chamarDO(D, '/adm/flags', { comentarios: true });
+  const r2 = await pub('resumo');
+  expect(r2.flags.comentarios === true && typeof r2.comentarios === 'object', 'comentários ligados: aprovados contam');
+  await chamarDO(D, '/adm/flags', { comentarios: false });
+});
+
 console.log('Intelligence 1.0: consolidação diária, Brasília, deduplicação, CSV');
 const pv = new DatabaseSync(':memory:');
 pv.exec('CREATE TABLE pageviews_raw (path TEXT, session_id TEXT, ref_tipo TEXT, dispositivo TEXT, ts INTEGER NOT NULL)');

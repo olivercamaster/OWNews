@@ -207,6 +207,13 @@ export async function dcRotaPublica(request, env, url, deps) {
     d.conta = usuario ? { confirmada: usuario.confirmado } : null;
     return json(d);
   }
+  if (request.method === 'GET' && acao === 'resumo') { // sem dado pessoal: cache curto na borda e no navegador
+    const r = await chamar('/resumo'), d = await r.json();
+    for (const k of ['curtidas', 'comentarios']) for (const ep of Object.keys(d[k] || {})) if (!deps.slugs.has(ep)) delete d[k][ep];
+    const resp = json(d, r.status);
+    resp.headers.set('Cache-Control', 'public, max-age=60');
+    return resp;
+  }
   if (request.method === 'GET' && acao === 'comentarios') {
     const ep = url.searchParams.get('ep'), s = url.searchParams.get('s') || '';
     if (!epOk(ep)) return json({ erro: 'episodio' }, 400);
