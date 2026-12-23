@@ -5224,8 +5224,8 @@ function linkDocumentoPrimario(urlFonte) {
 const CORRECOES_NOTICIAS = [
   // Quality First 1.0: correção de DADO do Radar exibido no bloco "No Radar Offshore" de 19 notícias (o texto
   // das notícias estava certo). `ids` = notícias que exibiam o número; a nota aparece em cada uma.
-  // DATA: dia em que a correção entra em produção — ajustar no deploy se não for 21/12/2026.
-  { id: "radar-jazidas-compartilhadas", url: "/radar-offshore/campos/buzios", data: '2026-12-21', titulo: "Radar Offshore — produção de Búzios, Atapu, Sépia e Itapu",
+  // DATA: dia em que a correção entrou em produção (Radar publicado em 23/12/2026, versão b9d51cc3).
+  { id: "radar-jazidas-compartilhadas", url: "/radar-offshore/campos/buzios", data: '2026-12-23', titulo: "Radar Offshore — produção de Búzios, Atapu, Sépia e Itapu",
     ids: ["20bfae76-c422-4dc9-bb01-4dd635b78fa0", "fa1be679-052e-419a-ba08-c86e1408838b", "940c2d7d-5501-4cb0-a189-e30344916033", "6b62a054-9952-46ac-87f8-bdfef2fadfae", "3b0cba43-bb2a-470d-a79b-7eb4862bb845", "229248bf-9538-43e5-8d17-ee45a6d51046", "7942ee2f-3455-4d16-bde0-607345f9105e", "8354645e-63dd-4f75-b903-49024759b88f", "68044762-f966-40ac-9850-7035c337c135", "3ae4415c-2767-4323-b453-c7b447001f30", "71a46e5c-1cce-467d-9bf2-746721cac7cc", "c96a177a-ad87-4c60-ad5c-7026e3bbd397", "999f6a0f-08fb-4735-a6bf-d7ddd7a5fb45", "baf31e78-ee1b-44ce-a075-6a87611c6dbc", "59991d8d-23ef-4d66-9701-71b857dd4260", "724edd6b-97a4-42d5-9579-58702f86a0f5", "e0f380a1-ad8d-4b31-8605-c2ec1481d49c", "3ee0f3b8-ab1b-4599-b873-b33bd12da165", "5b9dc5e8-67cd-4d0b-808e-42bc2639578a"],
     texto: "O bloco \"No Radar Offshore\" e as páginas desses campos mostravam só a produção que a ANP registra no contrato da Cessão Onerosa. A ANP registra cada uma dessas jazidas em dois contratos (Cessão Onerosa e Excedente da Cessão Onerosa). Em outubro de 2026, Búzios aparecia com 289,3 mil barris/dia; somados os dois registros oficiais, foram 1,11 milhão. O Radar agora exibe o total e a divisão por contrato." },
   { id: "aviacao-offshore-huet", url: "/aviacao-offshore", data: '2026-11-14', titulo: "Aviação Offshore — Curiosidades",
