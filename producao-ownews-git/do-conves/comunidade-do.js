@@ -10,11 +10,18 @@
  * Isolamento "tipo RLS": o navegador nunca fala com este banco; cada operação confere dono/permissão aqui
  * dentro (editar/excluir só o próprio comentário; moderação só pela rota do Command Center).
  */
+/* Limites em camadas (Release Control 1.0): conta → sessão → frequência → IP.
+ * A bordo, dezenas ou centenas de pessoas saem pelo MESMO IP público (satélite/4G da unidade). Por isso o
+ * IP só tem tetos altos, contra enxurrada automatizada; o limite fino é por pessoa (conta ou id anônimo).
+ * Passou do teto de ids anônimos da rede no dia, a curtida anônima é recusada com 'limite_rede' e a tela
+ * oferece entrar na Conta OW — curtida com conta não tem esse teto (1 por conta, por construção). */
 const LIM = {
-  curtirHora: 40,          // ações de curtir por IP-hash/hora
-  sessoesPorIpEpDia: 4,    // ids anônimos distintos que podem curtir o mesmo episódio do mesmo IP/dia
-  comentarHora: 5, comentarDia: 20,
-  denunciarHora: 10, curtirComentarioHora: 80, editarHora: 20
+  curtirPessoaHora: 30,      // ações de curtir por conta ou id anônimo/hora
+  curtirIpHora: 900,         // teto da rede inteira/hora (anti-enxurrada; uma plataforma cheia fica abaixo)
+  anonimosPorIpEpDia: 80,    // ids anônimos distintos que curtem o MESMO episódio pela mesma rede no dia
+  comentarHora: 5, comentarDia: 20, editarHora: 20,   // só com conta confirmada: por conta, nunca por IP
+  curtirComentarioPessoaHora: 60, curtirComentarioIpHora: 1500,
+  denunciarPessoaHora: 10, denunciarIpHora: 300
 };
 const STATUS = ['pendente', 'aprovado', 'rejeitado', 'oculto', 'excluido'];
 const POR_PAGINA = 15;
@@ -22,6 +29,7 @@ const POR_PAGINA = 15;
 export const DC_FLAGS_PADRAO = {
   curtidas: true,           // Fase 1: ligado
   comentarios: false,       // Fase 2: só liga depois de validar a autenticação (checklist no relatório)
+  novosComentarios: true,   // chave de emergência (onda de spam): pausa envios/edições/respostas e mantém o publicado à vista
   autoAprovarConfiaveis: false // futura aprovação automática — desligada
 };
 
@@ -103,7 +111,7 @@ export class DoConvesComunidade {
       const perfil = q('u') ? this.one('SELECT nome FROM perfis WHERE uid = ?', q('u')) : null;
       return j({ curtidas, curtiu, comentarios, pergunta: perg ? perg.texto : null, nome: perfil ? perfil.nome : null,
         bloqueado: q('u') ? !!this.one('SELECT 1 x FROM bloqueados WHERE uid = ?', q('u')) : false,
-        flags: { curtidas: flags.curtidas, comentarios: flags.comentarios } });
+        flags: { curtidas: flags.curtidas, comentarios: flags.comentarios, novosComentarios: flags.novosComentarios } });
     }
     if (p === '/comentarios') {
       if (!flags.comentarios && !q('adm')) return j({ itens: [], total: 0, fim: true });
@@ -129,17 +137,18 @@ export class DoConvesComunidade {
       if (!flags.curtidas) return j({ erro: 'desativado' }, 403);
       const { ep, uid, sid, ip, on } = corpo;
       if (!ep || (!uid && !sid)) return j({ erro: 'invalido' }, 400);
-      if (!this.limite('curtir:' + ip, LIM.curtirHora, 3600000)) return j({ erro: 'limite' }, 429);
-      if (!uid) { // anônimo: limita quantos ids diferentes curtem o mesmo episódio do mesmo IP no dia
+      const chave = uid ? 'u:' + uid : 's:' + sid;
+      if (!this.limite('curtir:p:' + chave, LIM.curtirPessoaHora, 3600000)) return j({ erro: 'limite' }, 429);
+      if (!this.limite('curtir:ip:' + ip, LIM.curtirIpHora, 3600000)) return j({ erro: 'limite_rede' }, 429);
+      if (!uid && on) { // anônimo: teto de ids diferentes curtindo o mesmo episódio pela mesma rede no dia
         const d = dia(agora());
         const ja = this.one('SELECT 1 x FROM rl_sid WHERE ip = ? AND ep = ? AND d = ? AND sid = ?', ip, ep, d, sid);
         if (!ja) {
           const n = this.one('SELECT COUNT(*) c FROM rl_sid WHERE ip = ? AND ep = ? AND d = ?', ip, ep, d).c;
-          if (n >= LIM.sessoesPorIpEpDia) return j({ erro: 'limite' }, 429);
+          if (n >= LIM.anonimosPorIpEpDia) return j({ erro: 'limite_rede' }, 429);
           this.sql.exec('INSERT INTO rl_sid (ip, ep, d, sid) VALUES (?, ?, ?, ?)', ip, ep, d, sid);
         }
       }
-      const chave = uid ? 'u:' + uid : 's:' + sid;
       if (uid && sid) this.sql.exec('DELETE FROM curtidas WHERE ep = ? AND chave = ?', ep, 's:' + sid); // une anônimo → conta
       if (on) this.sql.exec('INSERT OR IGNORE INTO curtidas (ep, chave, ts) VALUES (?, ?, ?)', ep, chave, agora());
       else this.sql.exec('DELETE FROM curtidas WHERE ep = ? AND chave IN (?, ?)', ep, chave, sid ? 's:' + sid : chave);
@@ -154,7 +163,7 @@ export class DoConvesComunidade {
       return j({ ok: true, nome });
     }
     if (p === '/comentar') {
-      if (!flags.comentarios) return j({ erro: 'desativado' }, 403);
+      if (!flags.comentarios || !flags.novosComentarios) return j({ erro: 'desativado' }, 403);
       const { ep, uid, texto, parent, temLink } = corpo;
       if (this.one('SELECT 1 x FROM bloqueados WHERE uid = ?', uid)) return j({ erro: 'bloqueado' }, 403);
       const perfil = this.one('SELECT nome FROM perfis WHERE uid = ?', uid);
@@ -173,6 +182,7 @@ export class DoConvesComunidade {
       return j({ ok: true, id: r.id, status: 'pendente' });
     }
     if (p === '/editar') {
+      if (!flags.comentarios || !flags.novosComentarios) return j({ erro: 'desativado' }, 403);
       const { id, uid, texto, temLink } = corpo;
       const c = this.one('SELECT uid, status FROM comentarios WHERE id = ?', id);
       if (!c || c.uid !== uid || c.status === 'excluido' || c.status === 'rejeitado') return j({ erro: 'nao_permitido' }, 403);
@@ -192,9 +202,10 @@ export class DoConvesComunidade {
     }
     if (p === '/curtir-comentario') {
       const { id, uid, sid, ip, on } = corpo;
-      if (!this.limite('ccurtir:' + ip, LIM.curtirComentarioHora, 3600000)) return j({ erro: 'limite' }, 429);
-      if (!this.one("SELECT 1 x FROM comentarios WHERE id = ? AND status = 'aprovado'", id)) return j({ erro: 'invalido' }, 400);
       const chave = uid ? 'u:' + uid : 's:' + sid;
+      if (!this.limite('ccurtir:p:' + chave, LIM.curtirComentarioPessoaHora, 3600000)) return j({ erro: 'limite' }, 429);
+      if (!this.limite('ccurtir:ip:' + ip, LIM.curtirComentarioIpHora, 3600000)) return j({ erro: 'limite_rede' }, 429);
+      if (!this.one("SELECT 1 x FROM comentarios WHERE id = ? AND status = 'aprovado'", id)) return j({ erro: 'invalido' }, 400);
       if (uid && sid) this.sql.exec('DELETE FROM com_curtidas WHERE cid = ? AND chave = ?', id, 's:' + sid);
       if (on) this.sql.exec('INSERT OR IGNORE INTO com_curtidas (cid, chave, ts) VALUES (?, ?, ?)', id, chave, agora());
       else this.sql.exec('DELETE FROM com_curtidas WHERE cid = ? AND chave IN (?, ?)', id, chave, sid ? 's:' + sid : chave);
@@ -202,22 +213,27 @@ export class DoConvesComunidade {
     }
     if (p === '/denunciar') {
       const { id, uid, sid, ip, motivo } = corpo;
-      if (!this.limite('den:' + ip, LIM.denunciarHora, 3600000)) return j({ erro: 'limite' }, 429);
+      if (!this.limite('den:p:' + (uid ? 'u:' + uid : 's:' + sid), LIM.denunciarPessoaHora, 3600000)) return j({ erro: 'limite' }, 429);
+      if (!this.limite('den:ip:' + ip, LIM.denunciarIpHora, 3600000)) return j({ erro: 'limite_rede' }, 429);
       if (!this.one("SELECT 1 x FROM comentarios WHERE id = ? AND status = 'aprovado'", id)) return j({ erro: 'invalido' }, 400);
       this.sql.exec('INSERT OR IGNORE INTO denuncias (cid, chave, motivo, ts) VALUES (?, ?, ?, ?)', id, uid ? 'u:' + uid : 's:' + sid, motivo, agora());
       this.log('denunciado', id, null, motivo);
       return j({ ok: true });
     }
     if (p === '/meus-dados' && request.method === 'POST') { // LGPD: apaga tudo que é do usuário
-      const { uid } = corpo;
+      const { uid, contaExcluida } = corpo;
       if (!uid) return j({ erro: 'invalido' }, 400);
       const n = this.one('SELECT COUNT(*) c FROM comentarios WHERE uid = ?', uid).c;
+      this.sql.exec("UPDATE moderacao_log SET uid = 'removido' WHERE uid = ?", uid);
+      // Bloqueio continua valendo se a pessoa só limpou a Conversa (senão limpar = se desbloquear). Com a
+      // Conta OW excluída, o id não volta a existir (conta nova = id novo): o registro sai.
+      if (contaExcluida) this.sql.exec('DELETE FROM bloqueados WHERE uid = ?', uid);
       this.sql.exec("UPDATE comentarios SET texto = '', nome = 'Conta removida', status = 'excluido', uid = 'removido' WHERE uid = ?", uid);
       this.sql.exec('DELETE FROM curtidas WHERE chave = ?', 'u:' + uid);
       this.sql.exec('DELETE FROM com_curtidas WHERE chave = ?', 'u:' + uid);
       this.sql.exec('DELETE FROM denuncias WHERE chave = ?', 'u:' + uid);
       this.sql.exec('DELETE FROM perfis WHERE uid = ?', uid);
-      this.log('dados_removidos', null, null, n + ' comentários');
+      this.log(contaExcluida ? 'conta_excluida' : 'dados_removidos', null, null, n + ' comentários');
       return j({ ok: true, comentarios: n });
     }
 

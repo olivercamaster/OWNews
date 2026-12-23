@@ -7,7 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { DoConvesComunidade } from '../do-conves/comunidade-do.js';
-import { dcRotaPublica, dcRotaAdmin, dcInteracaoHtml, dcValidarTexto, dcValidarNome, dcPergunta, DC_AVISO_MODERACAO, DC_COM_JS_VERSAO, DC_MET_JS_VERSAO, DC_CC_JS_VERSAO } from '../do-conves/comunidade.js';
+import { dcRotaPublica, dcRotaAdmin, dcExcluirConta, dcUsuario, dcInteracaoHtml, dcValidarTexto, dcValidarNome, dcPergunta, DC_AVISO_MODERACAO, DC_COM_JS_VERSAO, DC_MET_JS_VERSAO, DC_CC_JS_VERSAO } from '../do-conves/comunidade.js';
 import { dcConsolidar, dcIntelRota, diaBRT, agregar } from '../do-conves/inteligencia.js';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,17 +60,32 @@ await test('anônimo → conta: a curtida migra e não duplica', async () => {
   r = await chamarDO(D, '/curtir', { ep: EP, uid: U1, sid: 'sess-novoaparelho', ip: 'ip9', on: false });
   expect(r.curtidas === 0, 'descurtir pela conta');
 });
-await test('anti-abuso: muitos ids anônimos do mesmo IP no mesmo episódio são barrados', async () => {
-  let ultimo;
-  for (let i = 0; i < 6; i++) ultimo = await chamarDO(D, '/curtir', { ep: EP2, sid: 'robo-000000' + i, ip: 'ipX', on: true });
-  expect(ultimo._s === 429, 'status ' + ultimo._s);
-  const e = await chamarDO(D, '/estado?ep=' + EP2);
-  expect(e.curtidas === 4, 'só 4 contaram: ' + e.curtidas);
+await test('rede de bordo: 60 trabalhadores no MESMO IP curtem o mesmo episódio sem bloqueio', async () => {
+  for (let i = 0; i < 60; i++) {
+    const r = await chamarDO(D, '/curtir', { ep: EP2, sid: 'bordo-' + String(i).padStart(6, '0'), ip: 'ipPlataforma', on: true });
+    expect(r._s === 200, 'trabalhador ' + i + ' barrado: ' + r._s);
+  }
+  expect((await chamarDO(D, '/estado?ep=' + EP2)).curtidas === 60);
 });
-await test('limite de taxa por IP (40 ações/hora)', async () => {
+await test('anti-abuso: enxurrada de ids anônimos pela mesma rede para no teto; com conta continua curtindo', async () => {
+  let ultimo;
+  for (let i = 60; i < 85; i++) ultimo = await chamarDO(D, '/curtir', { ep: EP2, sid: 'bordo-' + String(i).padStart(6, '0'), ip: 'ipPlataforma', on: true });
+  expect(ultimo._s === 429 && ultimo.erro === 'limite_rede', 'status ' + ultimo._s + ' ' + ultimo.erro);
+  expect((await chamarDO(D, '/estado?ep=' + EP2)).curtidas === 80, 'teto de 80 anônimos por rede/episódio/dia');
+  const c = await chamarDO(D, '/curtir', { ep: EP2, uid: U2, sid: null, ip: 'ipPlataforma', on: true });
+  expect(c._s === 200 && c.curtidas === 81, 'curtida com conta não tem o teto da rede: ' + c._s);
+  await chamarDO(D, '/curtir', { ep: EP2, uid: U2, sid: null, ip: 'ipPlataforma', on: false });
+  const d = await chamarDO(D, '/curtir', { ep: EP2, sid: 'bordo-000001', ip: 'ipPlataforma', on: false });
+  expect(d._s === 200, 'descurtir nunca esbarra no teto da rede');
+  await chamarDO(D, '/curtir', { ep: EP2, sid: 'bordo-000001', ip: 'ipPlataforma', on: true });
+});
+await test('limite por pessoa (30 ações/hora), independente do IP', async () => {
   let s429 = 0;
-  for (let i = 0; i < 45; i++) { const r = await chamarDO(D, '/curtir', { ep: EP, sid: 'sess-aaaaaaaa', ip: 'ipRL', on: i % 2 === 0 }); if (r._s === 429) s429++; }
+  for (let i = 0; i < 35; i++) { const r = await chamarDO(D, '/curtir', { ep: EP, sid: 'sess-rajada1', ip: 'ip-' + i, on: i % 2 === 0 }); if (r._s === 429) s429++; }
   expect(s429 === 5, 'esperado 5 recusas, veio ' + s429);
+  const outro = await chamarDO(D, '/curtir', { ep: EP, sid: 'sess-vizinho1', ip: 'ip-1', on: true });
+  expect(outro._s === 200, 'o vizinho de rede não paga pela rajada de outro');
+  await chamarDO(D, '/curtir', { ep: EP, sid: 'sess-vizinho1', ip: 'ip-1', on: false });
 });
 await test('comentários começam DESLIGADOS (feature flag) e a leitura pública vem vazia', async () => {
   const r = await chamarDO(D, '/comentar', { ep: EP, uid: U1, texto: 'teste' });
@@ -179,6 +194,16 @@ await test('LGPD: apagar meus dados remove texto, nome, curtidas e perfil', asyn
   const perfil = db.prepare('SELECT COUNT(*) c FROM perfis WHERE uid = ?').get(U1).c;
   const curt = db.prepare("SELECT COUNT(*) c FROM curtidas WHERE chave = ?").get('u:' + U1).c;
   expect(linhas === 0 && perfil === 0 && curt === 0);
+  const log = db.prepare('SELECT COUNT(*) c FROM moderacao_log WHERE uid = ?').get(U1).c;
+  expect(log === 0, 'id da conta some também do histórico de moderação');
+});
+await test('LGPD: limpar a Conversa NÃO desbloqueia; excluir a conta apaga o registro de bloqueio', async () => {
+  const UB = '55555555-5555-4555-8555-555555555555';
+  await chamarDO(D, '/adm/bloquear', { uid: UB, motivo: 'teste' });
+  await chamarDO(D, '/meus-dados', { uid: UB });
+  expect(db.prepare('SELECT COUNT(*) c FROM bloqueados WHERE uid = ?').get(UB).c === 1, 'continuou bloqueado');
+  await chamarDO(D, '/meus-dados', { uid: UB, contaExcluida: true });
+  expect(db.prepare('SELECT COUNT(*) c FROM bloqueados WHERE uid = ?').get(UB).c === 0, 'registro removido');
 });
 await test('métricas da comunidade: só contagens reais, janelas após publicação', async () => {
   const m = await chamarDO(D, '/adm/metricas?desde=0&eps=' + encodeURIComponent(JSON.stringify([{ slug: EP, publicadoEm: new Date(Date.now() - 3600000).toISOString() }])));
@@ -276,6 +301,68 @@ await test('front-end nunca usa innerHTML com dado do servidor e não carrega te
   }
 });
 
+await test('exclusão integrada: confirma o token, apaga a Conversa e só então exclui a conta', async () => {
+  const UE = '66666666-6666-4666-8666-666666666666', TOK = 'tok-excluir-aaaaaaaaaaaaaaaaaa';
+  SUPA_USERS[TOK] = { id: UE, email: 'quem@exemplo.com', email_confirmed_at: '2026-01-01' };
+  db.prepare("INSERT INTO perfis (uid, nome, ts) VALUES (?, 'Ze', 1)").run(UE);
+  db.prepare("INSERT INTO comentarios (ep, uid, nome, texto, status, criado) VALUES (?, ?, 'Ze', 'meu relato', 'aprovado', 1)").run(EP, UE);
+  db.prepare('INSERT INTO curtidas (ep, chave, ts) VALUES (?, ?, 1)').run(EP, 'u:' + UE);
+  const ordem = [];
+  const fx = async (url, init) => {
+    if (String(url).includes('/auth/v1/user')) { ordem.push('auth'); return fetcher(url, init); }
+    ordem.push('coletor:' + (db.prepare('SELECT COUNT(*) c FROM perfis WHERE uid = ?').get(UE).c === 0 ? 'conversa-ja-apagada' : 'conversa-ainda-la'));
+    expect(init.headers.Authorization === 'Bearer ' + TOK, 'repassa o mesmo token ao coletor');
+    return new Response('{"ok":true}', { status: 200 });
+  };
+  const req = () => new Request('https://ownews.com.br/api/conta/excluir', { method: 'POST', headers: { Authorization: 'Bearer ' + TOK } });
+  const r = await dcExcluirConta(req(), env, 'https://coletor.teste', fx);
+  const d = await r.json();
+  expect(r.status === 200 && d.ok && d.conversa.apagada && d.conversa.comentarios === 1, JSON.stringify(d));
+  expect(ordem.join(',') === 'auth,coletor:conversa-ja-apagada', ordem.join(','));
+  const c = db.prepare('SELECT texto, uid FROM comentarios WHERE nome = ? ORDER BY id DESC').get('Conta removida');
+  expect(c && c.texto === '' && c.uid === 'removido', 'comentário anonimizado');
+  expect(db.prepare('SELECT COUNT(*) c FROM curtidas WHERE chave = ?').get('u:' + UE).c === 0);
+  expect(!JSON.stringify(d).includes('quem@exemplo.com'), 'e-mail não volta');
+  // token inválido: nada é apagado e o coletor nem é chamado
+  ordem.length = 0;
+  const r2 = await dcExcluirConta(new Request('https://ownews.com.br/api/conta/excluir', { method: 'POST', headers: { Authorization: 'Bearer tok-falso-aaaaaaaaaaaaaaaaaaaa' } }), env, 'https://coletor.teste', fx);
+  expect(r2.status === 401 && ordem.join(',') === 'auth', 'sem token válido: ' + r2.status + ' ' + ordem);
+  expect((await dcExcluirConta(new Request('https://x/api/conta/excluir'), env, 'https://coletor.teste', fx)).status === 405);
+});
+await test('exclusão integrada: se a Conversa não puder ser apagada, a conta NÃO é excluída', async () => {
+  const TOK = 'tok-excluir2-aaaaaaaaaaaaaaaaa'; SUPA_USERS[TOK] = { id: '77777777-7777-4777-8777-777777777777', email_confirmed_at: '2026-01-01' };
+  let coletor = 0;
+  const fx = async (url, init) => String(url).includes('/auth/v1/user') ? fetcher(url, init) : (coletor++, new Response('{"ok":true}'));
+  const envQuebrado = { DC_COMUNIDADE: { idFromName: () => 'x', get: () => ({ fetch: async () => new Response('{}', { status: 500 }) }) } };
+  const r = await dcExcluirConta(new Request('https://ownews.com.br/api/conta/excluir', { method: 'POST', headers: { Authorization: 'Bearer ' + TOK } }), envQuebrado, 'https://coletor.teste', fx);
+  expect(r.status === 503 && coletor === 0, 'status ' + r.status + ', coletor chamado ' + coletor + 'x');
+});
+await test('token: cache nunca passa do vencimento do próprio token; vencido não entra', async () => {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const vivo = 'h.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600 }) + '.assinatura-aaaaaaaa';
+  let chamadas = 0, valido = true;
+  const fx = async () => { chamadas++; return valido ? new Response(JSON.stringify({ id: U3, email_confirmed_at: 'x' })) : new Response('{}', { status: 401 }); };
+  const rq = (t) => new Request('https://x', { headers: { Authorization: 'Bearer ' + t } });
+  await dcUsuario(rq(vivo), fx); await dcUsuario(rq(vivo), fx);
+  expect(chamadas === 1, 'cache de até 60 s para token válido: ' + chamadas);
+  valido = false;
+  expect((await dcUsuario(rq(vivo), fx, true)) === null, 'sem cache: revogação vale na hora');
+  const venceu = 'h.' + b64({ exp: Math.floor(Date.now() / 1000) - 5 }) + '.assinatura-bbbbbbbb';
+  valido = true; chamadas = 0;
+  await dcUsuario(rq(venceu), fx); await dcUsuario(rq(venceu), fx);
+  expect(chamadas === 2, 'token vencido nunca fica em cache (o Supabase decide a cada vez)');
+});
+await test('flag de emergência: pausa novos comentários e edições, mantém o publicado', async () => {
+  db.prepare("INSERT INTO comentarios (ep, uid, nome, texto, status, criado) VALUES (?, ?, 'Leitor', 'já aprovado', 'aprovado', ?)").run(EP, U2, Date.now());
+  await chamarDO(D, '/adm/flags', { comentarios: true, novosComentarios: false });
+  const e = await chamarDO(D, '/estado?ep=' + EP);
+  expect(e.flags.comentarios === true && e.flags.novosComentarios === false);
+  expect((await chamarDO(D, '/comentar', { ep: EP, uid: U2, texto: 'durante a pausa' }))._s === 403);
+  expect((await chamarDO(D, '/editar', { id: 1, uid: U2, texto: 'durante a pausa' }))._s === 403);
+  expect((await chamarDO(D, '/comentarios?ep=' + EP + '&ordem=recentes&pagina=0')).itens.length >= 1, 'aprovados continuam à vista');
+  await chamarDO(D, '/adm/flags', { novosComentarios: true });
+});
+
 console.log('Intelligence 1.0: consolidação diária, Brasília, deduplicação, CSV');
 const pv = new DatabaseSync(':memory:');
 pv.exec('CREATE TABLE pageviews_raw (path TEXT, session_id TEXT, ref_tipo TEXT, dispositivo TEXT, ts INTEGER NOT NULL)');
@@ -324,7 +411,9 @@ await test('histórico sobrevive à limpeza de 65 dias e não inventa únicos', 
   dcConsolidar(S, AGORA); // consolida antes da limpeza (o alarm do PageViews faz isso)
   pv.exec('DELETE FROM pageviews_raw'); pv.exec('DELETE FROM events');
   const r = await dcIntelRota(S, new URL('https://pv/dc-intel/painel?janela=tudo&eps=[]')).json();
-  expect(r.atual.m[EP].c === 4, 'carregamentos vêm do histórico: ' + JSON.stringify(r.atual.m[EP]));
+  // Independe da data em que o teste roda: tem de bater com o que foi consolidado (≥ os 4 carregamentos de 20 e 21/12).
+  const consolidado = pv.prepare("SELECT SUM(v) s FROM dc_diario WHERE ep = ? AND m = 'c'").get(EP).s;
+  expect(r.atual.m[EP].c === consolidado && consolidado >= 4, 'carregamentos vêm do histórico: ' + JSON.stringify(r.atual.m[EP]) + ' vs ' + consolidado);
   expect(r.atual.unicosCompletos === false && r.atual.m[EP].uv === 0, 'únicos não são somados de dias');
   void futuro;
 });

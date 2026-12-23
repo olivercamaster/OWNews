@@ -353,6 +353,7 @@
       main.textContent = '';
       main.appendChild(el('h3', null, 'Ativação gradual (efeito imediato, sem deploy)'));
       var F = [['curtidas', 'Curtidas nos episódios'], ['comentarios', 'Conversa de Convés (comentários) — ligar só depois do checklist de autenticação'],
+        ['novosComentarios', 'Aceitar novos comentários (desmarque para pausar envios numa onda de spam; o que já foi aprovado continua à vista)'],
         ['autoAprovarConfiaveis', 'Aprovação automática para usuários confiáveis (ainda NÃO implementada — fica desligada)']];
       F.forEach(function (f) {
         var l = el('label', 'flag'), c = el('input'); c.type = 'checkbox'; c.checked = !!d.flags[f[0]];

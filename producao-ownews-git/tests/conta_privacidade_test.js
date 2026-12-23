@@ -27,10 +27,14 @@ test("exclusão: senha de novo (grant password) → /api/conta/excluir só com B
   expect(!/user_id|userId/.test(p), "cliente não manda id");
 });
 test("proxy /api/conta/excluir: só POST, repassa SÓ o Authorization ao coletor", () => {
+  // Release Control 1.0: a rota chama dcExcluirConta (do-conves/comunidade.js), que também apaga a Conversa.
   const i = W.indexOf('url.pathname === "/api/conta/excluir"');
-  const b = W.slice(i, i + 900);
-  expect(b.includes('request.method !== "POST"') && b.includes('COLETOR_BASE_URL + "/conta/excluir"'));
-  expect(b.includes('headers: { Authorization: request.headers.get("Authorization") || "" }') && !b.includes("request.body") && !b.includes("request.text()"));
+  expect(W.slice(i, i + 200).includes("return dcExcluirConta(request, env, COLETOR_BASE_URL)"), "rota");
+  const M = fs.readFileSync(path.join(__dirname, "..", "do-conves", "comunidade.js"), "utf8");
+  const j = M.indexOf("export async function dcExcluirConta");
+  const b = M.slice(j, M.indexOf("\n}\n", j));
+  expect(b.includes("request.method !== 'POST'") && b.includes("coletorBase + '/conta/excluir'"), "só POST, para o coletor");
+  expect(b.includes("headers: { Authorization: request.headers.get('Authorization') || '' }") && !b.includes("request.body") && !b.includes("request.text()"), "só o Authorization");
 });
 test("COLETOR_BASE_URL é código de verdade no topo do módulo (não dentro de string de script)", () => {
   // As consts SUPABASE_URL/AEROPORTOS_URL ~linha 3337 vivem DENTRO de um template literal

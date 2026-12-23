@@ -33,21 +33,30 @@
     var s = sessao();
     if (!s || !s.access_token) return Promise.resolve(null);
     if (!s.expires_at || s.expires_at > Date.now() + 60000 || !s.refresh_token) return Promise.resolve(s.access_token);
-    return fetch(SUPA + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ refresh_token: s.refresh_token }) })
-      .then(function (r) { return r.json().then(function (d) {
+    return fetch(SUPA + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_KEY }, body: JSON.stringify({ refresh_token: s.refresh_token }), signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(15000) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
         if (r.ok && d.access_token) {
           try { localStorage.setItem(LS_SESSAO, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + (d.expires_in || 3600) * 1000, user: d.user })); } catch (e) {}
           return d.access_token;
         }
-        try { localStorage.removeItem(LS_SESSAO); } catch (e) {}
+        // Só desconecta se o Supabase recusou o token; erro de rede/servidor não derruba a sessão.
+        if (r.status === 400 || r.status === 401) { try { localStorage.removeItem(LS_SESSAO); } catch (e) {} }
         return null;
       }); }).catch(function () { return null; });
+  }
+  // Internet de bordo é lenta e cai: cada chamada tem prazo (nada fica "pendurado" nem trava o botão)
+  // e não há nova tentativa automática — uma requisição por ação.
+  function comPrazo(ms) {
+    if (typeof AbortController === 'undefined') return {};
+    var c = new AbortController(); setTimeout(function () { try { c.abort(); } catch (e) {} }, ms);
+    return { signal: c.signal };
   }
   function api(caminho, corpo) {
     return token().then(function (t) {
       var h = { 'Content-Type': 'application/json' };
       if (t) h.Authorization = 'Bearer ' + t;
-      return fetch('/api/dc/' + caminho, corpo ? { method: 'POST', headers: h, body: JSON.stringify(Object.assign({ sid: sid() }, corpo)) } : { headers: h });
+      var o = corpo ? { method: 'POST', headers: h, body: JSON.stringify(Object.assign({ sid: sid() }, corpo)) } : { headers: h };
+      return fetch('/api/dc/' + caminho, Object.assign(o, comPrazo(corpo ? 20000 : 15000)));
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._status = r.status; return d; }); });
   }
   function fmt(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.', ',') + ' mil' : String(n); }
@@ -72,9 +81,10 @@
     if (estado.curtiu) { btCurtir.classList.remove('pulso'); void btCurtir.offsetWidth; btCurtir.classList.add('pulso'); }
     api('curtir', { ep: EP, on: estado.curtiu }).then(function (d) {
       if (typeof d.curtidas === 'number') { estado.curtidas = d.curtidas; estado.curtiu = !!d.curtiu; ev(estado.curtiu ? 'dc_curtir' : 'dc_descurtir'); }
-      else { estado.curtiu = antes.c; estado.curtidas = antes.n; if (d._status === 429) aviso(bar, 'Muitas ações seguidas. Tente de novo mais tarde.'); }
+      else { estado.curtiu = antes.c; estado.curtidas = antes.n; if (d.erro === 'limite_rede') aviso(bar, 'Muita gente curtindo por esta mesma rede hoje. Entre na Conta OW para curtir.');
+        else if (d._status === 429) aviso(bar, 'Muitas ações seguidas. Tente de novo mais tarde.'); }
       pintarCurtida();
-    }).catch(function () { estado.curtiu = antes.c; estado.curtidas = antes.n; pintarCurtida(); })
+    }).catch(function () { estado.curtiu = antes.c; estado.curtidas = antes.n; pintarCurtida(); aviso(bar, 'Sem conexão agora. Tente de novo.'); })
       .then(function () { curtindo = false; });
   });
   function aviso(raiz, txt) { var s = $('.dc-share-status', raiz) || $('.dc-share-status'); if (s) { s.textContent = txt; setTimeout(function () { s.textContent = ''; }, 3500); } }
@@ -252,6 +262,7 @@
     }
     if (estado.conta && !estado.conta.confirmada) { area.appendChild(el('p', 'dc-entrar', 'Confirme o seu e-mail (link enviado no cadastro) para poder comentar.')); return; }
     if (estado.bloqueado) { area.appendChild(el('p', 'dc-entrar', 'Sua participação na Conversa de Convés está suspensa.')); return; }
+    if (estado.flags.novosComentarios === false) { area.appendChild(el('p', 'dc-entrar', 'Novos comentários estão pausados por alguns instantes. A conversa continua à vista.')); return; }
     if (!estado.nome) { area.appendChild(formNome(function () { montarForm(); })); return; }
     area.appendChild(formTexto(null, function () { pagina = 0; carregar(true); }));
   }

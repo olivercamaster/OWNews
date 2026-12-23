@@ -240,6 +240,33 @@ const TOKEN = 'token-de-teste-confirmado-0000000000';
   check(csv === '200 dia_brasilia,episodio,metrica,valor', 'exportação CSV');
   await ctx.close();
 
+  console.log('Internet de bordo — lenta (≈ satélite) e instável');
+  ctx = await contexto(mobile); p = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 900, downloadThroughput: 48 * 1024, uploadThroughput: 24 * 1024 });
+  const dcReqs = []; p.on('request', (rq) => { if (rq.url().includes('/api/dc/')) dcReqs.push(rq.url().replace(BASE, '')); });
+  const t0 = Date.now();
+  await p.goto(URL_EP, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const tTexto = Date.now() - t0;
+  check(await p.locator('article.dc-art').first().isVisible(), 'texto do episódio legível em rede lenta (' + Math.round(tTexto / 1000) + ' s até o HTML)');
+  await p.locator('[data-acao="curtir"]').waitFor({ state: 'visible', timeout: 60000 });
+  await p.waitForTimeout(1500);
+  check(dcReqs.length === 1 && dcReqs[0].startsWith('/api/dc/estado'), 'na abertura, uma única chamada da comunidade (' + dcReqs.join(', ') + ')');
+  await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  const antesOff = (await p.locator('[data-acao="curtir"]').innerText()).trim();
+  await p.locator('[data-acao="curtir"]').click();
+  await p.waitForFunction((a) => document.querySelector('[data-acao="curtir"]').innerText.trim() === a, antesOff, { timeout: 25000 });
+  check(/Sem conexão/.test(await p.locator('.dc-share-status').first().innerText()), 'sem sinal: curtida desfeita na tela, com aviso "Sem conexão"');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 900, downloadThroughput: 48 * 1024, uploadThroughput: 24 * 1024 });
+  const nReq = dcReqs.length;
+  await p.locator('[data-acao="curtir"]').click();
+  await p.waitForFunction((a) => { const b = document.querySelector('[data-acao="curtir"]'); return b.getAttribute('aria-pressed') === 'true' && b.innerText.trim() !== a; }, antesOff, { timeout: 30000 });
+  await p.waitForTimeout(3000);
+  check(dcReqs.length - nReq === 1, 'sinal de volta: botão destravado, 1 toque = 1 requisição, sem novas tentativas automáticas');
+  await p.locator('[data-acao="curtir"]').click(); // desfaz (não deixa curtida de teste)
+  await p.waitForFunction(() => document.querySelector('[data-acao="curtir"]').getAttribute('aria-pressed') === 'false', null, { timeout: 30000 });
+  await ctx.close();
+
   await browser.close(); srv.close();
   console.log('\n' + ok + ' passaram, ' + falhas + ' falharam · capturas em ' + SAIDA);
   process.exit(falhas ? 1 : 0);

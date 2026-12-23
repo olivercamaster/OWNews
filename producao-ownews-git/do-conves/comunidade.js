@@ -15,9 +15,9 @@ import { DC_FLAGS_PADRAO } from './comunidade-do.js';
 
 const SUPA = 'https://awyowuhwkqfyhwgdpepp.supabase.co';
 const SUPA_KEY = 'sb_publishable_9cRatirjls8SQIoHdTUkLQ_8jt6psGt';
-export const DC_COM_JS_VERSAO = '35c8d7828d'; // sha256(public/js/do-conves-comunidade.js)[0:10] — o teste confere
+export const DC_COM_JS_VERSAO = 'c6b7b3e30a'; // sha256(public/js/do-conves-comunidade.js)[0:10] — o teste confere
 export const DC_MET_JS_VERSAO = '467f96ccd5'; // sha256(public/js/do-conves-metricas.js)[0:10] — o teste confere
-export const DC_CC_JS_VERSAO = 'bea27f9feb';   // sha256(public/js/cc-do-conves.js)[0:10] — o teste confere
+export const DC_CC_JS_VERSAO = '162c98577b';   // sha256(public/js/cc-do-conves.js)[0:10] — o teste confere
 export const DC_TEXTO_MAX = 1500, DC_TEXTO_MIN = 3, DC_NOME_MAX = 40;
 export const DC_AVISO_MODERACAO = 'Seu comentário foi enviado e está aguardando moderação.';
 export const DC_REGRAS = [
@@ -34,7 +34,7 @@ export const DC_PRIVACIDADE_HTML = '<div class="area-group" id="do-conves-comuni
   '<h2>Curtidas e Conversa de Convés (Do Convés)</h2>' +
   '<p class="area-desc"><strong>Curtir</strong> não exige cadastro: guardamos só que aquele identificador aleatório de sessão do seu navegador (o mesmo dos contadores anônimos) curtiu o episódio. Se você estiver na sua Conta OW, a curtida fica ligada à conta, sem nenhum outro dado. Para evitar abuso, o endereço IP é usado apenas como resumo criptográfico diário (não reversível), apagado em até 2 dias.</p>' +
   '<p class="area-desc"><strong>Comentar</strong> exige a Conta OW (a mesma do Minha Escala) com e-mail confirmado. Publicamos apenas o nome de exibição que você escolher (pode ser apelido) e o texto, depois de lido pela moderação. Seu e-mail, sua escala e os demais dados do Minha Escala nunca aparecem nem são usados na conversa. Guardamos o histórico de moderação (aprovado, rejeitado, ocultado, denúncias) para segurança da comunidade.</p>' +
-  '<p class="area-desc">Você pode editar ou excluir cada comentário seu a qualquer momento e, na própria Conversa de Convés, apagar de uma vez todos os seus comentários, curtidas e o nome de exibição. Ao excluir a Conta OW, peça também essa remoção pelo mesmo botão antes, ou pelo canal de contato abaixo.</p>' +
+  '<p class="area-desc">Você pode editar ou excluir cada comentário seu a qualquer momento e, na própria Conversa de Convés, apagar de uma vez todos os seus comentários, curtidas e o nome de exibição. Ao <a href="/excluir-conta">excluir a Conta OW</a>, tudo isso é apagado junto, automaticamente: você não precisa pedir em outro lugar. Curtidas feitas sem conta ficam só com o identificador aleatório do navegador, que não leva a você.</p>' +
   '</div>';
 export const DC_TERMOS_HTML = '<div class="area-group" id="conversa-de-conves">' +
   '<h2>Conversa de Convés (comentários do Do Convés)</h2>' +
@@ -127,13 +127,17 @@ async function sha(txt) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
-export async function dcUsuario(request, fetcher) {
+// Validade declarada no próprio token (só para LIMITAR o cache; quem atesta o token é o Supabase).
+function expiraEm(tok) {
+  try { const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return typeof p.exp === 'number' ? p.exp * 1000 : 0; } catch (e) { return 0; }
+}
+export async function dcUsuario(request, fetcher, semCache) {
   const h = request.headers.get('Authorization') || '';
   const m = h.match(/^Bearer ([A-Za-z0-9._-]{20,4000})$/);
   if (!m) return null;
   const k = await sha(m[1]);
   const c = cacheUsuario.get(k);
-  if (c && c.exp > Date.now()) return c.u;
+  if (!semCache && c && c.exp > Date.now()) return c.u;
   try {
     const r = await (fetcher || fetch)(SUPA + '/auth/v1/user', { headers: { Authorization: 'Bearer ' + m[1], apikey: SUPA_KEY } });
     if (!r.ok) return null;
@@ -141,7 +145,9 @@ export async function dcUsuario(request, fetcher) {
     if (!d || !/^[0-9a-f-]{36}$/i.test(d.id || '')) return null;
     const u = { id: d.id, confirmado: !!(d.email_confirmed_at || d.confirmed_at) }; // só isto sai daqui: sem e-mail
     if (cacheUsuario.size > 500) cacheUsuario.clear();
-    cacheUsuario.set(k, { exp: Date.now() + 60000, u });
+    // Nunca além do vencimento do próprio token; sem 'exp' legível, sem cache.
+    const lim = Math.min(Date.now() + 60000, expiraEm(m[1]));
+    if (lim > Date.now()) cacheUsuario.set(k, { exp: lim, u });
     return u;
   } catch (e) { return null; }
 }
@@ -152,6 +158,34 @@ const SID = /^[A-Za-z0-9-]{8,64}$/;
 function mesmoSite(request, url) {
   const o = request.headers.get('Origin');
   return !!o && (o === url.origin || o === 'https://ownews.com.br');
+}
+
+/* ---------- exclusão integrada da Conta OW (Release Control 1.0) ----------
+ * /api/conta/excluir: 1) o Worker confirma o token no Supabase (sem cache); 2) apaga a Conversa de Convés
+ * dessa conta (comentários, curtidas, nome, denúncias, bloqueio, id no histórico de moderação); 3) só
+ * então repassa ao coletor, que exclui a conta (único lugar com a chave administrativa). Se o passo 2
+ * falhar, a conta NÃO é excluída — nada fica órfão de uma conta que não existe mais. */
+export async function dcExcluirConta(request, env, coletorBase, fetcher) {
+  if (request.method !== 'POST') return json({ ok: false, erro: 'metodo' }, 405);
+  const u = await dcUsuario(request, fetcher, true);
+  if (!u) return json({ ok: false, erro: 'sessao' }, 401);
+  let conversa = 0;
+  if (env.DC_COMUNIDADE) {
+    try {
+      const stub = env.DC_COMUNIDADE.get(env.DC_COMUNIDADE.idFromName('global'));
+      const r = await stub.fetch('https://dc.interno/meus-dados', { method: 'POST', body: JSON.stringify({ uid: u.id, contaExcluida: true }) });
+      if (!r.ok) throw new Error('dc ' + r.status);
+      conversa = (await r.json()).comentarios || 0;
+    } catch (e) { return json({ ok: false, erro: 'falha' }, 503); }
+  }
+  cacheUsuario.clear();
+  try {
+    const r = await (fetcher || fetch)(coletorBase + '/conta/excluir', { method: 'POST', headers: { Authorization: request.headers.get('Authorization') || '' } });
+    let d = {};
+    try { d = JSON.parse(await r.text()); } catch (e) { d = { ok: r.ok }; }
+    d.conversa = { apagada: true, comentarios: conversa };
+    return json(d, r.status);
+  } catch (e) { return json({ ok: false, erro: 'falha', conversa: { apagada: true, comentarios: conversa } }, 502); }
 }
 
 /* ---------- rotas públicas /api/dc/* ---------- */

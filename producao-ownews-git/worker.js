@@ -3,7 +3,7 @@ import { futebolConfigurar, futebolResponder, futebolModuloHome } from './ao-viv
 import { dcStoryHtml } from './do-conves/stories.js';
 import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
 import DC_EP_RECOMECO from './do-conves/episodios/em-2019-eu-quis-abandonar-o-offshore.js';
-import { dcInteracaoHtml, dcRotaPublica, dcRotaAdmin, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
+import { dcInteracaoHtml, dcRotaPublica, dcRotaAdmin, dcExcluirConta, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
 import { dcConsolidar, dcIntelRota } from './do-conves/inteligencia.js';
 import { DC_ART_SCRIPT } from './do-conves/scripts.js';
 export { DoConvesComunidade } from './do-conves/comunidade-do.js';
@@ -17261,7 +17261,7 @@ function renderExcluirConta() {
     "</div>" +
     '<div class="area-group">' +
     "<h2>O que é apagado</h2>" +
-    '<p class="area-desc">A conta (e-mail e senha) e tudo o que estava sincronizado nela: escala, certificados e documentos, lista do Meu Embarque, preferências do Buddy e, no site, datas pessoais, Cruzar Escala, perfil (nome, função) e preferências de comunicação. A exclusão é imediata; só os backups automáticos do provedor podem guardar uma cópia por um curto período, até serem substituídos.</p>' +
+    '<p class="area-desc">A conta (e-mail e senha) e tudo o que estava sincronizado nela: escala, certificados e documentos, lista do Meu Embarque, preferências do Buddy e, no site, datas pessoais, Cruzar Escala, perfil (nome, função) e preferências de comunicação; no Do Convés, seus comentários, curtidas e nome de exibição na Conversa de Convés. A exclusão é imediata; só os backups automáticos do provedor podem guardar uma cópia por um curto período, até serem substituídos.</p>' +
     "</div>" +
     '<div class="area-group">' +
     "<h2>O que fica só no seu aparelho</h2>" +
@@ -23117,15 +23117,8 @@ export default {
 
     // Exclusão da Conta OW: repassa SÓ o token do usuário ao coletor (que tem a chave
     // administrativa). Nada do corpo é repassado — o coletor identifica o usuário pelo token.
-    if (url.pathname === "/api/conta/excluir") {
-      if (request.method !== "POST") return new Response(JSON.stringify({ ok: false, erro: "metodo" }), { status: 405, headers: { "Content-Type": "application/json" } });
-      try {
-        const r = await fetch(COLETOR_BASE_URL + "/conta/excluir", { method: "POST", headers: { Authorization: request.headers.get("Authorization") || "" } });
-        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-      } catch {
-        return new Response(JSON.stringify({ ok: false, erro: "falha" }), { status: 502, headers: { "Content-Type": "application/json" } });
-      }
-    }
+    // Exclusão integrada: apaga a Conversa de Convés da conta e só então a conta (do-conves/comunidade.js).
+    if (url.pathname === "/api/conta/excluir") return dcExcluirConta(request, env, COLETOR_BASE_URL);
 
     if (url.pathname === "/politica-editorial") {
       return new Response(renderPoliticaEditorial(), {
