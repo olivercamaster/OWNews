@@ -34,9 +34,11 @@ const EP7_ARQ = path.join(RAIZ, "do-conves", "episodios", "em-2019-eu-quis-aband
 let EP_RECOMECO;
 try { EP_RECOMECO = require(EP7_ARQ).default; }
 catch (e) { EP_RECOMECO = new Function("return " + fs.readFileSync(EP7_ARQ, "utf8").replace(/^[\s\S]*?export default /, "").replace(/;\s*$/, ""))(); }
-const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO",
+const COMUNIDADE = require(path.join(RAIZ, "do-conves", "comunidade.js")); // Community 1.0 (ESM via require)
+const SCRIPTS = require(path.join(RAIZ, "do-conves", "scripts.js"));
+const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO", "dcInteracaoHtml", "DC_ART_SCRIPT",
   MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura, dcOrdenados };")(
-  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO);
+  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT);
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
 test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => {
@@ -222,7 +224,7 @@ test("Stories: asset versionado pelo hash, leve e sem terceiros/capacidade inven
   for (const t of ["Leia o editorial completo no OWNews", "DO CONVÉS — OWNEWS", "A visão de quem vive o offshore."]) expect(STORY_JS.includes(t), t);
   for (const a of lib.DC_ARTIGOS) expect(!STORY_JS.includes(a.destaque.slice(0, 20)), "frase não pode estar fixa no JS");
   const nomes = (STORY_JS.match(/ev\('([a-z0-9_]+)/g) || []).map((x) => x.slice(4));
-  expect(nomes.length >= 4 && nomes.includes("do_conves_story_share") && nomes.every((n) => /^[a-z0-9_]{1,50}$/.test(n)), "eventos " + nomes.join(","));
+  expect(nomes.length >= 4 && nomes.includes("do_conves_story_share_a") && nomes.includes("do_conves_story_download_a") /* Intelligence 1.0: nº da arte no sufixo */ && nomes.every((n) => /^[a-z0-9_]{1,50}$/.test(n)), "eventos " + nomes.join(","));
 });
 for (const a of lib.DC_ARTIGOS) {
   test("Stories no editorial " + a.slug + ": frase cadastrada, URL exata, nasce oculto", () => {

@@ -314,13 +314,14 @@
   bShare.addEventListener('click', function () {
     var a = artes[atual];
     if (!a || !a.file) return;
-    ev('do_conves_story_share');
+    ev('do_conves_story_share_a' + (atual + 1));
     copiarLink(); // no mesmo toque, antes de sair para o app
-    navigator.share({ files: [a.file] }).then(function () { ev('do_conves_story_share_ok'); }, function () {});
+    var n = atual + 1;
+    navigator.share({ files: [a.file] }).then(function () { ev('do_conves_story_share_ok_a' + n); }, function () {});
   });
   aBaixar.addEventListener('click', function (e) {
     if (!artes[atual]) { e.preventDefault(); return; }
-    ev('do_conves_story_download');
+    ev('do_conves_story_download_a' + (atual + 1));
   });
   bZip.addEventListener('click', function () {
     if (artes.length < N) return;

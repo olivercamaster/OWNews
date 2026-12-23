@@ -16,7 +16,9 @@
     "bindings": [
       { "name": "PRESENCA", "class_name": "PresencaOnline" },
       { "name": "PAGEVIEWS", "class_name": "PageViews" },
-      { "name": "PESQUISA", "class_name": "PesquisaSalarial" }
+      { "name": "PESQUISA", "class_name": "PesquisaSalarial" },
+      // Do Convés Community 1.0: curtidas, Conversa de Convés e moderação (do-conves/comunidade-do.js).
+      { "name": "DC_COMUNIDADE", "class_name": "DoConvesComunidade" }
     ]
   },
   // new_sqlite_classes (não new_classes): exigido pelo plano free da conta
@@ -25,7 +27,8 @@
   "migrations": [
     { "tag": "v1-presenca", "new_sqlite_classes": ["PresencaOnline"] },
     { "tag": "v2-pageviews", "new_sqlite_classes": ["PageViews"] },
-    { "tag": "v3-pesquisa", "new_sqlite_classes": ["PesquisaSalarial"] }
+    { "tag": "v3-pesquisa", "new_sqlite_classes": ["PesquisaSalarial"] },
+    { "tag": "v4-dc-comunidade", "new_sqlite_classes": ["DoConvesComunidade"] }
   ],
   // AI (Etapa 6, 2026-09-24 — "Pergunte ao OWNews"): Workers AI, incluído no
   // plano Free sem cartão/cobrança — 10.000 Neurons/dia grátis, testado
