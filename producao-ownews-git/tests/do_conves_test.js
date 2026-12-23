@@ -37,9 +37,9 @@ catch (e) { EP_RECOMECO = new Function("return " + fs.readFileSync(EP7_ARQ, "utf
 const COMUNIDADE = require(path.join(RAIZ, "do-conves", "comunidade.js")); // Community 1.0 (ESM via require)
 const SCRIPTS = require(path.join(RAIZ, "do-conves", "scripts.js"));
 const COLECAO = require(path.join(RAIZ, "do-conves", "colecao.js")); // Identidade dos Capítulos 2.0
-const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO", "dcInteracaoHtml", "DC_ART_SCRIPT", "dcColecaoHtml", "dcCapituloRotulo", "dcNavCapitulos", "dcNumeracao",
+const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO", "dcInteracaoHtml", "DC_ART_SCRIPT", "dcColecaoHtml", "dcCapituloRotulo", "dcNavCapitulos", "dcNumeracao", "dcOgImagem", "dcShareTopoHtml",
   MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura, dcOrdenados };")(
-  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT, COLECAO.dcColecaoHtml, COLECAO.dcCapituloRotulo, COLECAO.dcNavCapitulos, COLECAO.dcNumeracao);
+  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT, COLECAO.dcColecaoHtml, COLECAO.dcCapituloRotulo, COLECAO.dcNavCapitulos, COLECAO.dcNumeracao, COLECAO.dcOgImagem, COMUNIDADE.dcShareTopoHtml);
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
 test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => {
@@ -119,7 +119,7 @@ for (const [slug, ap] of Object.entries(TEXTOS_APROVADOS)) {
     expect(html.includes("Por <b>Oliver Camacam</b>") && !/Redação OWNews/.test(html), "autoria");
     expect(html.includes('<aside class="dc-destaque" aria-label="Frase de destaque"><blockquote>“' + esc(ap.destaque) + '”</blockquote></aside>'), "frase de destaque");
     expect((html.match(/class="dc-destaque"/g) || []).length === 1, "destaque uma vez só");
-    expect(html.includes('"u":"/do-conves/' + slug + '"') && html.includes('"tipo":"article"') && html.includes('og-ownews.jpg'), "canonical / og");
+    expect(html.includes('"u":"/do-conves/' + slug + '"') && html.includes('"tipo":"article"') && html.includes('"imagemUrl":"https://ownews.com.br/img/do-conves/og/' + slug + '.jpg?v='), "canonical / og (imagem de apresentação do capítulo)");
     expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"' + ap.data) && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified"), "JSON-LD");
     expect(html.includes("Mais do Convés") && html.includes('<nav class="dc-nav-caps"') && html.includes('<a class="dc-nav-todos" href="/do-conves">'), "navegação da seção");
     expect(html.includes('"dc_leitura_"') && html.includes('"dc_compartilhar_"') && html.includes('"dc_outro_editorial_"'), "métricas de leitura/compartilhamento");
@@ -169,7 +169,7 @@ test("Seu amigo de embarque (21/12): texto integral, cabeçalho, realces, link, 
   expect(html.includes('<p class="dc-realce">A amizade pode caminhar ao lado do profissionalismo. Nunca acima dele.</p>'), "realce 2");
   expect(!html.includes('class="dc-destaque"'), "sem citação duplicada");
   for (const t of ["Quando a confiança se torna uma fragilidade", "Amizade não pode estar acima da justiça", "Empatia com equilíbrio", "Seu amigo está preparado para receber um não?", "A vida é feita de escolhas"]) expect(html.includes("<h2>" + esc(t) + "</h2>"), t);
-  expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"') && html.includes('og-ownews.jpg'), "canonical / og / description");
+  expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"') && html.includes('"imagemUrl":"https://ownews.com.br/img/do-conves/og/' + a.slug + '.jpg?v='), "canonical / og / description");
   expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"2026-12-21') && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified") && html.includes('"keywords":"Liderança, Amizade, Ética, Carreira, Relações interpessoais no offshore"'), "JSON-LD");
   expect((html.match(/data-dc="/g) || []).length === 3 && html.includes("Você tem psicológico") && html.includes('<a class="dc-nav-todos" href="/do-conves">'), "links para editoriais anteriores");
   expect(!/(?<!“)Seu amigo de embarque é realmente seu amigo\?<\/p>/.test(html) && !html.includes("Por Oliver Camacam | Do Convés"), "cabeçalho não duplicado no corpo");
@@ -230,8 +230,8 @@ test("Stories: asset versionado pelo hash, leve e sem terceiros/capacidade inven
 for (const a of lib.DC_ARTIGOS) {
   test("Stories no editorial " + a.slug + ": frase cadastrada, URL exata, nasce oculto", () => {
     const html = lib.renderDoConvesArtigo(a.slug);
-    expect(html.includes('<section class="dc-story" id="dcStory" hidden aria-label="Compartilhar nos Stories" data-frase="' + esc(a.destaque || a.titulo) + '" data-url="https://ownews.com.br/do-conves/' + a.slug + '" data-autor="Oliver Camacam"'), "data-*");
-    expect(html.includes(">Compartilhar nos Stories</button>") && html.includes('src="/js/do-conves-stories.js?v=') && (html.match(/id="dcStory"/g) || []).length === 1);
+    expect(html.includes('<section class="dc-story" id="dcStory" hidden aria-label="Compartilhar trechos nos Stories" data-frase="' + esc(a.destaque || a.titulo) + '" data-url="https://ownews.com.br/do-conves/' + a.slug + '" data-autor="Oliver Camacam"'), "data-*");
+    expect(html.includes(">Compartilhar trechos nos Stories</button>") && html.includes('src="/js/do-conves-stories.js?v=') && (html.match(/id="dcStory"/g) || []).length === 1);
     expect(!/id="share[A-Za-z]*"[^>]*dc-story/.test(html), "não colide com o rastreio de compartilhamento existente");
   });
 }
@@ -360,6 +360,46 @@ test("coleção: JS versionado = sha256 do arquivo e sem innerHTML", () => {
   const js = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-colecao.js"), "utf8");
   expect(COLECAO.DC_COLECAO_JS_VERSAO === crypto.createHash("sha256").update(js).digest("hex").slice(0, 10), "versão");
   expect(!/innerHTML|insertAdjacentHTML|document\.write/.test(js), "só textContent");
+});
+// Compartilhar (23/12/2026 — leitor: "tentei compartilhar a sua história de vida mas só vem pedaços pequenos")
+test("compartilhar: 'história completa' (link) no início e no fim, separada dos 'trechos nos Stories'", () => {
+  for (const slug of Object.keys(ESPERADO)) {
+    const h = lib.renderDoConvesArtigo(slug);
+    const cab = h.slice(h.indexOf('<div class="dc-cab">'), h.indexOf('<div class="dc-corpo">'));
+    expect(cab.includes('data-acao="compartilhar-topo"') && cab.includes(">Compartilhar história completa</span>") && cab.includes('href="#dcStory" data-acao="stories">ou trechos nos Stories</a>'), slug + ": topo (antes do texto)");
+    expect(cab.indexOf('class="dc-meta"') < cab.indexOf("dc-share-topo"), slug + ": logo abaixo de autor/data");
+    const fim = h.slice(h.indexOf('id="dcInteracao"'), h.indexOf('id="conversa"'));
+    expect(fim.includes(">Compartilhar a história completa</h2>") && fim.includes('data-acao="compartilhar"') && fim.includes(">Compartilhar história completa</span>"), slug + ": fim");
+    expect(/<div class="dc-share" id="dcShare">/.test(fim), slug + ": canais à vista no fim (sem 'hidden')");
+    for (const c of ['data-canal="whatsapp"', 'data-canal="telegram"', 'data-canal="facebook"', 'data-canal="linkedin"', 'data-canal="copiar"']) expect(h.split(c).length - 1 === 2, slug + ": " + c + " no topo e no fim");
+    expect(h.split('data-acao="compartilhar"').length === 2 && !fim.includes('data-acao="stories"') && !h.includes("Mais opções"), slug + ": um botão por função");
+    const st = h.slice(h.indexOf('id="dcStory"'));
+    expect(st.includes(">Compartilhar trechos nos Stories</button>") && st.includes("<b>trechos</b> reais deste capítulo") && st.includes('data-dc-completo>Compartilhar história completa</a>') && st.includes(">Copiar link do capítulo</button>"), slug + ": Stories = trechos, com atalho para a história completa");
+    expect((h.match(/class="dc-story-fig|data-trechos=/g) || []).length >= 1 && !/Compartilhar nos Stories/.test(h), slug + ": nomes antigos fora");
+  }
+});
+test("compartilhar: imagem de apresentação 1200×630 (JPG < 300 KB) para todo capítulo numerado", () => {
+  for (const slug of Object.keys(COLECAO.DC_CAPITULOS)) {
+    const f = path.join(RAIZ, "public", "img", "do-conves", "og", slug + ".jpg");
+    expect(fs.existsSync(f), "falta " + f + " — rode: node tests/gerar_og_do_conves.js " + slug);
+    const b = fs.readFileSync(f);
+    let i = 2, w = 0, hh = 0;
+    while (i < b.length) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc2) { hh = b.readUInt16BE(i + 5); w = b.readUInt16BE(i + 7); break; } i += 2 + len; }
+    expect(b[0] === 0xff && b[1] === 0xd8 && w === 1200 && hh === 630 && b.length < 300 * 1024, slug + ": " + w + "x" + hh + " " + b.length + " B");
+    expect(COLECAO.dcOgImagem(slug) === "https://ownews.com.br/img/do-conves/og/" + slug + ".jpg?v=" + COLECAO.DC_OG_VERSAO);
+  }
+  expect(COLECAO.dcOgImagem("capitulo-sem-numero") === null, "sem número → imagem padrão do portal");
+  expect(SRC.includes("dcOgImagem(a.slug) || OG_IMAGEM_PADRAO"), "og:image e JSON-LD usam a imagem do capítulo");
+});
+test("compartilhar: sempre a URL canônica; eventos e Stories preservados; barra genérica oculta só com o bloco ativo", () => {
+  const js = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-comunidade.js"), "utf8");
+  for (const c of ["wa.me/?text=' + encodeURIComponent(texto + ' ' + URL_C)", "t.me/share/url?url=' + encodeURIComponent(URL_C)", "sharer.php?u=' + encodeURIComponent(URL_C)", "share-offsite/?url=' + encodeURIComponent(URL_C)", "navigator.share({ title: TITULO, text: texto, url: URL_C })"]) expect(js.includes(c), c);
+  expect(!/navigator\.share\(\{\s*files/.test(js) && !/location\.href/.test(js), "história completa nunca manda arte nem URL da barra");
+  for (const e of ["'dc_share_intencao_' + canal", "'dc_share_copiado'", "'dc_share_nativo_concluido'", "'dc_share_abrir'", "'dc_stories_abrir'", "compartilhado_whatsapp", "compartilhado_telegram", "compartilhado_facebook", "compartilhado_copiar"]) expect(js.includes(e), "evento " + e);
+  const sj = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-stories.js"), "utf8");
+  for (const e of ["do_conves_story_share_a", "do_conves_story_share_ok_a", "do_conves_story_download_a", "do_conves_story_zip", "do_conves_story_open_"]) expect(sj.includes(e), "Stories: " + e);
+  const css = fs.readFileSync(path.join(RAIZ, "public", "css", "do-conves.css"), "utf8");
+  expect(css.includes(".hub-main:has(.dc-interacao:not([hidden]))>.compartilhar-bloco{display:none}"), "barra genérica");
 });
 console.log("\n" + pass + " passaram, " + fail + " falharam");
 process.exit(fail ? 1 : 0);

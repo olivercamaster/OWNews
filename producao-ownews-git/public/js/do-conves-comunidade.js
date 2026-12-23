@@ -89,30 +89,28 @@
   });
   function aviso(raiz, txt) { var s = $('.dc-share-status', raiz) || $('.dc-share-status'); if (s) { s.textContent = txt; setTimeout(function () { s.textContent = ''; }, 3500); } }
 
-  /* ---------- compartilhar ---------- */
-  var painel = $('#dcShare'), btShare = $('[data-acao="compartilhar"]', bar);
-  var texto = TITULO + ' — Do Convés, OWNews';
+  /* ---------- compartilhar a HISTÓRIA COMPLETA (URL canônica) ----------
+   * Início e fim do capítulo, e o atalho dentro da galeria de Stories. No celular abre a folha nativa do
+   * sistema com o link; sem ela (desktop), mostra os canais. Os trechos (artes) ficam só na galeria. */
+  var texto = 'Do Convés — ' + TITULO + ' A história completa, no OWNews:';
   var LINKS = {
     whatsapp: 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + URL_C),
     telegram: 'https://t.me/share/url?url=' + encodeURIComponent(URL_C) + '&text=' + encodeURIComponent(texto),
     facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(URL_C),
     linkedin: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(URL_C)
   };
-  Array.prototype.forEach.call(painel.querySelectorAll('[data-canal]'), function (b) {
-    var canal = b.getAttribute('data-canal');
+  // Os mesmos eventos do compartilhar global do portal (a barra genérica fica oculta nos capítulos).
+  var GLOBAL = { whatsapp: 'compartilhado_whatsapp', telegram: 'compartilhado_telegram', facebook: 'compartilhado_facebook', copiar: 'compartilhado_copiar' };
+  Array.prototype.forEach.call(document.querySelectorAll('.dc-share [data-canal]'), function (b) {
+    var canal = b.getAttribute('data-canal'), painel = b.closest('.dc-share');
     if (LINKS[canal]) b.href = LINKS[canal];
-    if (canal === 'nativo' && navigator.share) b.hidden = false;
     b.addEventListener('click', function (e) {
       // "intencao": o leitor abriu o canal. O navegador não confirma se a mensagem foi de fato enviada.
       ev('dc_share_intencao_' + canal);
+      if (GLOBAL[canal]) ev(GLOBAL[canal]);
       if (canal === 'copiar') {
         e.preventDefault();
-        copiar(URL_C).then(function (ok) { aviso(bar, ok ? 'Link copiado.' : 'Não foi possível copiar.'); if (ok) ev('dc_share_copiado'); });
-      } else if (canal === 'nativo') {
-        e.preventDefault();
-        // A promessa do share nativo só indica que o leitor escolheu um destino — registrado como "nativo_concluido",
-        // sem afirmar que a publicação aconteceu.
-        navigator.share({ title: TITULO, text: texto, url: URL_C }).then(function () { ev('dc_share_nativo_concluido'); }).catch(function () {});
+        copiar(URL_C).then(function (ok) { aviso(painel, ok ? 'Link da história completa copiado.' : 'Não foi possível copiar.'); if (ok) ev('dc_share_copiado'); });
       }
     });
   });
@@ -120,16 +118,38 @@
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; });
     try { var x = el('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); var ok = document.execCommand('copy'); x.remove(); return Promise.resolve(ok); } catch (e) { return Promise.resolve(false); }
   }
-  btShare.addEventListener('click', function () {
-    var abrir = painel.hidden;
-    painel.hidden = !abrir;
-    btShare.setAttribute('aria-expanded', String(abrir));
-    if (abrir) ev('dc_share_abrir');
+  // origem: 'fim' | 'topo' | 'stories'. canais: o painel a mostrar quando não há folha nativa.
+  function historiaCompleta(origem, canais, bt) {
+    ev(origem === 'fim' ? 'dc_share_abrir' : 'dc_share_abrir_' + origem);
+    if (navigator.share) {
+      ev('dc_share_intencao_nativo');
+      // A promessa só indica que o leitor escolheu um destino — "nativo_concluido", sem afirmar que publicou.
+      navigator.share({ title: TITULO, text: texto, url: URL_C }).then(function () { ev('dc_share_nativo_concluido'); }).catch(function () {});
+      return;
+    }
+    if (canais.hidden) { canais.hidden = false; if (bt) bt.setAttribute('aria-expanded', 'true'); }
+    else if (bt && bt.getAttribute('aria-expanded') === 'true' && canais.id !== 'dcShare') { canais.hidden = true; bt.setAttribute('aria-expanded', 'false'); return; }
+    if (origem !== 'topo') canais.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var primeiro = canais.querySelector('[data-canal]');
+    if (primeiro) setTimeout(function () { try { primeiro.focus({ preventScroll: true }); } catch (e) {} }, origem === 'topo' ? 0 : 400);
+  }
+  var painelFim = $('#dcShare'), topo = $('#dcShareTopo');
+  $('[data-acao="compartilhar"]', bar).addEventListener('click', function () { historiaCompleta('fim', painelFim, null); });
+  if (topo) {
+    var btTopo = $('[data-acao="compartilhar-topo"]', topo);
+    btTopo.addEventListener('click', function () { historiaCompleta('topo', $('#dcShareTopoCanais'), btTopo); });
+  }
+  // Atalho dentro da galeria de Stories ("Prefere enviar a história inteira?")
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('[data-dc-completo]');
+    if (t) { e.preventDefault(); historiaCompleta('stories', painelFim, null); }
   });
-  $('[data-acao="stories"]', bar).addEventListener('click', function () {
-    var g = document.querySelector('.dc-story');
-    ev('dc_stories_abrir');
-    if (g) { g.scrollIntoView({ behavior: 'smooth', block: 'start' }); var b = g.querySelector('button'); if (b) setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) {} }, 500); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-acao="stories"]'), function (a) {
+    a.addEventListener('click', function (e) {
+      var g = document.querySelector('.dc-story');
+      ev('dc_stories_abrir');
+      if (g && !g.hidden) { e.preventDefault(); g.scrollIntoView({ behavior: 'smooth', block: 'start' }); var b = g.querySelector('button'); if (b) setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (x) {} }, 500); }
+    });
   });
   bar.hidden = false;
 

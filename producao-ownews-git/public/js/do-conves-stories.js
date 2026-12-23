@@ -7,7 +7,7 @@
    Limites reais: um site não consegue abrir o fluxo nativo "Sharing to Stories" da Meta (exclusivo de
    apps nativos com App ID) nem colocar link clicável no Story. Então:
    - celular com Web Share API de arquivos: abre a folha de compartilhamento do sistema com a arte
-     escolhida e copia o link do episódio no mesmo toque, para colar no adesivo "Link";
+     escolhida e copia o link do capítulo no mesmo toque, para colar no adesivo "Link";
    - demais casos (desktop, navegador sem suporte): baixar a arte (PNG) ou todas (ZIP) + copiar o link.
    Métricas pela infra própria (window.ownewsEvento → /api/evento). */
 (function () {
@@ -36,7 +36,7 @@
   function aviso(t) { if (status) status.textContent = t; }
 
   function copiarLink() {
-    var ok = function () { aviso('Link do episódio copiado.'); };
+    var ok = function () { aviso('Link do capítulo copiado.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(url).then(ok, function () { aviso(url); });
     }
@@ -247,20 +247,20 @@
       bZip.disabled = false;
     }).catch(function () {
       gerando = null;
-      dica.textContent = 'Não foi possível gerar as artes neste navegador. Copie o link do episódio para compartilhar.';
+      dica.textContent = 'Não foi possível gerar as artes neste navegador. Copie o link do capítulo para compartilhar.';
     });
     return gerando;
   }
   function primeira() {
     if (podeCompartilhar(artes[0].file)) {
       bShare.hidden = false;
-      dica.textContent = 'Escolha a arte e toque em “Compartilhar esta arte” › Instagram › Stories. O link do episódio já vai copiado: no Story, use o adesivo “Link” e cole.';
+      dica.textContent = 'Escolha a arte e toque em “Compartilhar esta arte” › Instagram › Stories. O link do capítulo já vai copiado: no Story, use o adesivo “Link” e cole.';
     } else if (plat === 'ios') {
-      dica.textContent = 'Baixe a arte (ou toque e segure a imagem para salvar nas Fotos) e publique nos Stories. Copie o link do episódio para o adesivo “Link”.';
+      dica.textContent = 'Baixe a arte (ou toque e segure a imagem para salvar nas Fotos) e publique nos Stories. Copie o link do capítulo para o adesivo “Link”.';
     } else {
       dica.textContent = plat === 'desktop'
-        ? 'Baixe a arte escolhida (PNG 1080×1920) ou todas (ZIP) para postar nos Stories pelo celular, e copie o link do episódio para o adesivo “Link”.'
-        : 'Baixe a arte e publique nos Stories pelo Instagram. Copie o link do episódio para o adesivo “Link”.';
+        ? 'Baixe a arte escolhida (PNG 1080×1920) ou todas (ZIP) para postar nos Stories pelo celular, e copie o link do capítulo para o adesivo “Link”.'
+        : 'Baixe a arte e publique nos Stories pelo Instagram. Copie o link do capítulo para o adesivo “Link”.';
     }
   }
 
