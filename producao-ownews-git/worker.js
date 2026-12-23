@@ -6,6 +6,10 @@ import { triagemEditorial } from './acervo/triagem.js';
 import { dcStoryHtml } from './do-conves/stories.js';
 import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
 import DC_EP_RECOMECO from './do-conves/episodios/em-2019-eu-quis-abandonar-o-offshore.js';
+import { dcInteracaoHtml, dcRotaPublica, dcRotaAdmin, dcExcluirConta, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
+import { dcConsolidar, dcIntelRota } from './do-conves/inteligencia.js';
+import { DC_ART_SCRIPT } from './do-conves/scripts.js';
+export { DoConvesComunidade } from './do-conves/comunidade-do.js';
 
 /* Script único, reaproveitado na Home e em paginaChrome. Consulta o DOM
    só dentro do callback assíncrono do fetch — evita depender da ordem
@@ -6247,7 +6251,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    capa tipográfica com a frase de destaque — nunca foto de terceiros nem imagem
    que finja ser registro da trajetória do autor.
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = '1c4c9d7d61'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = '92b035b940'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6564,14 +6568,7 @@ const DC_HOME_SCRIPT = '<script>(function(){var s=document.getElementById("do-co
   'var go=function(){if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();ev("dc_home_impressao");break;}}},{threshold:0.35});io.observe(s);}};' +
   'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();' +
   's.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[data-dc]"):null;if(a)ev("dc_home_clique_"+a.getAttribute("data-dc"));});})();</script>';
-const DC_ART_SCRIPT = '<script>(function(){function ev(n){if(window.ownewsEvento)window.ownewsEvento(n);}' +
-  'var c=document.querySelector(".dc-corpo");if(c){var marcos=[25,50,75,100],feitos={},t=null;' +
-  'var medir=function(){var r=c.getBoundingClientRect();if(r.height<=0)return;var pct=Math.min(r.height,Math.max(0,window.innerHeight-r.top))/r.height*100;' +
-  'for(var i=0;i<marcos.length;i++){var m=marcos[i];if(pct>=m-0.5&&!feitos[m]){feitos[m]=1;ev("dc_leitura_"+m);}}if(feitos[100])window.removeEventListener("scroll",agendar);};' +
-  'var agendar=function(){if(t)return;t=setTimeout(function(){t=null;medir();},250);};window.addEventListener("scroll",agendar,{passive:true});' +
-  'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",medir);else medir();}' +
-  'document.addEventListener("click",function(e){var a=e.target.closest?e.target.closest("a[data-dc],[id^=share]"):null;if(!a)return;' +
-  'if(a.hasAttribute("data-dc"))ev("dc_outro_editorial_"+a.getAttribute("data-dc"));else ev("dc_compartilhar_"+a.id.slice(5).toLowerCase());});})();</script>';
+// DC_ART_SCRIPT (rolagem 25/50/75/90/100, outro editorial, compartilhar) mora em do-conves/scripts.js.
 // Home (Do Convés 2.0, 20/12/2026): o mais recente em destaque (capa, título, chamada, autor, leitura,
 // "Ler editorial") + os 2 seguintes compactos + "Ver todos os editoriais". Sem carrossel, sem animação.
 const DC_HOME_MAX = 3;
@@ -6613,7 +6610,7 @@ function renderDoConvesIndex() {
 }
 // Stories 2.0 (21/12/2026): 5 artes 9:16 por episódio, trechos reais do texto (do-conves/stories.js;
 // a edição troca via campo `stories`), desenhadas no navegador (public/js/do-conves-stories.js).
-const DC_STORY_JS_VERSAO = '153f2ccd09'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
+const DC_STORY_JS_VERSAO = '1c8cd84f2e'; // sha256(public/js/do-conves-stories.js)[0:10] — o teste confere
 function dcStoryBloco(a) { return dcStoryHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a), DC_AUTOR, DC_STORY_JS_VERSAO, dcOrdenados().reverse().indexOf(a) + 1); }
 function renderDoConvesArtigo(slug) {
   const a = DC_ARTIGOS.find((x) => x.slug === slug);
@@ -6636,6 +6633,7 @@ function renderDoConvesArtigo(slug) {
     dcCapa(a, 'dc-capa-art', dcChamada(a)) +
     '<div class="dc-corpo">' + texto + '</div>' +
     (a.tags && a.tags.length ? '<p class="dc-tags"><span>Temas</span>' + a.tags.map((t) => '<b>' + escaparHTML(t) + '</b>').join('') + '</p>' : '') +
+    dcInteracaoHtml(a, escaparHTML, 'https://ownews.com.br' + dcUrl(a)) +
     dcStoryBloco(a) +
     '<p class="dc-bio"><b>' + DC_AUTOR + '</b><span>' + escaparHTML(DC_BIO) + '</span></p>' +
     '<p class="dc-nota">' + escaparHTML(DC_NOTA) + '</p>' +
@@ -17259,6 +17257,7 @@ function renderPrivacidade() {
     "<h2>Excluir sua conta e seus dados</h2>" +
     '<p class="area-desc">Você pode excluir a Conta OW a qualquer momento, sem falar com ninguém, em <a href="/excluir-conta"><strong>ownews.com.br/excluir-conta</strong></a> (também no app: Meu Buddy → Conta OW → Excluir minha Conta OW). A exclusão é imediata e apaga a conta e tudo o que estava sincronizado nela. Os dados que ficam só no aparelho se apagam no próprio app (Meu Buddy → Privacidade e dados → Apagar dados deste aparelho) ou desinstalando o app. Sair da conta não apaga nada.</p>' +
     "</div>" +
+    DC_PRIVACIDADE_HTML +
     '<div class="area-group">' +
     "<h2>O que não fazemos</h2>" +
     '<p class="area-desc">Não exigimos cadastro para usar o site nem o app. Não vendemos dados. Nenhum anúncio está ativo hoje; caso o OWNews passe a exibir anúncios via Google AdSense, esta página será atualizada antes, explicando o uso de cookies de publicidade e o link para as <a href="https://adssettings.google.com" target="_blank" rel="noopener">configurações de anúncios do Google</a>. Os dados trafegam por HTTPS.</p>' +
@@ -17313,7 +17312,7 @@ function renderExcluirConta() {
     "</div>" +
     '<div class="area-group">' +
     "<h2>O que é apagado</h2>" +
-    '<p class="area-desc">A conta (e-mail e senha) e tudo o que estava sincronizado nela: escala, certificados e documentos, lista do Meu Embarque, preferências do Buddy e, no site, datas pessoais, Cruzar Escala, perfil (nome, função) e preferências de comunicação. A exclusão é imediata; só os backups automáticos do provedor podem guardar uma cópia por um curto período, até serem substituídos.</p>' +
+    '<p class="area-desc">A conta (e-mail e senha) e tudo o que estava sincronizado nela: escala, certificados e documentos, lista do Meu Embarque, preferências do Buddy e, no site, datas pessoais, Cruzar Escala, perfil (nome, função) e preferências de comunicação; no Do Convés, seus comentários, curtidas e nome de exibição na Conversa de Convés. A exclusão é imediata; só os backups automáticos do provedor podem guardar uma cópia por um curto período, até serem substituídos.</p>' +
     "</div>" +
     '<div class="area-group">' +
     "<h2>O que fica só no seu aparelho</h2>" +
@@ -17608,6 +17607,7 @@ function renderTermosDeUso() {
     "<h2>Limitação de responsabilidade</h2>" +
     '<p class="area-desc">Fazemos o possível para manter as informações corretas e atualizadas (ver nossa <a href="/politica-editorial">Política Editorial</a>), mas o conteúdo é fornecido "como está", sem garantia de exatidão total ou disponibilidade ininterrupta do site. Links para sites de terceiros são fornecidos por conveniência — não somos responsáveis pelo conteúdo desses sites.</p>' +
     "</div>" +
+    DC_TERMOS_HTML +
     '<div class="area-group">' +
     "<h2>Alterações</h2>" +
     '<p class="area-desc">Estes termos podem ser atualizados conforme o OWNews evolui. Mudanças relevantes serão refletidas nesta mesma página.</p>' +
@@ -20149,6 +20149,7 @@ export class PageViews {
     // Command Center: evento próprio de uso de ferramenta (nunca PII —
     // só nome do evento, caminho e sessão efêmera já usada em toda a
     // camada de analytics existente).
+    if (url.pathname.startsWith("/dc-intel/")) return dcIntelRota(this.sql, url);
     if (request.method === "POST" && url.pathname === "/evento") {
       let corpo = {};
       try { corpo = await request.json(); } catch {}
@@ -20315,6 +20316,7 @@ export class PageViews {
     // "totals" (o acumulado real) nunca é tocado aqui.
     const limiteDias = new Date(Date.now() - RETENCAO_COMMAND_CENTER_MS).toISOString().slice(0, 10);
     this.sql.exec("DELETE FROM visit_days WHERE day < ?", limiteDias);
+    try { dcConsolidar(this.sql); } catch (e) {} // Do Convés: histórico diário antes da limpeza de 65 dias
     this.sql.exec("DELETE FROM pageviews_raw WHERE ts < ?", Date.now() - RETENCAO_COMMAND_CENTER_MS);
     this.sql.exec("DELETE FROM events WHERE ts < ?", Date.now() - RETENCAO_COMMAND_CENTER_MS);
     await this.state.storage.setAlarm(Date.now() + 3600000);
@@ -21263,6 +21265,7 @@ function renderCCDashboard() {
     '<button type="button" class="cc-tab-btn" data-tab="conteudo">CONTEÚDO</button>' +
     '<button type="button" class="cc-tab-btn" data-tab="ferramentas">FERRAMENTAS</button>' +
     '<button type="button" class="cc-tab-btn" data-tab="editorial">EDITORIAL</button>' +
+    '<a class="cc-tab-link" href="/command-center/do-conves" style="font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--cyan-dim);padding:10px 14px;white-space:nowrap;text-decoration:none;flex-shrink:0">DO CONVÉS ↗</a>' +
     '<button type="button" class="cc-tab-btn" data-tab="sistema">SISTEMA</button>' +
     '<button type="button" class="cc-tab-btn" data-tab="vagas">VAGAS</button>' +
     '<button type="button" class="cc-tab-btn" data-tab="seo">SEO</button>' +
@@ -22182,6 +22185,12 @@ export default {
     if (/^\/radar-offshore(\/|$)/.test(new URL(request.url).pathname)) return rotaRadarOffshore(request, env);
     const url = new URL(request.url);
     futebolConfigurar(env);
+    // Do Convés Community 1.0: curtidas, Conversa de Convés e moderação (lógica em do-conves/comunidade.js).
+    if (url.pathname.startsWith('/api/dc/') || url.pathname.startsWith('/api/cc/dc/') || url.pathname === '/command-center/do-conves') {
+      const dcDeps = { slugs: new Set(DC_ARTIGOS.map((x) => x.slug)), ehBot: (ua) => !ua || PADRAO_BOT_PRESENCA.test(ua), ccAutenticado, autor: DC_AUTOR,
+        episodios: dcOrdenados().map((x) => ({ slug: x.slug, titulo: x.titulo, publicadoEm: x.publicadoEm, tags: x.tags || [], url: 'https://ownews.com.br' + dcUrl(x) })) };
+      return (await dcRotaPublica(request, env, url, dcDeps)) || (await dcRotaAdmin(request, env, url, dcDeps));
+    }
     if (url.pathname === "/img") {
       let alvo; try { alvo = new URL(url.searchParams.get("u") || ""); } catch (e) { return new Response("url inválida", { status: 400 }); }
       if (alvo.protocol !== "https:" || !HOSTS_IMG_PROXY.test(alvo.hostname)) return new Response("host não permitido", { status: 400 });
@@ -23159,15 +23168,8 @@ export default {
 
     // Exclusão da Conta OW: repassa SÓ o token do usuário ao coletor (que tem a chave
     // administrativa). Nada do corpo é repassado — o coletor identifica o usuário pelo token.
-    if (url.pathname === "/api/conta/excluir") {
-      if (request.method !== "POST") return new Response(JSON.stringify({ ok: false, erro: "metodo" }), { status: 405, headers: { "Content-Type": "application/json" } });
-      try {
-        const r = await fetch(COLETOR_BASE_URL + "/conta/excluir", { method: "POST", headers: { Authorization: request.headers.get("Authorization") || "" } });
-        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-      } catch {
-        return new Response(JSON.stringify({ ok: false, erro: "falha" }), { status: 502, headers: { "Content-Type": "application/json" } });
-      }
-    }
+    // Exclusão integrada: apaga a Conversa de Convés da conta e só então a conta (do-conves/comunidade.js).
+    if (url.pathname === "/api/conta/excluir") return dcExcluirConta(request, env, COLETOR_BASE_URL);
 
     if (url.pathname === "/politica-editorial") {
       return new Response(renderPoliticaEditorial(), {

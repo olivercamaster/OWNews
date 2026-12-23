@@ -146,7 +146,7 @@ function png(buf) { // largura/altura do IHDR
       const clip = await page.evaluate(() => window.__clip);
       ok(pre + ": Copiar link do episódio", clip[clip.length - 1] === "https://ownews.com.br/do-conves/" + slug);
       await page.waitForTimeout(300);
-      ok(pre + ": métricas próprias (/api/evento) disparadas", evs.includes("do_conves_story_open_" + perfil) && evs.includes("do_conves_story_download") && evs.includes("do_conves_story_zip"), evs.join(","));
+      ok(pre + ": métricas próprias (/api/evento) disparadas", evs.includes("do_conves_story_open_" + perfil) && evs.some((e) => /^do_conves_story_download_a[1-5]$/.test(e)) && evs.includes("do_conves_story_zip"), evs.join(","));
       ok(pre + ": sem erro de JavaScript", erros.length === 0, erros.join(" | "));
       if (slug === DC_ARTIGOS[0]) await page.locator("#dcStory").screenshot({ path: path.join(SAIDA, "galeria-" + perfil + ".png") });
       await ctx.close();
