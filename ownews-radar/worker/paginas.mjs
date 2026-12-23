@@ -7,7 +7,18 @@ import {
   mesExtenso, n0, navSecoes, pct, reais, rodapeFonte, vazio,
 } from './ui.mjs';
 
+import { quedaAtipica, rankingCampos } from './jazidas.mjs';
+
 const pagina = (o) => ({ status: 200, ...o });
+// Quality First 1.0 (21/12/2026): página de dados ANP → ficha da unidade no portal (/radar/<slug>). Propósitos
+// distintos (dados oficiais × características/histórico), ligados nos dois sentidos e sem canonical entre si.
+// O inverso está no portal (RADAR_ANP_UNIDADE em producao-ownews-git/worker.js).
+export const FICHA_PORTAL = {
+  'petrobras-71': 'p-71', 'petrobras-74': 'p-74', 'petrobras-76': 'p-76', 'petrobras-77': 'p-77', 'petrobras-78': 'p-78', 'petrobras-79': 'p-79',
+  'fpso-almirante-barroso': 'fpso-almirante-barroso', 'fpso-atlanta': 'fpso-atlanta', 'fpso-carioca': 'fpso-carioca-mv30',
+  'fpso-guanabara': 'fpso-guanabara-mv31', 'fpso-maria-quiteria': 'fpso-maria-quiteria', 'fpso-sepetiba': 'fpso-sepetiba',
+};
+const NOTA_QUEDA = '<p class="ro-nota" data-queda-atipica>Queda atípica no último mês da base: o valor oficial da ANP ficou muito abaixo dos meses anteriores. A ANP informa que variações podem decorrer de paradas programadas, entrada ou saída de poços e comissionamento — o número é mantido como publicado.</p>';
 
 /* Indexação das fichas (AdSense / conteúdo de baixo valor, 31/10/2026): só entra no índice e no sitemap a
    ficha que tem dado próprio além do cadastro — medido no crawl, as sem isso tinham 36–91 palavras.
@@ -114,8 +125,9 @@ export function unidade({ u, unidades, campos, operadores, noticias, meta }) {
   const html = `${cabecalho({ kicker: u.tipo || (sonda ? 'Sonda' : 'Unidade offshore'), titulo: u.nome, sub: alias ? `Conhecida no setor como P-${alias[1]}.` : null, migalhas: [[sonda ? 'Sondas' : 'Unidades', sonda ? `${BASE}/sondas` : `${BASE}/unidades`], [u.nome, null]] })}
 ${u.foto ? `<figure class="ro-foto"><img src="${esc(u.foto.url)}" alt="${esc(u.nome)}" loading="lazy" decoding="async" width="640" height="360"><figcaption>${u.foto.credito ? `Foto: ${esc(u.foto.credito)} · ` : ''}<a href="${esc(u.foto.ficha)}">Ficha da unidade no OWNews</a></figcaption></figure>` : ''}
 <section class="ro-bloco"><h2>Dados da unidade</h2>${dados(pares)}</section>
-${!sonda ? `<section class="ro-bloco"><h2>Produção</h2>${p ? `${cartoes([{ valor: barris(p.petroleo_bbl_d), rotulo: `petróleo · ${mesExtenso(p.mes)}` }, { valor: gas(p.gas_mil_m3_d), rotulo: `gás natural · ${mesExtenso(p.mes)}` }, { valor: n0(p.pocos), rotulo: 'poços produtores ligados à unidade no mês' }])}${graficoMensal(u.serie, { titulo: `Petróleo — ${u.nome}, últimos meses (barris por dia)` })}` : vazio('Sem produção registrada para esta unidade no último mês da base da ANP.')}</section>` : ''}
+${!sonda ? `<section class="ro-bloco"><h2>Produção</h2>${p ? `${cartoes([{ valor: barris(p.petroleo_bbl_d), rotulo: `petróleo · ${mesExtenso(p.mes)}` }, { valor: gas(p.gas_mil_m3_d), rotulo: `gás natural · ${mesExtenso(p.mes)}` }, { valor: n0(p.pocos), rotulo: 'poços produtores ligados à unidade no mês' }])}${graficoMensal(u.serie, { titulo: `Petróleo — ${u.nome}, últimos meses (barris por dia)` })}${quedaAtipica(u.serie) ? NOTA_QUEDA : ''}` : vazio('Sem produção registrada para esta unidade no último mês da base da ANP.')}</section>` : ''}
 ${!sonda && Number.isFinite(u.lat) ? `<p class="ro-acoes"><a class="ro-botao" href="${BASE}/mapa#unidade=${esc(u.slug)}">Ver no mapa</a></p>` : ''}
+${FICHA_PORTAL[u.slug] ? `<p class="ro-nota" data-ficha-portal>Características técnicas, histórico e notícias da unidade: <a href="/radar/${FICHA_PORTAL[u.slug]}">ficha da ${esc(u.nome)} no OWNews</a>.</p>` : ''}
 ${listaNoticias(nUnid, `Notícias sobre ${u.nome}`, `Nenhuma notícia do OWNews cita ${u.nome} nos últimos 12 meses.`)}
 ${op ? listaNoticias(nOp, `Notícias de ${op.nome} (empresa)`) : ''}
 <p class="ro-nota">Carreiras: ${carreira}. Conteúdo geral por tipo de instalação, não sobre a tripulação desta unidade.</p>
@@ -143,6 +155,13 @@ ${rodapeFonte(meta, ['campos', 'concessionarios', 'producao_mar'])}`;
   return pagina({ titulo: 'Campos offshore no Brasil — Radar Offshore', canonical: `${BASE}/campos`, descricao: `${lista.length} campos marítimos de petróleo e gás no Brasil: operador, bacia, situação e produção mensal oficial da ANP.`, html });
 }
 
+function jazidaHtml(c) {
+  if (!c.jazida) return '';
+  const linhas = c.jazida.partes.map((x) => `<tr><td>${esc(x.rotulo)}<br><small>ANP: ${esc(x.nome_anp || x.nome)}${x.contrato ? ` · contrato ${esc(x.contrato)}` : ''}</small></td><td>${x.producao ? esc(barris(x.producao.petroleo_bbl_d)) : '—'}</td><td>${x.producao ? esc(gas(x.producao.gas_mil_m3_d)) : '—'}</td></tr>`).join('');
+  const p = c.producao;
+  return `<div data-jazida><p class="ro-nota">Jazida compartilhada: a ANP registra a produção em dois contratos. Os valores acima somam os dois registros oficiais do mesmo mês; os poços são os mesmos e não são somados.</p><table class="ro-tabela"><thead><tr><th scope="col">Contrato${p ? ` · ${esc(mesExtenso(p.mes))}` : ''}</th><th scope="col">Petróleo</th><th scope="col">Gás natural</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+
 export function campo({ c, unidades, operadores, noticias, meta }) {
   const ops = opsMap(operadores);
   const uPorId = new Map((unidades || []).map((u) => [u.id, u]));
@@ -151,6 +170,7 @@ export function campo({ c, unidades, operadores, noticias, meta }) {
   const sondas = (c.sondas || []).map((id) => uPorId.get(id)).filter(Boolean);
   const p = c.producao;
   const html = `${cabecalho({ kicker: 'Campo offshore', titulo: c.nome, sub: c.bacia ? `Bacia de ${c.bacia}${c.estado ? ` · ${c.estado}` : ''}` : null, migalhas: [['Campos', `${BASE}/campos`], [c.nome, null]] })}
+${c.jazida_base ? `<p class="ro-nota" data-jazida-parte>Este registro da ANP é a parcela do Excedente da Cessão Onerosa da jazida de ${esc(c.jazida_base.nome)}. A produção total da jazida está em <a href="${BASE}/campos/${esc(c.jazida_base.slug)}">Campo de ${esc(c.jazida_base.nome)}</a>.</p>` : ''}
 <section class="ro-bloco"><h2>Dados do campo</h2>${dados([
     ['Operador', op ? linkOp(c.operador, ops) : null],
     ['Situação', c.situacao ? esc(c.situacao) : null],
@@ -159,7 +179,7 @@ export function campo({ c, unidades, operadores, noticias, meta }) {
     ['Rodada', c.rodada ? esc(c.rodada) : null],
     ['Concessionários', c.concessionarios?.length ? c.concessionarios.map((x) => `${esc(x.nome)}${Number.isFinite(x.participacao) ? ` — ${esc(String(x.participacao).replace('.', ','))}%` : ''}${x.operador ? ' (operador)' : ''}`).join('<br>') : null],
   ])}</section>
-<section class="ro-bloco"><h2>Produção</h2>${p && (p.petroleo_bbl_d > 0 || p.gas_mil_m3_d > 0) ? `${cartoes([{ valor: barris(p.petroleo_bbl_d), rotulo: `petróleo · ${mesExtenso(p.mes)}` }, { valor: gas(p.gas_mil_m3_d), rotulo: `gás natural · ${mesExtenso(p.mes)}` }, { valor: n0(p.pocos), rotulo: 'poços produtores no mês' }])}${graficoMensal(c.serie, { titulo: `Petróleo — campo de ${c.nome}, últimos meses (barris por dia)` })}` : vazio('Sem produção registrada no último mês da base da ANP.')}</section>
+<section class="ro-bloco"><h2>Produção</h2>${p && (p.petroleo_bbl_d > 0 || p.gas_mil_m3_d > 0) ? `${cartoes([{ valor: barris(p.petroleo_bbl_d), rotulo: `petróleo · ${mesExtenso(p.mes)}` }, { valor: gas(p.gas_mil_m3_d), rotulo: `gás natural · ${mesExtenso(p.mes)}` }, { valor: n0(p.pocos), rotulo: 'poços produtores no mês' }])}${graficoMensal(c.serie, { titulo: `Petróleo — campo de ${c.nome}, últimos meses (barris por dia)` })}${quedaAtipica(c.serie) ? NOTA_QUEDA : ''}${jazidaHtml(c)}` : vazio('Sem produção registrada no último mês da base da ANP.')}</section>
 <section class="ro-bloco"><h2>Unidades de produção</h2>${plat.length ? `<ul class="ro-lista">${plat.map((u) => linhaUnidade(u, ops)).join('')}</ul>` : vazio('Nenhuma plataforma da base da ANP lista este campo.')}</section>
 ${sondas.length ? `<section class="ro-bloco"><h2>Sondas com atividade registrada</h2><ul class="ro-lista">${sondas.map((u) => linhaUnidade(u, ops)).join('')}</ul></section>` : ''}
 <p class="ro-acoes"><a class="ro-botao" href="${BASE}/mapa#campo=${esc(c.slug)}">Ver no mapa</a></p>
@@ -217,7 +237,7 @@ ${atu ? cartoes([
   ]) : vazio()}
 ${graficoMensal(s, { titulo: 'Petróleo no mar — últimos 12 meses (barris por dia)' })}
 ${graficoMensal(s, { campo: 'gas_mil_m3_d', formatar: gas, titulo: 'Gás natural no mar — últimos 12 meses (m³ por dia)' })}
-<section class="ro-bloco"><h2>Maiores campos em ${esc(mesExtenso(p?.mes_referencia))}</h2>${p?.campos?.length ? tabela(p.campos, cPorId, 'campos') : vazio()}</section>
+<section class="ro-bloco"><h2>Maiores campos em ${esc(mesExtenso(p?.mes_referencia))}</h2>${p?.campos?.length ? tabela(rankingCampos(p.campos, campos), cPorId, 'campos') : vazio()}</section>
 <section class="ro-bloco"><h2>Maiores unidades em ${esc(mesExtenso(p?.mes_referencia))}</h2>${p?.unidades?.length ? tabela(p.unidades, uPorId, 'unidades') : vazio()}</section>
 <p class="ro-nota">Petróleo = óleo + condensado, convertido de m³ para barris (1 m³ = 6,2898 barris) e dividido pelos dias do mês. Gás natural = associado + não associado. A ANP publica a produção com cerca de dois meses de defasagem.</p>
 ${rodapeFonte(meta, ['producao_mar'])}`;

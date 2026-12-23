@@ -118,10 +118,17 @@ test("CASO 1d (03/11): internacional urgente (acidente) pode ser manchete", () =
   const s = H.selecionarHomeServidor(ordenar([urg, br]), AGORA);
   expect(s.hero.id === urg.id, "hero=" + s.hero.title);
 });
-test("CASO 1e (03/11): sem indexável em 24h, a Home não congela — usa a melhor recente", () => {
+test("CASO 1e (Quality First 1.0, 21/12): fora do índice e sem urgência não ocupa vaga — a Home usa a indexável mais recente", () => {
   const intl = art(2, 80, { _noIndice: false }), br = art(30, 90, { _noIndice: true });
   const s = H.selecionarHomeServidor(ordenar([intl, br]), AGORA);
-  expect(s.hero.id === intl.id, "hero=" + (s.hero && s.hero.title));
+  expect(s.hero.id === br.id, "hero=" + (s.hero && s.hero.title));
+  expect(!s.laterais.some((x) => x.id === intl.id), "noindex sem urgência entrou nas laterais");
+});
+test("Quality First 1.0: laterais só com indexáveis (ou urgentes); noindex comum fica fora mesmo com bloco incompleto", () => {
+  const br = art(2, 80, { _noIndice: true }), intl1 = art(3, 85, { _noIndice: false }), intl2 = art(4, 85, { _noIndice: false });
+  const urg = art(5, 60, { _noIndice: false, title: "Vazamento em navio-sonda no Golfo do México" });
+  const s = H.selecionarHomeServidor(ordenar([br, intl1, intl2, urg]), AGORA);
+  expect(s.hero.id === br.id && s.laterais.map((x) => x.id).join() === urg.id, s.laterais.map((x) => x.title).join(" / "));
 });
 
 test("CASO 1b: reprodução de 20/10 — matéria de 22h (75) vs nova de 2h (63) → nova", () => {
@@ -164,7 +171,8 @@ test("CASO 3: nada forte em 24h → a melhor válida de 24h; 24–48h só comple
 
 test("CASO 3b: nada em 7 dias (ou nada do escopo) → null / sem manchete (estado vazio honesto)", () => {
   expect(H.selecionarHomeServidor([art(200, 90), art(300, 95)], AGORA) === null);
-  expect(H.selecionarHomeServidor([art(60, 90, { _noIndice: false })], AGORA).hero === null);
+  const soFora = H.selecionarHomeServidor([art(60, 90, { _noIndice: false })], AGORA);
+  expect(soFora === null || soFora.hero === null);
   expect(H.selecionarHomeServidor([], AGORA) === null);
 });
 

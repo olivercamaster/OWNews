@@ -26,7 +26,8 @@ test("nada inventado: números e itens de norma das explicações existem no cat
 });
 test("página, rota, sitemap e rodapé", () => {
   expect(W.includes('if (url.pathname === "/quiz-offshore") return new Response(renderQuizOffshore()') && W.includes('<div id="quizApp">'), "rota/página");
-  expect(/ROTAS_ESTATICAS_SITEMAP = \[[^\]]*"\/quiz-offshore"/.test(W), "sitemap");
+  // Quality First 1.0 (21/12/2026): o quiz continua no ar e no rodapé, mas saiu do sitemap (sem texto próprio indexável).
+  expect(!/ROTAS_ESTATICAS_SITEMAP = \[[^\]]*"\/quiz-offshore"/.test(W), "quiz voltou ao sitemap");
   expect(W.includes('<a href="/quiz-offshore">Quiz Offshore</a>'), "rodapé");
 });
 console.log(`\n${ok} passaram, ${falhas} falharam`); process.exit(falhas ? 1 : 0);

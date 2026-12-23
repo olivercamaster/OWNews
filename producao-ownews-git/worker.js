@@ -1,5 +1,8 @@
 // Placares de futebol (serviço AO VIVO): módulo separado, ver ao-vivo/futebol.js.
 import { futebolConfigurar, futebolResponder, futebolModuloHome } from './ao-vivo/futebol.js';
+// Quality First 1.0: decisões editoriais sobre o acervo (noindex revisado, desfechos, títulos corrigidos).
+import { NOINDEX_EDITORIAL, DESFECHOS_NOTICIAS, TITULOS_DESFECHO, tituloCorrigido, RADAR_ANP_UNIDADE } from './acervo/qualidade.js';
+import { triagemEditorial } from './acervo/triagem.js';
 import { dcStoryHtml } from './do-conves/stories.js';
 import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
 import DC_EP_RECOMECO from './do-conves/episodios/em-2019-eu-quis-abandonar-o-offshore.js';
@@ -5219,6 +5222,12 @@ function linkDocumentoPrimario(urlFonte) {
 /* Correções que mudam o sentido de uma notícia: nota na própria matéria e
    registro em /correcoes (Política de Correções). Data = dia da correção. */
 const CORRECOES_NOTICIAS = [
+  // Quality First 1.0: correção de DADO do Radar exibido no bloco "No Radar Offshore" de 19 notícias (o texto
+  // das notícias estava certo). `ids` = notícias que exibiam o número; a nota aparece em cada uma.
+  // DATA: dia em que a correção entrou em produção (Radar publicado em 23/12/2026, versão b9d51cc3).
+  { id: "radar-jazidas-compartilhadas", url: "/radar-offshore/campos/buzios", data: '2026-12-23', titulo: "Radar Offshore — produção de Búzios, Atapu, Sépia e Itapu",
+    ids: ["20bfae76-c422-4dc9-bb01-4dd635b78fa0", "fa1be679-052e-419a-ba08-c86e1408838b", "940c2d7d-5501-4cb0-a189-e30344916033", "6b62a054-9952-46ac-87f8-bdfef2fadfae", "3b0cba43-bb2a-470d-a79b-7eb4862bb845", "229248bf-9538-43e5-8d17-ee45a6d51046", "7942ee2f-3455-4d16-bde0-607345f9105e", "8354645e-63dd-4f75-b903-49024759b88f", "68044762-f966-40ac-9850-7035c337c135", "3ae4415c-2767-4323-b453-c7b447001f30", "71a46e5c-1cce-467d-9bf2-746721cac7cc", "c96a177a-ad87-4c60-ad5c-7026e3bbd397", "999f6a0f-08fb-4735-a6bf-d7ddd7a5fb45", "baf31e78-ee1b-44ce-a075-6a87611c6dbc", "59991d8d-23ef-4d66-9701-71b857dd4260", "724edd6b-97a4-42d5-9579-58702f86a0f5", "e0f380a1-ad8d-4b31-8605-c2ec1481d49c", "3ee0f3b8-ab1b-4599-b873-b33bd12da165", "5b9dc5e8-67cd-4d0b-808e-42bc2639578a"],
+    texto: "O bloco \"No Radar Offshore\" e as páginas desses campos mostravam só a produção que a ANP registra no contrato da Cessão Onerosa. A ANP registra cada uma dessas jazidas em dois contratos (Cessão Onerosa e Excedente da Cessão Onerosa). Em outubro de 2026, Búzios aparecia com 289,3 mil barris/dia; somados os dois registros oficiais, foram 1,11 milhão. O Radar agora exibe o total e a divisão por contrato." },
   { id: "aviacao-offshore-huet", url: "/aviacao-offshore", data: '2026-11-14', titulo: "Aviação Offshore — Curiosidades",
     texto: "O HUET aparecia como \"treinamento obrigatório para voar\". A exigência vem da operadora contratante e do contrato, não de uma norma geral. O texto agora diz que ele costuma ser exigido." },
   { id: "glossario-cbsp", url: "/glossario", data: '2026-11-14', titulo: "Glossário Offshore e Certificados Offshore — CBSP",
@@ -5283,6 +5292,13 @@ const EMAIL_EDITORIAL = '';
 function emailEditorialTexto() {
   return EMAIL_EDITORIAL ? ' Também por e-mail: <a href="mailto:' + EMAIL_EDITORIAL + '">' + EMAIL_EDITORIAL + '</a>.' : '';
 }
+/* Quality First 1.0: prévia de evento que já aconteceu fica como arquivo e aponta o desfecho publicado. */
+function blocoDesfechoNoticia(id) {
+  const alvos = (typeof DESFECHOS_NOTICIAS !== 'undefined' && DESFECHOS_NOTICIAS[id]) || [];
+  if (!alvos.length) return '';
+  return '<p class="materia-fonte-desfecho" data-desfecho><strong>Arquivo:</strong> esta nota anunciava um evento que já aconteceu. O desfecho: ' +
+    alvos.map((a) => '<a href="/noticia?id=' + encodeURIComponent(a) + '">' + escaparHTML(TITULOS_DESFECHO[a] || 'ver a notícia') + '</a>').join(' · ') + '</p>';
+}
 function blocoProvenienciaNoticia(artigo, camada) {
   let host = '';
   try { host = new URL(artigo.original_url).hostname.replace(/^www\./, ''); } catch (e) { host = ''; }
@@ -5302,7 +5318,7 @@ function blocoProvenienciaNoticia(artigo, camada) {
   const publicado = dataOWNews ? formatarDataCurtaServidor(dataOWNews) : null;
   const revisado = artigo.buddy_reviewed_at && dataOWNews && Date.parse(artigo.buddy_reviewed_at) - Date.parse(dataOWNews) > 6 * 3600000
     ? formatarDataCurtaServidor(artigo.buddy_reviewed_at) : null;
-  const correcao = CORRECOES_NOTICIAS.find((c) => c.id === artigo.id);
+  const correcao = CORRECOES_NOTICIAS.find((c) => c.id === artigo.id || (Array.isArray(c.ids) && c.ids.includes(artigo.id)));
   return '<section class="materia-fonte" aria-label="Fonte">' +
     '<p class="materia-fonte-nome">Fonte: <strong>' + nome + '</strong>' +
     (externo ? ' · <a href="' + escaparHTML(externo.url) + '" target="_blank" rel="noopener nofollow">' + externo.rotulo + '</a>' : '') + '</p>' +
@@ -5310,6 +5326,7 @@ function blocoProvenienciaNoticia(artigo, camada) {
       ? 'Conteúdo elaborado pelo OWNews a partir das informações da fonte citada. Assinatura: <a href="/politica-editorial#autoria">Redação OWNews</a> (coleta, redação com apoio de IA e checagens automáticas; não é reportagem própria).'
       : 'Registro da pauta: esta página não tem texto editorial do OWNews.') + '</p>' +
     (correcao ? '<p class="materia-fonte-correcao"><strong>Correção (' + escaparHTML(formatarDataCurtaServidor(correcao.data)) + '):</strong> ' + escaparHTML(correcao.texto) + '</p>' : '') +
+    blocoDesfechoNoticia(artigo.id) +
     '<p class="materia-fonte-meta">' + (publicado ? 'Publicado em ' + escaparHTML(publicado) + ' · ' : '') +
     (revisado ? 'Atualizado em ' + escaparHTML(revisado) + ' · ' : '') +
     '<a href="/politica-editorial#como-produzimos">Como produzimos</a> · ' +
@@ -5810,7 +5827,6 @@ function classificarIndexacaoNoticia(artigo, camada) {
    ligação com o Brasil (161 de 568 no levantamento) é tradução/adaptação sem valor próprio para o público
    do OWNews. Continua publicada (página, Home, Buddy), mas fica fora do índice e dos sitemaps. */
 const FONTES_INTERNACIONAIS_EN = new Set(['Offshore Energy', 'Marine Technology News', 'Transocean', 'SBM Offshore', 'OE Digital', 'World Oil']);
-const LIGACAO_BRASIL = /\bbrasil|brasileir|petrobras|\banp\b|pr[ée]-sal|bacia (de |do |potiguar)(campos|santos|esp[ií]rito santo|sergipe|foz)|margem equatorial|foz do amazonas|maca[ée]|rio de janeiro|niter[óo]i|b[úu]zios|\bmero\b|\bprio\b|\bppsa\b|sapinho[áa]|\blibra\b|\btupi\b|guanabara|amap[áa]/i;
 /* AdSense — baixo valor (15/11/2026): o índice fica com o que é do escopo offshore (E&P, plataformas, apoio
    marítimo, leilões de áreas, segurança operacional, trabalho embarcado). Varejo de combustíveis, subsídios,
    biometano, tarifas de gás, portos, cotação diária, assembleias e eventos continuam publicados, mas noindex,follow
@@ -5843,15 +5859,38 @@ const DUPLICATAS_CONFIRMADAS = {
   '5b5e64f9-8a60-4a55-88f5-92aedc3b6b72': '5327d7e4-4320-420b-953a-c32c09fbc26c', // Oeste de Jubarte
   'f83ad146-14e8-44bf-9773-f217b1393de0': 'd2778353-34e2-4e80-8bd7-bc7517f9bb5e', // Chambriard, gas release
   // 19/12/2026: MegaWhat repete o anúncio da Petrobras (02/10) da 2ª descoberta em Morpho; canônica = fonte primária.
-  '73c31e53-7a61-4f7f-bc96-386584c9875c': '900c9fc0-7324-43cd-9f7c-152cb111fdfb'  // Amapá, Morpho
+  '73c31e53-7a61-4f7f-bc96-386584c9875c': '900c9fc0-7324-43cd-9f7c-152cb111fdfb', // Amapá, Morpho
+  // Quality First 1.0 (21/12/2026): 15 pares confirmados por leitura do resumo e do corpo (mesmo fato).
+  // Canônica = fonte primária ou a cobertura mais completa. Nenhuma canônica é duplicata (sem cadeia).
+  // Registro: docs/ACERVO-BAIXO-VALOR-2026-12-21.csv e docs/QUALITY-FIRST-1.0-2026-12-21.md.
+  '91566f57-a883-467e-b0de-0d13d7ad034d': '99b0b760-e786-4b3f-aa22-c5719248483c', // produção de julho (gov.br) → boletim ANP
+  '640cde1c-3022-4351-90a7-bb907839c5e5': 'afb8806e-6a56-4538-b5ae-99dc61c5901a', // estudo portos × eólica offshore → MME/MPOR
+  '5c893a27-207f-4c9a-b8c3-9d31a6ed9b08': '38084b5f-c16e-4233-a484-2630bbffe764', // ampliação de 11 plataformas
+  'b4901132-f221-4e58-8214-388098393626': '224d9bfb-76d9-4cb0-a3cc-d2a60970232c', // MoU PPSA × GyP (Vaca Muerta)
+  '55012806-4a28-4b77-90b6-c5ae1ac22c9c': 'f61b33be-4d3f-4659-877d-26220543571e', // edital do 1º leilão de gás da União
+  '7029d682-4527-4a35-9d7c-80ac83151f76': 'f61b33be-4d3f-4659-877d-26220543571e', // edital do 1º leilão de gás da União
+  'b0e545bd-40ee-4f8a-9b2a-bf23103a367f': '82a67669-817b-45d2-a31b-a2e44c640321', // decreto da eólica offshore (Brazil Windpower)
+  '2b6c1ecf-f938-4ef4-bb78-7a8454758eb8': 'a7fb4ca3-cc05-47b6-9cb4-4ad06262904c', // estimativa EPE para Pelotas
+  'c046b024-f8f1-4041-bfc5-8202904a71e2': 'd4c6d9ea-4cf1-4c43-8769-c34496fe049a', // Equinor leva Rubi (07/10)
+  'b5f34267-0feb-4ac8-aaf8-307588656f0f': '94ed2569-16d5-4f73-85a4-ae36a3b1d4f2', // Cruzeiro do Sul → resultado da partilha (ANP)
+  'f5fc867d-1092-4c64-a2d7-76053fb757d5': '94ed2569-16d5-4f73-85a4-ae36a3b1d4f2', // Jade → resultado da partilha (ANP)
+  '1a44bf05-e2dd-4bfc-b7cd-d6aac2009f4a': '1b75edd2-b22b-460e-ad0f-9dfae5034d5d', // Magnetita/Hematita → resultado da concessão (ANP)
+  '52a8afe6-51f8-4cc8-837d-83d9d97c19b7': '1b75edd2-b22b-460e-ad0f-9dfae5034d5d', // blocos do Ceará → resultado da concessão (ANP)
+  'f49ca8fa-7c0d-4493-af3b-cef0e136bf69': '1b75edd2-b22b-460e-ad0f-9dfae5034d5d', // bacias sem lance → resultado da concessão (ANP)
+  'fc251c1f-2777-4ab3-8b4a-337430014b30': '1b75edd2-b22b-460e-ad0f-9dfae5034d5d'  // nota da Petrobras → resultado da concessão (ANP)
 };
+
+// Quality First 1.0 (21/12/2026): NOINDEX_EDITORIAL (102 notícias revisadas uma a uma), DESFECHOS_NOTICIAS,
+// TITULOS_DESFECHO, TITULOS_CORRIGIDOS e tituloCorrigido ficam em acervo/qualidade.js (importados no topo).
 function noticiaNoIndice(artigo, camada) {
   if (artigo && DUPLICATAS_CONFIRMADAS[artigo.id]) return false;
+  if (artigo && NOINDEX_EDITORIAL[artigo.id]) return false;
   if (classificarIndexacaoNoticia(artigo, camada).estado !== 'INDEXABLE') return false;
   if (!noticiaNoEscopo(artigo.title, [camada && camada.corpo, camada && camada.buddy_summary].join(' '))) return false;
-  if (!FONTES_INTERNACIONAIS_EN.has(artigo.image_credit)) return true;
-  const texto = [artigo.title, camada && camada.corpo, camada && camada.why_it_matters, camada && camada.buddy_summary].join(' ');
-  return LIGACAO_BRASIL.test(texto);
+  // Quality First 1.0 (21/12/2026): ligação com o Brasil e prévia datada pela régua única de
+  // acervo/triagem.js (mesma do coletor) — qualquer idioma e fonte; ANP estrangeira e menção incidental
+  // não contam; o impacto (texto da IA) não é evidência. Antes: só fontes EN, com o impacto no teste.
+  return triagemEditorial({ titulo: artigo.title, corpo: camada && camada.corpo, buddy: camada && camada.buddy_summary, fonte: artigo.image_credit }).indexavel;
 }
 
 /* Meta description sem cortar palavra: frase completa quando cabe; senão
@@ -5890,7 +5929,7 @@ async function obterNoticiasHomeServidor() {
   // Matéria com título em inglês nunca vai para a Home (barreira de idioma; a origem é o coletor).
   return Array.isArray(lista) ? lista.filter((n) => !textoEmIngles(n.title)).map((n) => Object.assign({}, n, {
     _noIndice: noticiaNoIndice(n, resolverCamadaEditorial(n)),
-    title: n.title ? decodificarEntidadesHTMLServidor(n.title) : n.title,
+    title: n.title ? tituloCorrigido(n.id, decodificarEntidadesHTMLServidor(n.title)) : n.title,
     summary: n.summary ? decodificarEntidadesHTMLServidor(n.summary) : n.summary
   })) : [];
 }
@@ -5949,7 +5988,10 @@ function faixaHeroHome(h) { return h <= 6 ? 'A' : h <= 12 ? 'B' : h <= 18 ? 'C' 
 
 function selecionarHomeServidor(noticias, agoraMs) {
   // Thin/duplicada/insuficiente nunca entra em nenhuma vaga editorial.
-  const validas = noticias.filter((n) => !ehMateriaThin(n, null))
+  // QF1 (21/12/2026): vaga de destaque só para notícia no índice (em 21/12 as 3 da Home eram noindex) ou
+  // urgente (acidente, vazamento…). O resto segue publicado. Sem marca (_noIndice ausente) = no índice.
+  const urgenteHome = (n) => PALAVRAS_BREAKING_SERVIDOR.some((p) => String(n.title || '').toLowerCase().includes(p));
+  const validas = noticias.filter((n) => !ehMateriaThin(n, null) && (n._noIndice !== false || urgenteHome(n)))
     .sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
   const recentes = validas.filter((n) => { const h = horasHome(n, agoraMs); return Number.isFinite(h) && h >= -HOME_TOLERANCIA_FUTURO_H && h <= HOME_ULTIMAS_MAX_H; });
   const semana = validas.filter((n) => { const h = horasHome(n, agoraMs); return Number.isFinite(h) && h > HOME_ULTIMAS_MAX_H && h <= HOME_RESERVA_MAX_H; });
@@ -6102,7 +6144,7 @@ async function paginaNoticias() {
     if (r.ok) lista = await r.json();
   } catch {}
   const itens = selecionarVitrineNoticias((Array.isArray(lista) ? lista : []).map((n) => Object.assign({}, n, {
-    title: n.title ? decodificarEntidadesHTMLServidor(n.title) : n.title
+    title: n.title ? tituloCorrigido(n.id, decodificarEntidadesHTMLServidor(n.title)) : n.title
   })), agora.getTime());
   const link = (n) => '/noticia?id=' + encodeURIComponent(n.id);
   const cards = itens.map((n) => {
@@ -7559,9 +7601,11 @@ const SONDA_SLUGS_SET = new Set([
    Notícias vêm do Supabase ao vivo (mesma leitura pública já usada em
    todo o site); páginas de função/salário vêm do cadastro real
    (FUNCOES_OFFSHORE). Sem endpoint técnico, sem rota de teste. */
+// QF1: /offshore-agora, /mercado, /quiz-offshore e /central-offshore fora do sitemap (painel ao vivo, quiz,
+// índice de links: sem texto próprio). Continuam no ar e no menu.
 const ROTAS_ESTATICAS_SITEMAP = [
-  "/", "/noticias", "/offshore-agora", "/aeroportos", "/mercado", "/comece-aqui", "/glossario", "/quiz-offshore", "/empresas",
-  "/funcoes", "/guias", "/minha-escala", "/meus-certificados", "/checklist-embarque", "/central-offshore", "/radar",
+  "/", "/noticias", "/aeroportos", "/comece-aqui", "/glossario", "/empresas",
+  "/funcoes", "/guias", "/minha-escala", "/meus-certificados", "/checklist-embarque", "/radar",
   "/vagas", "/carreiras", "/carreiras/sonda-de-perfuracao", "/carreiras/cadastre-seu-curriculo", "/carreiras/modelo-curriculo",
   "/guias/escala-offshore", "/guias/erros-comuns-golpes",
   "/guias/checklist-documentos", "/guias/primeiro-embarque",
@@ -16916,14 +16960,15 @@ async function renderRadarFicha(slug, env, ctx) {
     const supabaseKey = "sb_publishable_9cRatirjls8SQIoHdTUkLQ_8jt6psGt";
     const termoBusca = encodeURIComponent("*" + unidade.nome.replace(/^FPSO\s+/i, "") + "*");
     const resp = await fetch(
-      supabaseUrl + "/rest/v1/articles?select=id,title,published_at&status=eq.published&title=ilike." + termoBusca + "&order=published_at.desc&limit=5",
+      // QF1: só matéria OWNews completa e sem 301 (72ea71c6, duplicada, saía na P-78).
+      supabaseUrl + "/rest/v1/articles?select=id,title,published_at&status=eq.published&buddy_source=eq.ownews&title=ilike." + termoBusca + "&order=published_at.desc&limit=8",
       { headers: { apikey: supabaseKey } }
     );
     if (resp.ok) {
-      const noticias = await resp.json();
+      const noticias = (await resp.json()).filter((n) => !DUPLICATAS_CONFIRMADAS[n.id]).slice(0, 5);
       if (noticias.length) {
         noticiasHtml = noticias.map((n) =>
-          '<div class="radar-noticia-item"><a href="/noticia?id=' + encodeURIComponent(n.id) + '">' + escaparHTML(n.title) + "</a></div>"
+          '<div class="radar-noticia-item"><a href="/noticia?id=' + encodeURIComponent(n.id) + '">' + escaparHTML(tituloCorrigido(n.id, n.title)) + "</a></div>"
         ).join("");
       }
     }
@@ -17043,6 +17088,12 @@ async function renderRadarFicha(slug, env, ctx) {
         '</div>' +
         '<a class="filtro-btn" href="' + escaparHTML(unidade.fleet_status_fonte.url) + '" target="_blank" rel="noopener noreferrer" style="margin-top:10px">Ver relatório oficial ↗</a>' +
         '</div>'
+      : '') +
+
+    // QF1: ficha × dados ANP têm propósitos distintos — links nos dois sentidos, sem canonical.
+    (RADAR_ANP_UNIDADE[unidade.slug]
+      ? '<div class="radar-secao" data-radar-anp><h2>Produção oficial (ANP)</h2><p>A produção mensal de petróleo e gás que a operadora declara à ANP, com a série histórica e os campos atendidos, fica na página de dados desta unidade no Radar Offshore.</p>' +
+        '<a class="jornada-cta" href="/radar-offshore/unidades/' + RADAR_ANP_UNIDADE[unidade.slug] + '">Ver a produção da ' + escaparHTML(unidade.codigo_petrobras || unidade.nome) + ' na ANP →</a></div>'
       : '') +
 
     // 11 — Fontes & Verificação (inclui nota metodológica se situacaoLabel)
@@ -19907,7 +19958,7 @@ async function responderMaisLidas(request, env) {
     const diag = new URL(request.url).searchParams.get("diagnostico") === "1";
     const itens = r.escolhidos.map((c) => {
       const a = c.a;
-      const item = { id: a.id, title: a.title ? decodificarEntidadesHTMLServidor(a.title) : a.title, image_url: a.image_url, image_credit: a.image_credit, published_at: a.published_at, views: c.v };
+      const item = { id: a.id, title: a.title ? tituloCorrigido(a.id, decodificarEntidadesHTMLServidor(a.title)) : a.title, image_url: a.image_url, image_credit: a.image_credit, published_at: a.published_at, views: c.v };
       if (diag) Object.assign(item, { horas: +c.h.toFixed(1), fator: +c.f.toFixed(3), score: +c.score.toFixed(2), motivo: c.motivo });
       return item;
     });
@@ -23214,7 +23265,7 @@ export default {
       // Etapa 4 (2026-09-24) — decodifica entidades HTML do título/resumo/
       // corpo aqui, uma única vez, antes de qualquer uso (HTML visível,
       // JSON-LD, OG, fallback defensivo abaixo) — nunca no banco.
-      if (artigo.title) artigo.title = decodificarEntidadesHTMLServidor(artigo.title);
+      if (artigo.title) artigo.title = tituloCorrigido(artigo.id, decodificarEntidadesHTMLServidor(artigo.title));
       if (artigo.summary) artigo.summary = decodificarEntidadesHTMLServidor(artigo.summary);
       if (artigo.content) artigo.content = decodificarEntidadesHTMLServidor(artigo.content);
       // Missão AdSense 2.1: saneamento mecânico antes de exibir ("..",
@@ -23260,12 +23311,14 @@ export default {
       try {
         const urlRelacionadas =
           supabaseUrl +
-          '/rest/v1/articles?select=id,title,summary,image_credit,published_at&status=eq.published&id=neq.' +
+          '/rest/v1/articles?select=' + NOTICIAS_HOME_SELECT_SERVIDOR + '&status=eq.published&buddy_source=eq.ownews&id=neq.' +
           encodeURIComponent(id) +
-          '&order=published_at.desc&limit=40';
+          '&order=published_at.desc&limit=120';
         const respRelacionadas = await fetch(urlRelacionadas, { headers: { apikey: supabaseKey } });
         const poolBruto = respRelacionadas.ok ? await respRelacionadas.json() : [];
-        const pool = poolBruto.map((n) => (n.title ? { ...n, title: decodificarEntidadesHTMLServidor(n.title) } : n));
+        // QF1: só notícia no índice (eram 275 links para 31 fora dele); pool de 120 p/ relação temática real.
+        const pool = poolBruto.filter((n) => noticiaNoIndice(n, resolverCamadaEditorial(n)))
+          .map((n) => (n.title ? { ...n, title: tituloCorrigido(n.id, decodificarEntidadesHTMLServidor(n.title)) } : n));
         const relacionadas = selecionarRelacionadas(artigo, pool, 4);
         if (relacionadas.length) {
           relacionadasCardsHtml = relacionadas.map((r) =>
