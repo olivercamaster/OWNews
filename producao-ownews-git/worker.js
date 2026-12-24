@@ -6647,7 +6647,7 @@ function renderDoConvesArtigo(slug) {
     author: { '@type': 'Person', name: DC_AUTOR, url: 'https://ownews.com.br/do-conves#autor', description: DC_BIO },
     publisher: { '@type': 'Organization', name: 'OWNews', url: 'https://ownews.com.br', logo: { '@type': 'ImageObject', url: 'https://ownews.com.br/icons/apple-touch-icon.png' } } };
   if (a.modificadoEm) jsonLd.dateModified = a.modificadoEm; // só quando o texto for realmente alterado
-  return paginaChrome(a.titulo + ' | Do Convés', descricao, conteudo, dcUrl(a), { tipo: 'article', imagemUrl: imagem, jsonLd });
+  return paginaChrome(a.tituloSeo || a.titulo + ' | Do Convés', descricao, conteudo, dcUrl(a), { tipo: 'article', imagemUrl: imagem, jsonLd });
 }
 /* ==== DO CONVÉS: FIM ==== */
 
