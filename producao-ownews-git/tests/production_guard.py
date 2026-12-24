@@ -341,7 +341,7 @@ def run_static():
     test("Buddy oficial: public/icons/buddy-head.png (Static Assets) + cache imutável", lambda: _check_buddy_asset())
     test("Buddy só onde tem função (lista fechada: Buddy te explica, /owbuddy) e sem animação", lambda: _check_buddy_usos())
     test("Buddy resume: pergunta oficial + Buddy pequeno + card de impacto separado (Editorial Original 4.0)", lambda: _check_buddy_explica_markup())
-    test("Simplificação: Ecossistema/Loja/Mercado/OWBuddy fora da Home; /owbuddy, /mercado e loja no rodapé", lambda: _check_ecossistema())
+    test("Simplificação: Ecossistema/Loja/Mercado/OWBuddy fora da Home; /owbuddy e loja no rodapé; /mercado e /quiz-offshore fora do rodapé", lambda: _check_ecossistema())
     test("rota /owbuddy + renderOWBuddyLanding + sitemap; sem link de loja", lambda: _check_owbuddy_route())
     test("marcas d'água: --wm-rosa/--wm-bati em dark e light, aplicadas por bloco", lambda: _check_watermarks())
     test("H1/H2/H3: rodapés sem <h3>, Explica index em H2, institucionais em H2, CTAs não são headings", lambda: _check_hierarquia_headings())
@@ -659,8 +659,11 @@ def _check_ecossistema():
         expect_not_in(fora, main, f"{fora} deveria ter saído da Home")
     w = worker()
     footer = w.split("const FOOTER_HTML = '", 1)[1].split("';", 1)[0]
-    for link in ('href="/owbuddy"', 'href="/mercado"', 'href="https://www.offshoreworks.com.br"'):
+    for link in ('href="/owbuddy"', 'href="https://www.offshoreworks.com.br"'):
         expect_in(link, footer, f"rodapé sem {link}")
+    # Consolidação 2027, PR 1 (24/12/2026): Mercado e Quiz saíram do site.
+    for link in ('href="/mercado"', 'href="/quiz-offshore"'):
+        expect_not_in(link, footer, f"rodapé ainda tem {link}")
     expect_in("function renderOWBuddyLanding()", w, "página /owbuddy preservada")
 
 

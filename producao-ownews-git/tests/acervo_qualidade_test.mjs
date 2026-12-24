@@ -75,7 +75,7 @@ test('títulos corrigidos: só exibição, sem data nova, sem sufixo de site, se
 test('sitemap: painéis sem texto próprio fora; páginas continuam no menu', () => {
   const i = W.indexOf('const ROTAS_ESTATICAS_SITEMAP = [');
   const lista = W.slice(i, W.indexOf('];', i));
-  ['/quiz-offshore', '/offshore-agora', '/central-offshore', '/mercado'].forEach((r) => {
+  ['/offshore-agora', '/central-offshore'].forEach((r) => { // /quiz-offshore e /mercado: retirados em 24/12/2026 (tests/secoes_retiradas_test.mjs)
     expect(!lista.includes('"' + r + '"'), r + ' no sitemap');
     expect(W.includes("href=\"" + r + "\"") || W.includes("'" + r + "'"), r + ' sumiu do site');
   });
