@@ -6379,11 +6379,98 @@ function blocoVagasHome(lista) {
     '<a class="mo-ver-todos" href="/vagas">Ver todas as vagas →</a></section>';
 }
 
+/* ==== OW MARKET PULSE (24/12/2026, Consolidação 2027) ====
+   Painel compacto no topo da Home: Brent, WTI, gás natural e dólar. Dados do MercadoPoller do
+   collector (Yahoo Finance, API pública de gráfico; cada indicador é renovado a cada ~20 min e a
+   cotação já chega com atraso da fonte: nunca "tempo real"). Lido no SSR da Home, que tem cache de
+   borda de 5 min: nenhuma requisição por visitante, nenhum JS, nenhum salto de layout.
+   Sem histórico no snapshot hoje: sem micrográfico. Ele só aparece se o item trouxer `serie` real.
+   DEPENDÊNCIA PROTEGIDA: o poller do Mercado no collector fica, mesmo quando o Offshore Agora sair. */
+const PULSE_INDICADORES = [
+  ['brent', 'Brent', 'barril', 'US$', 2], ['wti', 'WTI', 'barril', 'US$', 2],
+  ['gas_natural', 'Gás natural', 'MMBtu', 'US$', 3], ['usd_brl', 'Dólar', 'câmbio', 'R$', 4]
+];
+const PULSE_VALIDADE_MS = 5 * 86400000; // cotação mais velha que isso não é exibida (feriado longo cabe)
+const PULSE_ANTIGO_MS = 3 * 3600000;    // acima disso o rodapé diz "última cotação disponível"
+async function obterSnapshotMercadoServidor() {
+  try {
+    const r = await fetch(COLETOR_BASE_URL + '/mercado', { signal: AbortSignal.timeout(1500) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.snapshot && Array.isArray(j.snapshot.macro) ? j.snapshot : null;
+  } catch (e) { return null; }
+}
+function horaPulse(d, agora) {
+  const tz = { timeZone: 'America/Sao_Paulo' };
+  const hm = d.toLocaleTimeString('pt-BR', Object.assign({ hour: '2-digit', minute: '2-digit' }, tz));
+  if (d.toLocaleDateString('pt-BR', tz) === agora.toLocaleDateString('pt-BR', tz)) return hm;
+  return d.toLocaleDateString('pt-BR', Object.assign({ day: '2-digit', month: '2-digit' }, tz)) + ' ' + hm;
+}
+function sparklinePulse(serie) {
+  const v = Array.isArray(serie) ? serie.filter((x) => typeof x === 'number' && isFinite(x)) : [];
+  if (v.length < 6) return '';
+  const min = Math.min(...v), max = Math.max(...v), amp = (max - min) || 1;
+  const pts = v.map((x, i) => (i * 60 / (v.length - 1)).toFixed(1) + ',' + (16 - (x - min) / amp * 14).toFixed(1)).join(' ');
+  return '<svg class="owp-s" viewBox="0 0 60 18" aria-hidden="true"><polyline points="' + pts + '"/></svg>';
+}
+function blocoMarketPulse(snap, agora) {
+  const icone = '<svg viewBox="0 0 20 12" aria-hidden="true"><polyline points="0,7 5,7 7.5,2 11,11 13.5,5 15,7 20,7"/></svg>';
+  const cab = '<div class="owp-h"><span class="owp-t">' + icone + 'OW Market Pulse</span></div>';
+  const mapa = {};
+  ((snap && snap.macro) || []).forEach((m) => { if (m && m.id) mapa[m.id] = m; });
+  const fmt = (n, c) => n.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+  const horas = [];
+  const tiles = PULSE_INDICADORES.map(([id, nome, unidade, moeda, casas]) => {
+    const m = mapa[id];
+    const quando = m && m.source_timestamp ? new Date(m.source_timestamp) : null;
+    const valido = m && m.ok === true && typeof m.preco === 'number' && isFinite(m.preco) && quando && !isNaN(quando) && (agora - quando) < PULSE_VALIDADE_MS;
+    if (!valido) return '<div class="owp-i owp-na" role="group" aria-label="' + nome + ': indisponível"><span class="owp-n">' + nome + '<span class="owp-u">' + unidade + '</span></span><span class="owp-v"><span class="owp-p">—</span><span class="owp-d">indisponível</span></span></div>';
+    horas.push(quando);
+    const pct = typeof m.variacao_percent === 'number' && isFinite(m.variacao_percent) && Math.abs(m.variacao_percent) < 15 ? m.variacao_percent : null;
+    const dir = pct === null ? '' : pct >= 0.005 ? 'owp-up' : pct <= -0.005 ? 'owp-dn' : 'owp-eq';
+    const seta = dir === 'owp-up' ? '▲ +' : dir === 'owp-dn' ? '▼ −' : '';
+    const varTxt = pct === null ? '' : seta + fmt(Math.abs(pct), 2) + '%';
+    const varFala = pct === null ? '' : (dir === 'owp-up' ? ', alta de ' : dir === 'owp-dn' ? ', queda de ' : ', estável, ') + fmt(Math.abs(pct), 2) + '%';
+    return '<div class="owp-i ' + dir + '" role="group" aria-label="' + nome + ': ' + moeda + ' ' + fmt(m.preco, casas) + varFala + '">' +
+      '<span class="owp-n">' + nome + '<span class="owp-u">' + unidade + '</span></span>' +
+      '<span class="owp-v"><span class="owp-p"><small>' + moeda + '</small>' + fmt(m.preco, casas) + '</span><span class="owp-d">' + varTxt + '</span></span>' +
+      sparklinePulse(m.serie) + '</div>';
+  }).join('');
+  if (!horas.length) return '<section class="owp owp-off" aria-label="OW Market Pulse">' + cab + '<p class="owp-f">Indicadores indisponíveis no momento.</p></section>';
+  const maisAntiga = new Date(Math.min(...horas.map(Number)));
+  // Horário de Brasília. Fonte e atraso sempre visíveis: nunca "tempo real".
+  const rodape = (agora - maisAntiga > PULSE_ANTIGO_MS ? 'Última cotação: ' : 'Cotação de ') + horaPulse(maisAntiga, agora) + ' · com atraso · fonte: Yahoo Finance';
+  return '<section class="owp" aria-label="OW Market Pulse: indicadores do setor">' + cab + '<div class="owp-g">' + tiles + '</div><p class="owp-f">' + rodape + '</p></section>';
+}
+const CSS_MARKET_PULSE = '<style>' +
+  '.owp{margin:12px 0 14px;padding:9px 10px 7px;border:1px solid #203F50;border-radius:14px;background:#07131F linear-gradient(180deg,rgba(70,217,231,.07),rgba(70,217,231,0) 46%);box-shadow:inset 0 1px 0 rgba(70,217,231,.10),0 10px 28px -22px rgba(70,217,231,.45);font-family:var(--ui);color:#E6F6FF}' +
+  '.owp-h{display:flex;align-items:center;margin:0 2px 7px}' +
+  '.owp-t{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#46D9E7}' +
+  '.owp-t svg{width:18px;height:11px;fill:none;stroke:#46D9E7;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(70,217,231,.45))}' +
+  '.owp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}' +
+  '.owp-i{position:relative;min-width:0;padding:7px 10px 6px;border:1px solid #203F50;border-radius:10px;background:#0C202E}' +
+  '.owp-i::before{content:"";position:absolute;left:10px;right:10px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(70,217,231,.55),transparent)}' +
+  '.owp-n{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#91AEBE;white-space:nowrap}' +
+  '.owp-u{font-size:9.5px;font-weight:500;letter-spacing:.01em;text-transform:none;opacity:.85;overflow:hidden;text-overflow:ellipsis}' +
+  '.owp-v{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:3px}' +
+  '.owp-p{font-family:var(--mono);font-size:17px;font-weight:600;line-height:1.1;color:#E6F6FF;font-variant-numeric:tabular-nums;white-space:nowrap}' +
+  '.owp-p small{margin-right:3px;font-size:10px;font-weight:500;color:#91AEBE}' +
+  '.owp-d{font-family:var(--mono);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:#91AEBE}' +
+  '.owp-up .owp-d{color:#36E3AE}.owp-dn .owp-d{color:#FF7887}.owp-na .owp-d{font-family:var(--ui);font-weight:500;font-size:10px}' +
+  '.owp-s{display:block;width:100%;height:16px;margin-top:3px;fill:none;stroke:#46D9E7;stroke-width:1.2;opacity:.8}.owp-up .owp-s{stroke:#36E3AE}.owp-dn .owp-s{stroke:#FF7887}' +
+  '.owp-f{margin:6px 2px 0;font-size:9.5px;line-height:1.35;color:#91AEBE;letter-spacing:.01em}' +
+  '.owp-off .owp-h{margin-bottom:2px}' +
+  '@media(min-width:760px){.owp{padding:11px 14px 9px}.owp-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.owp-i{padding:9px 12px 8px}.owp-p{font-size:20px}.owp-n{font-size:11px}}' +
+  '</style>';
+
 async function renderHomeServidor() {
   // Simplificação (19/12/2026): Agenda e placares de futebol saíram da Home (continuam em /agenda e /jogos).
   const vagasHome = blocoVagasHome(vagasAbertasEspecificas());
+  const pulse = obterSnapshotMercadoServidor(); // em paralelo com as notícias
   let estatica = homeEstatica();
   if (vagasHome) estatica = estatica.replace('<section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>', vagasHome);
+  // OW Market Pulse logo abaixo do cabeçalho, antes de Minha Escala.
+  estatica = estatica.replace('<main class="container" id="conteudo">', '<main class="container" id="conteudo">' + CSS_MARKET_PULSE + blocoMarketPulse(await pulse, new Date()));
   const base = estatica;
   try {
     const noticias = await obterNoticiasHomeServidor();

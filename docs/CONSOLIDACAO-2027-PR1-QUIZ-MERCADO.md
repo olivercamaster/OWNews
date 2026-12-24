@@ -19,7 +19,7 @@ Ambas já estavam fora do sitemap desde 21/12 (QF1). Sem conteúdo equivalente: 
 Menu "Mais" (Agora), rodapé (Quiz e Mercado), "Comece por aqui", busca interna, lateral da página de notícia ("Mercado Offshore — VER MERCADO"), link "Mercado Offshore completo" no Offshore Agora e "mercado" na meta descrição da Home.
 
 ## Dependências preservadas
-- Poller do Mercado no collector: segue para o Offshore Agora (até o PR 3) e para a saúde no Command Center. **Aeroportos não depende dele** (usa o poller do OffVoos).
+- Poller do Mercado no collector: **dependência protegida do OW Market Pulse**. Também alimenta o Offshore Agora até o PR 3 e a saúde no Command Center. Não sai no PR 3. **Aeroportos não depende dele** (usa o poller do OffVoos).
 - O collector não muda neste PR.
 - APIs do OWBuddy (`/api/buddy/*`), manifest e sitemap: respostas idênticas às de antes.
 
@@ -31,3 +31,40 @@ Menu "Mais" (Agora), rodapé (Quiz e Mercado), "Comece por aqui", busca interna,
 | gzip | 446,85 KiB | 441,11 KiB | −5,74 KiB |
 | public/ | 840.087 B | 827.598 B | −12.489 B (quiz.js e CSS) |
 | margem até 1.760.000 B | 78.380 B | 101.149 B | |
+
+## Ajuste aprovado: OW Market Pulse (24/12/2026)
+A página /mercado continua retirada. No lugar dela, entra um painel compacto no topo da Home, logo abaixo do cabeçalho e antes de Minha Escala.
+
+**Indicadores** (confirmados no snapshot de produção): Brent (BZ=F), WTI (CL=F), Gás natural (NG=F) e Dólar (USDBRL=X).
+- Cada um mostra cotação, variação percentual e direção (▲/▼).
+- A fonte também tem EUR/BRL, ouro, prata e minério de ferro. O minério está parado desde 2021 na fonte e não deve ser usado.
+
+**Fonte e frequência.** O MercadoPoller do collector consulta a API pública de gráfico da Yahoo Finance.
+- O alarme roda a cada 10 min e atualiza metade da lista por vez. Cada indicador é renovado a cada ~20 min.
+- A cotação já chega com ~10 min de atraso da fonte. Por isso o painel diz "com atraso", nunca "tempo real".
+
+**Infraestrutura.** Nada novo.
+- O painel é montado no servidor (SSR) junto com a Home, que já tem cache de borda de 5 min. Isso dá uma leitura do snapshot do collector por renovação de cache.
+- Nenhuma requisição por visitante, nenhum JS, nenhum salto de layout.
+- Sem novo Worker, sem API contratada, sem mudar a frequência do poller.
+
+**Dados ausentes ou velhos:**
+- indicador com falha mostra "— indisponível";
+- cotação com mais de 3 h mostra "Última cotação: <data/hora>";
+- cotação com mais de 5 dias não é exibida;
+- collector fora do ar mostra "Indicadores indisponíveis no momento.";
+- variação ≥ 15% é escondida (regra que já existia na Home).
+
+**Micrográficos.** O snapshot guarda só o último valor; não há histórico real, então o painel não desenha gráfico. Se o collector passar a gravar uma série (`serie`) do próprio retorno da Yahoo, o gráfico aparece sozinho. Isso fica como proposta separada, porque exige mudar e publicar o collector.
+
+**Altura:** 162 px no iPhone 13 (e numa tela de 360 px); 119 px no computador, com os 4 indicadores lado a lado.
+
+**Teste:** `tests/market_pulse_test.mjs` (11 casos).
+
+## Tamanho final do PR (Quiz + Mercado + Market Pulse)
+| | antes (produção) | depois |
+|---|---:|---:|
+| worker.js | 1.681.620 B | 1.666.863 B (−14.757 B) |
+| pacote | 1.661,80 KiB | 1.647,53 KiB (−14,27 KiB) |
+| gzip | 446,85 KiB | 443,54 KiB (−3,31 KiB) |
+| margem até 1.760.000 B | 78.380 B | 93.137 B |
