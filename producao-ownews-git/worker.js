@@ -1081,8 +1081,8 @@ function menuMaisItens() {
   return g('Portal', NAV_PRINCIPAL.map((x) => a(x[0], x[2])).join(''), 'nav-mais-portal') +
     g('Agora', a('/offshore-agora', 'Offshore Agora') + a('/mercado', 'Mercado Offshore') + a('/aviacao-offshore', 'Aviação Offshore') + a('/aeroportos', 'Aeroportos Offshore')) +
     g('Carreira', a('/vagas', 'Vagas Verificadas') + a('/carreiras/cadastre-seu-curriculo', 'Cadastre seu Currículo') + a('/funcoes', 'Funções a Bordo') + a('/empresas', 'Empresas Offshore')) +
-    g('Ferramentas', a('/minha-escala', 'Minha Escala') + a('/meus-certificados', 'Meus Certificados') + a('/checklist-embarque', 'Checklist de Embarque')) +
-    g('Aprender', a('/explica', 'OWNews Explica') + a('/glossario', 'Glossário Offshore')) +
+    g('Embarque', a('/minha-escala', 'Minha Escala') + a('/meus-alertas', 'Meus Alertas')) +
+    g('Aprender', a('/explica', 'OWNews Explica') + a('/guias', 'Guias OWNews')) +
     '<a class="nav-mais-central" href="/central-offshore" role="menuitem">Central Offshore: tudo por necessidade →</a>';
 }
 const MENU_MAIS_ITENS = menuMaisItens();
@@ -1097,11 +1097,11 @@ const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="foot
    fortes. Mesma fonte na Home (#carreiras) e em /central-offshore. */
 const CENTRAL_OFFSHORE_GRUPOS = [
   { t: 'Quero entrar no offshore', d: 'Como o setor funciona, quais funções existem a bordo e o caminho até a primeira vaga.',
-    l: [['/comece-aqui', 'Comece Aqui'], ['/funcoes', 'Funções a Bordo'], ['/guias', 'Guias OWNews'], ['/glossario', 'Glossário Offshore']] },
+    l: [['/comece-aqui', 'Comece Aqui'], ['/funcoes', 'Funções a Bordo'], ['/guias', 'Guias OWNews'], ['/certificados-offshore', 'Certificados Offshore']] },
   { t: 'Procuro oportunidades', d: 'Vagas conferidas em canais oficiais e os caminhos certos para enviar o currículo.',
     l: [['/vagas', 'Vagas Verificadas'], ['/carreiras/cadastre-seu-curriculo', 'Cadastre seu Currículo'], ['/empresas', 'Empresas Offshore'], ['/carreiras/modelo-curriculo', 'Modelo de currículo']] },
   { t: 'Já trabalho offshore', d: 'Organize escala, documentos e a preparação para cada embarque.',
-    l: [['/minha-escala', 'Minha Escala'], ['/meus-certificados', 'Meus Certificados'], ['/checklist-embarque', 'Checklist de Embarque'], ['/aeroportos', 'Aeroportos Offshore']] },
+    l: [['/minha-escala', 'Minha Escala'], ['/meus-alertas', 'Meus Alertas'], ['/guias/checklist-documentos', 'Checklist de documentos'], ['/aeroportos', 'Aeroportos Offshore']] },
   { t: 'Quero acompanhar o setor', d: 'Operações, mercado, unidades e o contexto por trás das notícias.',
     l: [['/offshore-agora', 'Offshore Agora'], ['/mercado', 'Mercado Offshore'], ['/radar-offshore', 'Radar Offshore'], ['/explica', 'OWNews Explica'], ['/agenda', 'Agenda Offshore']] }
 ];
@@ -1149,7 +1149,7 @@ const OG_IMAGEM_PADRAO = 'https://ownews.com.br/img/og-ownews.jpg';
    public/css/paginas.css (Topo Fresco, 2026-10-20 — eram ~118 KB de string
    dentro do worker, perto do guard de 2 MB). A versão é o sha256 (10 hex) do
    arquivo; tests/worker_size_test.js confere. Mudou o CSS -> atualizar aqui. */
-const CSS_PAGINAS_VERSAO = 'a9aac89777';
+const CSS_PAGINAS_VERSAO = 'e2194c654e';
 const VAGAS_JS_VERSAO = '0c88897059';
 const QUIZ_JS_VERSAO = 'e83339c18a'; // sha256(public/js/quiz.js)[0:10] — o teste confere
 const CSS_TEMA_CLARO = `
@@ -1257,31 +1257,12 @@ html[data-theme="light"] .theme-btn .ico-lua{display:none}
 .ha-item:hover .ha-nome{color:var(--cyan-dim)}
 .ha-cta{display:inline-block;margin-top:10px;font-family:var(--ui);font-size:13px;font-weight:700;color:var(--cyan-dim)}
 /* ==== MEUS CERTIFICADOS — onboarding (AdSense 3.0) ==== */
-.cert-onb-vazio{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:18px;border:1px dashed var(--line);border-radius:10px;text-align:left}
-.cert-onb-vazio strong{font-family:var(--ui);font-size:15px;color:var(--white)}
-.cert-onb-vazio span{font-size:13.5px;line-height:1.55;color:var(--muted)}
-.cert-onb{margin-top:28px}
-.cert-onb h2{font-family:var(--ui);font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--white);margin:0 0 12px}
-.cert-onb-grid{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:760px){.cert-onb-grid{grid-template-columns:repeat(2,1fr)}}
-.cert-onb-card{border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;background:var(--navy-900)}
-.cert-onb-card h3{margin:0 0 6px;font-family:var(--ui);font-size:14.5px;color:var(--white)}
-.cert-onb-card p,.cert-onb-ex{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
-.cert-onb-ex{margin-top:14px}
+
 /* ==== EMPRESAS/CURRÍCULO — grade compacta (AdSense 3.0) ==== */
 @media(min-width:1000px){.empresas-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px}}
 .empresa-card{display:flex;flex-direction:column;gap:8px;padding:14px 16px!important}
 .empresa-card .empresa-segmento-tag{align-self:flex-start;max-width:100%;margin:0}
 .empresa-card .empresa-cta{margin-top:auto}
-/* ==== GLOSSÁRIO 3.0 ==== */
-.glo-letras{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
-.glo-letras a{min-width:30px;padding:5px 0;text-align:center;border:1px solid var(--line-soft);border-radius:6px;font-family:var(--ui);font-size:12.5px;font-weight:700;color:var(--muted)}
-.glo-letras a:hover{color:var(--cyan-dim);border-color:var(--cyan-dim)}
-.glo-contagem{margin:0 0 8px;font-family:var(--ui);font-size:12px;color:var(--muted-dim)}
-.glo-cat{font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-dim);margin-left:4px}
-.glo-explica{display:inline-block;margin-top:6px;font-family:var(--ui);font-size:12.5px;font-weight:700;color:var(--cyan-dim)}
-#glossarioLista .campo-row{scroll-margin-top:90px;display:block;padding:12px 0}#glossarioLista .campo-rotulo{display:block;margin:0 0 2px;font-family:var(--mono,monospace);font-size:14px;color:var(--cyan-dim)}#glossarioLista .dado-valor{margin:0 0 4px}
-@media(min-width:900px){#glossarioLista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
 @media(min-width:760px) and (max-width:1099px){.nav-idioma,.links .nav-meu-ownews{display:none!important}.links .shop-btn .shop-loja{display:none}}
 @media(max-width:759px){.hub-nav .nav-mais{position:static}}
 .hub-main .area-desc{font-size:15px;line-height:1.65;max-width:780px;color:var(--muted)}
@@ -1507,7 +1488,6 @@ header{
 .links.open{display:flex}
 .links a{padding:13px 4px;border-bottom:1px solid var(--line-soft);font-size:13px;font-weight:700;letter-spacing:.02em}
 
-
 /* Ajuste cirúrgico Home — compactação, legibilidade e mobile */
 .ed-section{margin-top:40px}
 .ops{margin-block:10px}
@@ -1516,9 +1496,6 @@ header{
 .mo-section .mo-strip{gap:8px;padding-bottom:8px}
 .mo-section .mo-card{padding:10px 12px;min-width:150px}
 .mo-section .mo-preco{font-size:18px}
-
-
-
 
 .ow-institucional{margin-top:32px}
 .vaga-card-home-badges{gap:5px}
@@ -1576,8 +1553,6 @@ header{
   border-radius:6px;
 }
 .nav-mais-menu a:hover{background:var(--navy-900);color:var(--cyan-dim)}
-
-
 
 .nav-mais-label{
   display:block;padding:6px 10px 2px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
@@ -1767,15 +1742,6 @@ header{
   text-decoration:none;transition:border-color .15s;
 }
 
-
-
-
-
-
-
-
-
-
 @media(min-width:760px){
   .mo-ticker-mobile{display:none}
   .mo-strip{display:flex;flex-wrap:nowrap;overflow-x:auto}
@@ -1814,7 +1780,6 @@ header{
   margin-top:10px;padding-top:8px;border-top:1px solid var(--line-hair);
   display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;
 }
-
 
 .ops-detail-offvoos-tag{font-size:9.5px;color:var(--muted-dim)}
 
@@ -1987,46 +1952,7 @@ html[data-theme="light"] .central-home-cta{background:var(--navy-900);border-col
    ao final enquanto "em desenvolvimento" não competem com o que já entrega
    valor real. ---------- */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Central Offshore 2.0 — intenção por caminho */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .central-mais>summary{
   font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
@@ -2168,18 +2094,8 @@ svg.access-ico{width:17px;height:17px;flex:none}
 .carreiras-hero h1{font-family:var(--ui);font-size:clamp(22px,5vw,34px);font-weight:900;color:var(--white);margin:0 0 10px;letter-spacing:-.01em}
 .carreiras-hero p{font-family:var(--ui);font-size:15px;color:var(--muted);line-height:1.6;margin:0 0 24px;max-width:600px}
 
-
 @media(min-width:480px){.tipos-op-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:800px){.tipos-op-grid{grid-template-columns:repeat(3,1fr)}}
-
-
-
-
-
-
-
-
-
 
 /* Sonda de Perfuração — área de busca */
 .sonda-search-wrap{position:relative;margin-bottom:24px}
@@ -2309,7 +2225,6 @@ a.eco-row:hover .eco-row-mark{color:var(--cyan-dim)}
   .eco-row-tag{text-align:left}
 }
 
-
 /* Acessos de Alta Utilidade (a linha de 5 cards Comece Aqui/Cadastre/Minha
    Escala/Empresas/Funções) foi REMOVIDA da Home em 2026-09-18 (Missão
    Mestre — passada prioritária): ela duplicava, cartão por cartão, o que
@@ -2318,7 +2233,6 @@ a.eco-row:hover .eco-row-mark{color:var(--cyan-dim)}
    um portal de notícias parecendo um dashboard de atalhos. Nenhuma
    funcionalidade foi perdida: os 5 links continuam todos acessíveis via
    Central Offshore. */
-
 
 /* /newsletter/cancelar (a newsletter foi descontinuada em 05/12/2026) */
 .nl-hero{padding:32px 0 8px}
@@ -2430,8 +2344,6 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .campo-pill-obrigatorio_regulamento{color:var(--white);background:var(--line);border-color:var(--cyan-dim)}
 .campo-pill-exigencia_comum_empresa{color:var(--cyan-dim);border-color:var(--line)}
 .campo-pill-diferencial_profissional{color:var(--muted-dim)}
-.glossario-chip{cursor:pointer;font:inherit;transition:background-color .15s,color .15s,border-color .15s}
-.glossario-chip.ativo{color:var(--navy-950);background:var(--cyan-dim);border-color:var(--cyan-dim);font-weight:800}
 .certificacao-item{margin-bottom:10px}
 .certificacao-item p{margin:5px 0 0;font-family:var(--ui);font-size:13px;color:var(--muted);line-height:1.5}
 
@@ -2541,7 +2453,6 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .role-chip-valor{font-size:13px;font-weight:700;color:var(--cyan-dim)}
 .role-chip-tipo{font-size:10.5px;font-weight:500;color:var(--muted-dim);text-transform:uppercase;letter-spacing:.04em}
 
-
 /* ---------- destaque salarial na página individual ---------- */
 .sal-destaques{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 32px}
 .sal-card{background:var(--navy-800);border:1px solid var(--line-soft);border-radius:10px;padding:18px 20px}
@@ -2563,7 +2474,7 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .sal-confianca.formacao{background:rgba(100,130,150,.12);color:var(--muted)}
 @media(max-width:600px){.sal-destaques{grid-template-columns:1fr}}
 
-/* ---- Central do Trabalhador / Meus Certificados ---- */
+/* ---- Central do Trabalhador ---- */
 /* ---- Central do Trabalhador — Tech Interface ---- */
 .cw-header{margin-bottom:22px}
 .cw-header-nome{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--cyan-dim);display:flex;align-items:center;gap:8px}
@@ -2578,11 +2489,7 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .cw-header-status-label{font-family:var(--ui);font-size:24px;font-weight:800;color:var(--white);line-height:1;letter-spacing:-.02em}
 .cw-header-detalhe{font-family:var(--ui);font-size:12px;color:var(--muted);margin-top:2px}
 /* alerta strip */
-.cw-alerta-strip{background:rgba(255,212,77,.05);border:1px solid rgba(255,212,77,.15);border-radius:5px;padding:10px 14px;margin-bottom:14px;font-family:var(--ui);font-size:12px;color:var(--yellow);display:flex;align-items:center;gap:10px;text-decoration:none;transition:border-color .15s}
-.cw-alerta-strip:hover{border-color:rgba(255,212,77,.4)}
-.cw-alerta-icon{font-size:12px;flex-shrink:0;opacity:.8}
-.cw-alerta-texto{flex:1;line-height:1.4}
-.cw-alerta-cta{font-family:var(--ui);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;color:var(--yellow)}
+
 /* grid: 2-col desktop, 1-col mobile */
 .cw-cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 @media(max-width:599px){.cw-cards-grid{grid-template-columns:1fr;gap:10px}}
@@ -2615,10 +2522,9 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .cw-card-main--cyan{color:var(--cyan-dim)}
 .cw-card-main--green{color:var(--green)}
 
-
 /* sub + detail */
 .cw-card-sub{font-family:var(--ui);font-size:11px;color:var(--muted);line-height:1.35;margin-bottom:2px}
-.cw-card-detail{font-family:var(--ui);font-size:10.5px;color:var(--cyan-dim)}
+
 .cw-escala-gratis{font-family:var(--ui);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--green);margin-top:3px}
 /* divider before footer */
 .cw-card-divider{height:1px;background:rgba(255,255,255,.04);margin:10px 0 10px}
@@ -2683,96 +2589,11 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 .eco-buddy-desc{display:none}
 @media(min-width:700px){.eco-buddy{gap:18px;padding:14px 22px 14px 8px}.eco-buddy-img{width:80px;margin-left:-10px}.eco-buddy-titulo{font-size:18px}.eco-buddy-sub{font-size:15px}}
 
-.cert-lista{display:flex;flex-direction:column;gap:10px;margin-top:8px}
-.cert-card{background:var(--navy-800);border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .18s}
-.cert-card:hover{border-color:var(--cyan-dim)}
-.cert-card-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
-.cert-card-nome{font-family:var(--ui);font-size:14px;font-weight:700;color:var(--white)}
-.cert-badge{font-family:var(--ui);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;flex-shrink:0}
-.cert-badge.valido{background:rgba(66,216,121,.12);color:#42d879}
-.cert-badge.atencao{background:rgba(255,212,77,.12);color:#ffd44d}
-.cert-badge.vence-hoje{background:rgba(255,75,75,.2);color:#ff4b4b;box-shadow:0 0 0 1px rgba(255,75,75,.4)}
-.cert-badge.vencido{background:rgba(255,75,75,.12);color:#ff6b6b}
-.cert-badge.sem-data{background:rgba(100,130,150,.1);color:var(--muted)}
-.cert-card-validade{font-family:var(--ui);font-size:12px;color:var(--muted);margin-top:5px}
-.cert-card-insight{font-family:var(--ui);font-size:11.5px;color:var(--cyan-dim);margin-top:4px}
-.cert-card-acao{font-family:var(--ui);font-size:11.5px;font-weight:700;color:var(--cyan-dim);display:inline-block;margin-top:7px;cursor:pointer;background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:2px}
-.cert-card-detalhe{border-top:1px solid var(--line-soft);margin-top:12px;padding-top:12px;display:none;flex-direction:column;gap:8px}
-.cert-card-detalhe.aberto{display:flex}
-.cert-detalhe-campo{font-family:var(--ui);font-size:12.5px;color:var(--muted)}
-.cert-detalhe-campo strong{color:var(--white);font-weight:600}
-.cert-acoes{display:flex;gap:8px;margin-top:4px}
-.cert-btn-editar,.cert-btn-excluir{font-family:var(--ui);font-size:12px;font-weight:700;padding:6px 14px;border-radius:6px;border:1px solid var(--line-soft);background:transparent;cursor:pointer;transition:border-color .15s}
-.cert-btn-editar{color:var(--cyan-dim)}
-.cert-btn-editar:hover{border-color:var(--cyan-dim)}
-.cert-btn-excluir{color:#ff6b6b}
-.cert-btn-excluir:hover{border-color:#ff6b6b}
-
-.cert-form-wrap{background:var(--navy-800);border:1px solid var(--line-soft);border-radius:12px;padding:20px;margin-bottom:20px;display:none}
-.cert-form-wrap.aberto{display:block}
-.cert-form-titulo{font-family:var(--ui);font-size:14px;font-weight:800;color:var(--white);margin-bottom:14px}
-.cert-vazio{font-family:var(--ui);font-size:13.5px;color:var(--muted);text-align:center;padding:32px 0}
-.ck-embarque-info{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-dim);margin-bottom:8px}
-.ck-progresso-txt{font-family:var(--ui);font-size:12px;color:var(--muted)}
-.ck-progresso-bar{background:rgba(255,255,255,.07);border-radius:99px;height:4px;margin:6px 0 18px;overflow:hidden}
-.ck-progresso-bar-fill{background:var(--cyan-dim);height:100%;border-radius:99px;transition:width .3s}
-.ck-section-title{font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-dim);margin:16px 0 8px}
-.ck-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(6,14,28,.45);border:1px solid rgba(255,255,255,.055);border-radius:7px;margin-bottom:6px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:border-color .15s}
-.ck-item:active{transform:scale(.99)}
-.ck-item.checked{opacity:.6}
-.ck-checkbox{width:18px;height:18px;border-radius:4px;border:1.5px solid rgba(255,255,255,.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--navy-950);transition:all .15s}
-.ck-item.checked .ck-checkbox{background:var(--green);border-color:var(--green)}
-.ck-texto{font-family:var(--ui);font-size:13.5px;color:var(--white);flex:1}
-.ck-item.checked .ck-texto{text-decoration:line-through;color:var(--muted)}
-.ck-btn-remover{font-size:14px;color:var(--muted-dim);background:none;border:none;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0}
-.ck-btn-rec{font-size:11px;color:var(--cyan-dim);background:none;border:none;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0;font-family:var(--ui)}
-.ck-btn-add{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--cyan-dim);background:none;border:1px solid rgba(22,139,255,.25);border-radius:7px;padding:10px 16px;cursor:pointer;margin-top:4px;width:100%;text-align:left;transition:border-color .15s;display:block}
-.ck-btn-add:hover{border-color:rgba(22,139,255,.5)}
-.ck-add-form{display:none;margin-top:10px;background:rgba(6,14,28,.5);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:14px}
-.ck-add-form.aberto{display:block}
-.ck-add-row{display:flex;gap:8px}
-.ck-add-input{flex:1;background:var(--navy-950);border:1px solid var(--line-soft);border-radius:6px;padding:9px 12px;color:var(--white);font-family:var(--ui);font-size:13px;min-width:0}
-.ck-add-input::placeholder{color:var(--muted-dim)}
-.ck-add-submit{background:rgba(22,139,255,.1);border:1px solid rgba(22,139,255,.3);color:var(--cyan-dim);font-family:var(--ui);font-size:13px;font-weight:700;padding:9px 16px;border-radius:6px;cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
-.ck-add-submit:hover{background:rgba(22,139,255,.2)}
-.ck-reset-btn{font-family:var(--ui);font-size:11.5px;color:var(--muted-dim);background:none;border:none;cursor:pointer;margin-top:16px;display:block;text-decoration:underline;text-underline-offset:2px}
-
-
-
-
-
-
-
-/* checklist module — sempre visível na Central */
-.cw-ck-module{background:rgba(6,14,28,.45);border:1px solid rgba(255,255,255,.055);border-radius:7px;padding:14px 16px;margin-top:10px}
-.cw-ck-mod-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
-.cw-ck-mod-label{font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-dim)}
-.cw-ck-mod-link{font-family:var(--ui);font-size:11px;font-weight:700;color:rgba(22,139,255,.7);text-decoration:none;letter-spacing:.03em}
-.cw-ck-mod-state{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px;line-height:1.4}
-.cw-ck-mod-state .muted{color:var(--muted);font-weight:400}
-.cw-ck-mod-context{font-family:var(--ui);font-size:11px;color:var(--muted);margin-bottom:10px;min-height:14px}
-.cw-ck-mod-context.urgente{color:var(--cyan-dim)}
-.cw-ck-mod-context.critico{color:var(--yellow)}
-.cw-ck-mod-qaBtn{font-family:var(--ui);font-size:12px;font-weight:700;color:var(--cyan-dim);background:rgba(22,139,255,.06);border:1px solid rgba(22,139,255,.2);border-radius:6px;padding:8px 14px;cursor:pointer;width:100%;text-align:left;transition:border-color .15s;-webkit-tap-highlight-color:transparent}
-.cw-ck-mod-qaBtn:active{background:rgba(22,139,255,.12)}
 /* quick-add overlay */
-.cw-qa-overlay{position:fixed;inset:0;background:rgba(6,14,28,.7);z-index:9000;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
-.cw-qa-overlay[hidden]{display:none}
-.cw-qa-sheet{background:var(--navy-900);border:1px solid rgba(22,139,255,.15);border-radius:14px 14px 0 0;padding:20px 20px 28px;width:100%;max-width:520px;box-sizing:border-box}
-.cw-qa-lbl{font-family:var(--ui);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dim);display:block;margin-bottom:8px}
-.cw-qa-input{width:100%;box-sizing:border-box;background:var(--navy-950);border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px;color:var(--white);font-family:var(--ui);font-size:15px;outline:none;transition:border-color .15s;-webkit-appearance:none}
-.cw-qa-input:focus{border-color:rgba(22,139,255,.5)}
-.cw-qa-input::placeholder{color:var(--muted-dim)}
-.cw-qa-actions{display:flex;gap:10px;margin-top:12px}
-.cw-qa-cancel{flex:1;font-family:var(--ui);font-size:13px;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:10px;cursor:pointer}
-.cw-qa-submit{flex:2;font-family:var(--ui);font-size:13px;font-weight:700;color:var(--navy-950);background:var(--cyan-dim);border:none;border-radius:7px;padding:10px;cursor:pointer}
-.cw-qa-submit:active{opacity:.85}
+
 /* cert alert — variante crítica (vence hoje / vencido) */
-.cw-alerta-strip.critico{background:rgba(255,75,75,.07);border-color:rgba(255,75,75,.25);color:var(--red)}
-.cw-alerta-strip.critico:hover{border-color:rgba(255,75,75,.5)}
-.cw-alerta-strip.critico .cw-alerta-cta{color:var(--red)}
-.cw-alerta-strip.critico .cw-alerta-icon{color:var(--red)}
-@media(max-width:600px){.central-grid{grid-template-columns:1fr}.cert-card-head{flex-wrap:wrap}}
+
+@media(max-width:600px){.central-grid{grid-template-columns:1fr}}
 
 .busca-vazio{font-family:var(--ui);color:var(--muted-dim);text-align:center;padding:30px 0}
 
@@ -2804,8 +2625,6 @@ footer{margin-top:44px;border-top:1px solid var(--line-soft);padding:40px 0 0;co
 }
 .cta-comunidade h3,.cta-comunidade-titulo{font-family:var(--editorial);font-size:20px;font-weight:600;color:var(--white);margin-bottom:8px}
 .cta-comunidade p{font-family:var(--ui);font-size:13.5px;color:var(--muted);margin-bottom:18px}
-
-
 
 /* Intrinsic sizing: long text must fit its grid/flex cell, including mobile. */
 .container, .container *, .hub-main *{min-width:0}
@@ -3054,10 +2873,8 @@ const INDICE_BUSCA_DESTINOS = [
   { titulo: 'Vagas Verificadas OWNews', categoria: 'Vagas', url: '/vagas' },
   { titulo: 'Funções a Bordo', categoria: 'Funções', url: '/funcoes' },
   { titulo: 'Central Offshore', categoria: 'Central', url: '/central-offshore' },
-  { titulo: 'Meus Certificados', categoria: 'Ferramentas', url: '/meus-certificados' },
-  { titulo: 'Checklist de Embarque', categoria: 'Ferramentas', url: '/checklist-embarque' },
+  { titulo: 'Minha Escala', categoria: 'Embarque', url: '/minha-escala' },
   { titulo: 'OWNews Explica', categoria: 'Explica', url: '/explica' },
-  { titulo: 'Glossário Offshore', categoria: 'Ferramentas', url: '/glossario' },
   { titulo: 'Guias OWNews', categoria: 'Guias', url: '/guias' },
   { titulo: 'Offshore Agora', categoria: 'Agora', url: '/offshore-agora' },
   { titulo: 'OWBuddy', categoria: 'OWBuddy', url: '/meu-ownews' },
@@ -4487,7 +4304,7 @@ const SW_SCRIPT = `
 const SW_VERSION = "ownews-sw-v3";
 const CACHE_NAME = "ownews-shell-v3";
 const CACHE_URLS = ["/", "/minha-escala", "/manifest.webmanifest"];
-const NEVER_CACHE = ["/api/", "/auth/", "/meu-ownews", "/central-do-trabalhador", "/meus-certificados", "/checklist-embarque", "/meus-alertas", "/command-center", "/minha-escala?", "supabase", "/newsletter/cancelar"];
+const NEVER_CACHE = ["/api/", "/auth/", "/meu-ownews", "/central-do-trabalhador", "/meus-alertas", "/command-center", "/minha-escala?", "supabase", "/newsletter/cancelar"];
 
 function neverCache(url) {
   return NEVER_CACHE.some(function(p) { return url.includes(p); });
@@ -4732,27 +4549,6 @@ function pushCalcEscala(escala, today) {
 async function pushProcessDevice(env, deviceId, sub, prefs) {
   const today = new Date(); today.setUTCHours(12, 0, 0, 0);
   const todayStr = today.toISOString().slice(0, 10);
-  // Certificados
-  if (prefs.certificados !== false && Array.isArray(prefs.certs)) {
-    for (const cert of prefs.certs) {
-      if (!cert.validade || cert._deleted) continue;
-      const vd = new Date(cert.validade); vd.setUTCHours(12, 0, 0, 0);
-      const dias = Math.round((vd - today) / 86400000);
-      for (const th of [30, 7, 1, 0]) {
-        if (dias !== th) continue;
-        const dk = 'cert:' + (cert.id || cert.nome) + ':' + th + ':' + todayStr;
-        if (await pushIsDedup(env, deviceId, dk)) continue;
-        const body = dias === 0 ? cert.nome + ' — VENCE HOJE. Renove antes de embarcar.'
-          : dias === 1 ? cert.nome + ' — vence amanhã. Ação urgente.'
-          : dias <= 7 ? cert.nome + ' — vence em ' + dias + ' dias. Ação urgente.'
-          : cert.nome + ' — vence em ' + dias + ' dias. Renove antes de embarcar.';
-        const r = await sendWebPush(env, sub, { title: 'Certificado vencendo — OWNews', body, tag: 'cert-' + (cert.id || cert.nome), url: '/meus-certificados' });
-        if (r.gone) { await env.PERGUNTE_IA_KV.delete(PUSH_SUB_PREFIX + deviceId); return; }
-        if (r.ok) await pushMarkDedup(env, deviceId, dk);
-        break;
-      }
-    }
-  }
   // Embarque
   if (prefs.embarque !== false && prefs.escala) {
     const calc = pushCalcEscala(prefs.escala, today);
@@ -4766,8 +4562,6 @@ async function pushProcessDevice(env, deviceId, sub, prefs) {
         let body = nd === 0 ? 'Você embarca hoje! Boa viagem e bom serviço.'
           : nd === 1 ? 'Embarque amanhã. Finalize sua mala.'
           : 'Embarque em ' + nd + ' dias. Prepare sua mala.';
-        if (prefs.checklist !== false && nd <= 3 && (prefs.checklist_pending || 0) > 0)
-          body += ' ' + prefs.checklist_pending + ' item(s) da mala pendentes.';
         const r = await sendWebPush(env, sub, { title: 'Lembrete de embarque — OWNews', body, tag: 'embarque-' + th, url: '/central-do-trabalhador' });
         if (r.gone) { await env.PERGUNTE_IA_KV.delete(PUSH_SUB_PREFIX + deviceId); return; }
         if (r.ok) await pushMarkDedup(env, deviceId, dk);
@@ -4812,7 +4606,7 @@ async function maybeTriggerPushScheduler(env, ctx) {
   } catch (_) {}
 }
 
-const MANIFEST = '{\n  "name": "OWNews — Offshore",\n  "short_name": "OWNews",\n  "description": "Notícias e condições operacionais para quem vive o offshore.",\n  "start_url": "/",\n  "scope": "/",\n  "display": "standalone",\n  "orientation": "portrait",\n  "background_color": "#07111f",\n  "theme_color": "#07111f",\n  "lang": "pt-BR",\n  "icons": [\n    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},\n    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}\n  ],\n  "shortcuts": [\n    {"name": "Minha Escala", "short_name": "Escala", "description": "Próximo embarque e desembarque", "url": "/minha-escala", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]},\n    {"name": "Checklist de Embarque", "short_name": "Checklist", "description": "Prepare sua mala", "url": "/checklist-embarque", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]},\n    {"name": "Meus Certificados", "short_name": "Certificados", "description": "Validades e alertas", "url": "/meus-certificados", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]}\n  ]\n}\n';
+const MANIFEST = '{\n  "name": "OWNews — Offshore",\n  "short_name": "OWNews",\n  "description": "Notícias e condições operacionais para quem vive o offshore.",\n  "start_url": "/",\n  "scope": "/",\n  "display": "standalone",\n  "orientation": "portrait",\n  "background_color": "#07111f",\n  "theme_color": "#07111f",\n  "lang": "pt-BR",\n  "icons": [\n    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},\n    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}\n  ],\n  "shortcuts": [\n    {"name": "Minha Escala", "short_name": "Escala", "description": "Próximo embarque e desembarque", "url": "/minha-escala", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192"}]}\n  ]\n}\n';
 
 /* Etapa 4 (2026-09-24, "Evolução do Portal") — causa raiz confirmada via
    consulta direta à Supabase: o CORPO de várias matérias (título fica
@@ -5234,7 +5028,7 @@ const CORRECOES_NOTICIAS = [
     texto: "O bloco \"No Radar Offshore\" e as páginas desses campos mostravam só a produção que a ANP registra no contrato da Cessão Onerosa. A ANP registra cada uma dessas jazidas em dois contratos (Cessão Onerosa e Excedente da Cessão Onerosa). Em outubro de 2026, Búzios aparecia com 289,3 mil barris/dia; somados os dois registros oficiais, foram 1,11 milhão. O Radar agora exibe o total e a divisão por contrato." },
   { id: "aviacao-offshore-huet", url: "/aviacao-offshore", data: '2026-11-14', titulo: "Aviação Offshore — Curiosidades",
     texto: "O HUET aparecia como \"treinamento obrigatório para voar\". A exigência vem da operadora contratante e do contrato, não de uma norma geral. O texto agora diz que ele costuma ser exigido." },
-  { id: "glossario-cbsp", url: "/glossario", data: '2026-11-14', titulo: "Glossário Offshore e Certificados Offshore — CBSP",
+  { id: "glossario-cbsp", url: "/certificados-offshore", data: '2026-11-14', titulo: "Glossário Offshore e Certificados Offshore — CBSP",
     texto: "O verbete dizia que o CBSP é obrigatório para quem fica \"pelo menos 72h embarcado\" e que tem \"validade internacional de 5 anos\". Não encontramos fonte oficial para esses dois detalhes. O texto agora diz apenas o que a Autoridade Marítima (DPC, NORMAM-104) informa: o curso é exigido de profissionais não aquaviários que embarcam em plataformas." },
   { id: "explica-transporte-aereo-offshore", url: "/explica/transporte-aereo-offshore", data: '2026-11-09', titulo: "Como funciona o transporte aéreo offshore? (OWNews Explica)",
     texto: "O texto dizia que o treinamento HUET válido é \"sempre\" um \"pré-requisito obrigatório para embarcar\". Não há norma geral da ANAC com essa exigência; ela vem da operadora contratante e do contrato. O texto agora diz isso." },
@@ -7587,8 +7381,8 @@ const SONDA_SLUGS_SET = new Set([
 // QF1: /offshore-agora, /mercado, /quiz-offshore e /central-offshore fora do sitemap (painel ao vivo, quiz,
 // índice de links: sem texto próprio). Continuam no ar e no menu.
 const ROTAS_ESTATICAS_SITEMAP = [
-  "/", "/noticias", "/aeroportos", "/comece-aqui", "/glossario", "/empresas",
-  "/funcoes", "/guias", "/minha-escala", "/meus-certificados", "/checklist-embarque", "/radar",
+  "/", "/noticias", "/aeroportos", "/comece-aqui", "/empresas",
+  "/funcoes", "/guias", "/minha-escala", "/radar",
   "/vagas", "/carreiras", "/carreiras/sonda-de-perfuracao", "/carreiras/cadastre-seu-curriculo", "/carreiras/modelo-curriculo",
   "/guias/escala-offshore", "/guias/erros-comuns-golpes",
   "/guias/checklist-documentos", "/guias/primeiro-embarque",
@@ -7656,7 +7450,7 @@ const SALARIOS_PUBLICO = false;
 // Páginas que respondem mas não devem ser avaliadas/indexadas: utilitários
 // pessoais (dados só do aparelho), formulários, busca e ferramentas
 // genéricas ou incompletas aposentadas da navegação.
-const PAGINAS_FORA_DO_INDICE = ['/salarios', '/pesquisa-salarial', '/cursos', '/conversor', '/pergunte-ao-ownews', '/buscar', '/meus-alertas', '/meu-ownews', '/central-do-trabalhador', '/newsletter'];
+const PAGINAS_FORA_DO_INDICE = ['/salarios', '/pesquisa-salarial', '/pergunte-ao-ownews', '/buscar', '/meus-alertas', '/meu-ownews', '/central-do-trabalhador', '/newsletter'];
 function paginaForaDoIndice(caminho) {
   return !!caminho && (PAGINAS_FORA_DO_INDICE.includes(caminho) || caminho.startsWith('/salarios/'));
 }
@@ -8196,7 +7990,7 @@ function montarContextoPerguntaIA(perguntaNorm) {
   termos.forEach((t) => {
     blocos.push('Termo do Glossário OWNews — ' + t.sigla + ' (' + t.nome + '): ' + t.def);
   });
-  if (termos.length) fontes.push({ titulo: 'Glossário Offshore OWNews', url: '/glossario' });
+  if (termos.length) fontes.push({ titulo: 'OWNews Explica', url: '/explica' });
 
   // Etapa 22.4: OWNews Explica alimenta o retrieval antes de depender de
   // resposta genérica — só recupera o artigo relevante, nunca a
@@ -8290,7 +8084,7 @@ async function responderPerguntaIA(env, perguntaBruta, ip) {
 
   const usoAtual = await usoDiarioIAAtual(env);
   if (usoAtual >= PERGUNTE_IA_LIMITE_DIA) {
-    return { ok: false, erro: 'O Pergunte ao OWNews atingiu o limite de uso de hoje — volte amanhã. Enquanto isso, veja /glossario, /funcoes e /vagas.' };
+    return { ok: false, erro: 'O Pergunte ao OWNews atingiu o limite de uso de hoje — volte amanhã. Enquanto isso, veja /explica, /funcoes e /vagas.' };
   }
 
   const mensagens = [
@@ -8346,7 +8140,7 @@ function renderPergunteAoOWNews() {
     '</div>' +
     '<div class="hub-continue">' +
     '<span class="hub-continue-label">Continue no OWNews</span>' +
-    '<a href="/glossario">Glossário Offshore →</a>' +
+    '<a href="/explica">OWNews Explica →</a>' +
     '<a href="/funcoes">Funções a Bordo →</a>' +
     '<a href="/vagas">Vagas Verificadas →</a>' +
     '</div>' +
@@ -8751,6 +8545,22 @@ function paginaChrome(tituloAba, descricaoMeta, conteudoHtml, caminhoCanonico, o
   );
 }
 
+/* Páginas retiradas em 24/12/2026 (sem substituto equivalente): 410 Gone, com caminhos úteis. Código e textos
+   guardados em docs/backup-remocao-ferramentas-2026-12-24/ (fora do pacote). */
+const PAGINAS_RETIRADAS = {
+  '/glossario': ['Glossário Offshore', [['/explica', 'OWNews Explica'], ['/funcoes', 'Funções a Bordo'], ['/certificados-offshore', 'Certificados Offshore']]],
+  '/meus-certificados': ['Meus Certificados', [['/certificados-offshore', 'Certificados Offshore'], ['/minha-escala', 'Minha Escala']]],
+  '/checklist-embarque': ['Checklist de Embarque', [['/guias/checklist-documentos', 'Checklist de documentos'], ['/minha-escala', 'Minha Escala']]],
+  '/conversor': ['Conversor Offshore', [['/minha-escala', 'Minha Escala'], ['/explica', 'OWNews Explica']]]
+};
+function pagina410([nome, links]) {
+  const conteudo = breadcrumb([{ nome: "Home", href: "/" }, { nome: nome }]) +
+    '<div class="hub-hero"><h1>' + nome + ' saiu do OWNews.</h1><p class="hub-lead">Esta seção foi retirada para manter o portal mais simples. Veja caminhos úteis:</p></div>' +
+    '<div class="hub-continue">' + links.concat([['/', 'Home']]).map((l) => '<a href="' + l[0] + '">' + l[1] + ' →</a>').join('') + '</div>';
+  return new Response(paginaChrome(nome + " foi retirado", "Esta seção foi retirada do OWNews.", conteudo), {
+    status: 410, headers: { "Content-Type": "text/html; charset=UTF-8", "X-Robots-Tag": "noindex" }
+  });
+}
 function pagina404() {
   const conteudo =
     breadcrumb([{ nome: "Home", href: "/" }, { nome: "Página não encontrada" }]) +
@@ -10177,7 +9987,7 @@ function renderMeuOwnews(){
     '<div class="hub-hero">' +
     '<span class="eyebrow">Seu parceiro na vida offshore.</span>' +
     '<h1>OWBuddy</h1>' +
-    '<p class="hub-lead">Funciona sem conta: escala, aeroporto, empresas, viagem e notícias salvas ficam neste aparelho. A Conta OW é opcional e sincroniza escala, certificados e datas pessoais entre aparelhos.</p>' +
+    '<p class="hub-lead">Funciona sem conta: escala, aeroporto, empresas, viagem e notícias salvas ficam neste aparelho. A Conta OW é opcional e sincroniza escala e datas pessoais entre aparelhos.</p>' +
     '</div>' +
 
     /* Tela Hoje — visível só quando escala está configurada */
@@ -10307,12 +10117,12 @@ function renderMeuOwnews(){
     /* Conta OW (2026-10-18): utilidade primeiro, conta depois — o bloco de
        login deixou de abrir a página e virou um item compacto e recolhido
        no fim. Sem conta tudo funciona no aparelho; com conta, sincroniza só
-       o que a conta de fato guarda (escala, certificados, datas pessoais,
+       o que a conta de fato guarda (escala, datas pessoais,
        perfil e preferências — user_metadata). */
     '<div class="agora-secao" id="owAuthWrap">' +
     '<div id="owAuthLoggedOut">' +
     '<details class="owb-conta">' +
-    '<summary><span class="owb-conta-txt"><strong>Conta OW</strong> <span class="owb-conta-opc">opcional</span><small>Sincroniza escala, certificados e datas pessoais entre aparelhos.</small></span><span class="owb-conta-btn">Entrar na Conta OW</span></summary>' +
+    '<summary><span class="owb-conta-txt"><strong>Conta OW</strong> <span class="owb-conta-opc">opcional</span><small>Sincroniza escala e datas pessoais entre aparelhos.</small></span><span class="owb-conta-btn">Entrar na Conta OW</span></summary>' +
     '<div class="owb-conta-corpo">' +
     '<form id="owFormLogin" class="form-pesquisa" style="margin:0">' +
     '<div class="campo-form"><label for="owLoginEmail">Email</label><input type="email" id="owLoginEmail" autocomplete="email" required></div>' +
@@ -10822,7 +10632,7 @@ function renderMeuOwnews(){
 
   return paginaChrome(
     "OWBuddy",
-    "OWBuddy — seu parceiro na vida offshore. Escala, viagem, certificados e alertas em um só lugar. EM BREVE como aplicativo.",
+    "OWBuddy — seu parceiro na vida offshore. Escala, viagem e alertas em um só lugar. EM BREVE como aplicativo.",
     conteudo,
     "/meu-ownews"
   );
@@ -10830,7 +10640,7 @@ function renderMeuOwnews(){
 
 /* ============================================================
    renderCentralTrabalhador — /central-do-trabalhador
-   Hub pessoal: Minha Escala + Certificados + Vagas + Carreira.
+   Hub pessoal: Minha Escala + Vagas + Carreira (certificados e checklist retirados em 24/12/2026).
    Funciona sem login; sincroniza com conta quando disponível.
    ============================================================ */
 function renderCentralTrabalhador() {
@@ -10857,31 +10667,7 @@ function renderCentralTrabalhador() {
     '<div class="cw-header-detalhe" id="cwHeaderDetalhe">Suas ferramentas offshore em um só lugar.</div>' +
     '</div>' +
 
-    /* Alerta strip — oculta, aparece se há cert vencendo em ≤90 dias */
-    '<a class="cw-alerta-strip" href="/meus-certificados" id="cwAlertaStrip" hidden>' +
-    '<span class="cw-alerta-icon" id="cwAlertaIcon">⚠</span>' +
-    '<span class="cw-alerta-texto" id="cwAlertaTexto"></span>' +
-    '<span class="cw-alerta-cta" id="cwAlertaCta">VER →</span>' +
-    '</a>' +
-
-    /* Checklist module — sempre visível (Lista Viva da Folga) */
-    '<div class="cw-ck-module" id="cwCkModule">' +
-    '<div class="cw-ck-mod-top"><span class="cw-ck-mod-label">CHECKLIST DE EMBARQUE</span><a href="/checklist-embarque" class="cw-ck-mod-link" aria-label="Abrir checklist completo">VER TUDO →</a></div>' +
-    '<div class="cw-ck-mod-state" id="cwCkModState"><span class="muted">Vai lembrando. A gente guarda pra você.</span></div>' +
-    '<div class="cw-ck-mod-context" id="cwCkModContext"></div>' +
-    '<button type="button" class="cw-ck-mod-qaBtn" id="cwCkQaBtn" aria-label="Adicionar item ao checklist">+ Lembrei de algo</button>' +
-    '</div>' +
-    '<div class="cw-qa-overlay" id="cwQaOverlay" hidden role="dialog" aria-modal="true" aria-label="Adicionar item">' +
-    '<div class="cw-qa-sheet" id="cwQaSheet">' +
-    '<form id="cwQaForm" autocomplete="off">' +
-    '<label class="cw-qa-lbl" for="cwQaInput">Lembrei de algo...</label>' +
-    '<input class="cw-qa-input" id="cwQaInput" type="text" placeholder="Creatina, pasta de dente…" maxlength="60" aria-label="Item para adicionar \xe0 mala">' +
-    '<div class="cw-qa-actions">' +
-    '<button type="button" class="cw-qa-cancel" id="cwQaCancel">Cancelar</button>' +
-    '<button type="submit" class="cw-qa-submit">Adicionar</button>' +
-    '</div></form></div></div>' +
-
-    /* 4 cards em grid 2×2 */
+    /* cards: escala, vagas, carreira (24/12/2026: certificados e checklist retirados) */
     '<div class="cw-cards-grid">' +
 
     /* Card 1: Minha Escala */
@@ -10894,18 +10680,6 @@ function renderCentralTrabalhador() {
     '<div class="cw-escala-gratis" id="cwEscalaGratis">GRÁTIS · SEM CADASTRO</div>' +
     '<div class="cw-card-divider"></div>' +
     '<div class="cw-card-footer"><span class="cw-card-cta" id="cwEscalaCta">CONFIGURAR</span><span class="cw-card-btn"><span class="cw-btn-arrow">→</span></span></div>' +
-    '</div></a>' +
-
-    /* Card 2: Meus Certificados */
-    '<a class="cw-card" href="/meus-certificados" id="cwCardCerts" onclick="if(window.ownewsEvento)window.ownewsEvento(\'central_module_click\')">' +
-    '<div class="cw-card-accent" id="cwAccentCerts"></div>' +
-    '<div class="cw-card-inner">' +
-    '<div class="cw-card-top"><span class="cw-card-eyebrow">DOCUMENTOS</span><span class="cw-card-status"><span class="cw-status-dot cw-status-dot--muted" id="cwCertsDot"></span><span class="cw-status-lbl" id="cwCertsStatusLbl">VAZIO</span></span></div>' +
-    '<div class="cw-card-main" id="cwCertsMain">—</div>' +
-    '<div class="cw-card-sub" id="cwCertsSub">Validades e alertas</div>' +
-    '<div class="cw-card-detail" id="cwCertsDetail" hidden></div>' +
-    '<div class="cw-card-divider"></div>' +
-    '<div class="cw-card-footer"><span class="cw-card-cta" id="cwCertsCta">ADICIONAR</span><span class="cw-card-btn"><span class="cw-btn-arrow">→</span></span></div>' +
     '</div></a>' +
 
     /* Card 3: Vagas Offshore */
@@ -10956,10 +10730,8 @@ function renderCentralTrabalhador() {
     '<script>(function(){\n' +
     '"use strict";\n' +
     'var LS_ESCALA="ownews_minha_escala";\n' +
-    'var LS_CERTS="ownews_certificados";\n' +
-    'var LS_SESSAO="ownews_auth_sessao";\n' +
-    'var LS_CHECKLIST="ownews_checklist_mala";\n' +
-    'var MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];\n' +
+        'var LS_SESSAO="ownews_auth_sessao";\n' +
+        'var MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];\n' +
     'function diasEntre(a,b){return Math.round((b-a)/86400000);}\n' +
     'function fmtDataCurta(utc){var d=new Date(utc);return d.getUTCDate()+" "+MESES[d.getUTCMonth()]+".";}\n' +
     'function getSessao(){try{return JSON.parse(localStorage.getItem(LS_SESSAO)||"null");}catch(e){return null;}}\n' +
@@ -10991,17 +10763,6 @@ function renderCentralTrabalhador() {
     '  var diasRestantes=embarcado?dEm-fase:ciclo-fase;\n' +
     '  var prox=agora+diasRestantes*86400000;\n' +
     '  return{embarcado:embarcado,diasRestantes:diasRestantes,proxData:prox,dEm:dEm,ciclo:ciclo,anchor:anchor};\n' +
-    '}\n' +
-    'function carregarCerts(){\n' +
-    '  try{\n' +
-    '    var raw=localStorage.getItem(LS_CERTS);\n' +
-    '    var local=raw?JSON.parse(raw):[];\n' +
-    '    var s=getSessao();\n' +
-    '    var nuvem=s&&s.user&&s.user.user_metadata&&Array.isArray(s.user.user_metadata.certificados)?s.user.user_metadata.certificados:[];\n' +
-    '    var map={};\n' +
-    '    local.concat(nuvem).forEach(function(c){if(!map[c.id]||new Date(c.updated_at)>new Date(map[c.id].updated_at))map[c.id]=c;});\n' +
-    '    return Object.values(map).filter(function(c){return !c._deleted;});\n' +
-    '  }catch(e){return[];}\n' +
     '}\n' +
     'function atualizarUI(){\n' +
     '  var agora=new Date().setUTCHours(12,0,0,0);\n' +
@@ -11052,106 +10813,6 @@ function renderCentralTrabalhador() {
     '    if(accentEsc)accentEsc.className="cw-card-accent "+(calc.embarcado?"cw-card-accent--cyan":"cw-card-accent--green");\n' +
     '    if(escGratis)escGratis.hidden=true;\n' +
     '  }\n' +
-    '  // --- Certificados ---\n' +
-    '  var certs=carregarCerts();\n' +
-    '  var certsMain=document.getElementById("cwCertsMain");\n' +
-    '  var certsSub=document.getElementById("cwCertsSub");\n' +
-    '  var certsDetail=document.getElementById("cwCertsDetail");\n' +
-    '  var certsCta=document.getElementById("cwCertsCta");\n' +
-    '  var accentCerts=document.getElementById("cwAccentCerts");\n' +
-    '  if(certs.length>0){\n' +
-    '    var atencaoList=[];\n' +
-    '    var proxVenc=null;\n' +
-    '    certs.forEach(function(c){\n' +
-    '      if(!c.validade)return;\n' +
-    '      var v=new Date(c.validade).setUTCHours(12,0,0,0);\n' +
-    '      var dias=diasEntre(agora,v);\n' +
-    '      if(dias<0)atencaoList.push({nome:c.nome,dias:dias});\n' +
-    '      else if(dias<=90)atencaoList.push({nome:c.nome,dias:dias});\n' +
-    '      if(dias<=90&&(!proxVenc||dias<proxVenc.dias))proxVenc={id:c.id,nome:c.nome,dias:dias,data:v};\n' +
-    '    });\n' +
-    '    var nPad=(certs.length<10?"0":"")+certs.length;\n' +
-    '    var plural=certs.length===1?"certificado":"certificados";\n' +
-    '    if(certsMain)certsMain.textContent=nPad;\n' +
-    '    var certsDotEl=document.getElementById("cwCertsDot");\n' +
-    '    var certsSLbl=document.getElementById("cwCertsStatusLbl");\n' +
-    '    if(atencaoList.length>0){\n' +
-    '      var nAtt=atencaoList.length;\n' +
-    '      if(certsSub){certsSub.textContent=nAtt===1?"1 precisa de atenção":nAtt+" precisam de atenção";certsSub.style.color="var(--yellow)";}\n' +
-    '      if(accentCerts)accentCerts.className="cw-card-accent cw-card-accent--yellow";\n' +
-    '      if(certsDotEl)certsDotEl.className="cw-status-dot cw-status-dot--yellow";\n' +
-    '      if(certsSLbl)certsSLbl.textContent="ATENÇÃO";\n' +
-    '      if(proxVenc&&certsDetail){\n' +
-    '        var dMsg=proxVenc.dias<0?"vencido há "+Math.abs(proxVenc.dias)+" dias":proxVenc.dias===0?"VENCE HOJE":"vence em "+proxVenc.dias+" dias";\n' +
-    '        certsDetail.textContent=proxVenc.nome+" · "+dMsg;\n' +
-    '        certsDetail.hidden=false;\n' +
-    '        certsDetail.style.color=proxVenc.dias<=0?"var(--red)":proxVenc.dias<=30?"var(--yellow)":"var(--cyan-dim)";\n' +
-    '      }\n' +
-    '    } else {\n' +
-    '      if(certsSub){certsSub.textContent=plural+" ativos";certsSub.style.color="var(--green)";}\n' +
-    '      if(accentCerts)accentCerts.className="cw-card-accent cw-card-accent--green";\n' +
-    '      if(certsDotEl)certsDotEl.className="cw-status-dot cw-status-dot--green";\n' +
-    '      if(certsSLbl)certsSLbl.textContent="EM DIA";\n' +
-    '    }\n' +
-    '    if(certsCta)certsCta.textContent="GERENCIAR";\n' +
-    '    // Alerta strip\n' +
-    '    if(proxVenc){\n' +
-    '      var strip=document.getElementById("cwAlertaStrip");\n' +
-    '      var stripTxt=document.getElementById("cwAlertaTexto");\n' +
-    '      var stripCta=document.getElementById("cwAlertaCta");\n' +
-    '      if(strip&&stripTxt){\n' +
-    '        strip.hidden=false;\n' +
-    '        var critico=proxVenc.dias<=0;\n' +
-    '        var dStr=proxVenc.dias<0?"vencido h\\u00e1 "+Math.abs(proxVenc.dias)+" dias":proxVenc.dias===0?"VENCE HOJE":"vence em "+proxVenc.dias+" dias";\n' +
-    '        var msg=proxVenc.nome+" \\u2014 "+dStr;\n' +
-    '        if(calc){\n' +
-    '          var faseV=(Math.round((proxVenc.data-calc.anchor)/86400000)%calc.ciclo+calc.ciclo)%calc.ciclo;\n' +
-    '          msg+=" \\u00b7 "+(faseV>=calc.dEm?"Vence durante sua folga.":"Vence enquanto voc\\u00ea est\\u00e1 embarcado.");\n' +
-    '          if(window.ownewsEvento)window.ownewsEvento("certificado_escala_insight_view");\n' +
-    '        }\n' +
-    '        stripTxt.textContent=msg;\n' +
-    '        if(critico){\n' +
-    '          strip.classList.add("critico");\n' +
-    '          if(stripCta)stripCta.textContent="ATUALIZAR \\u2192";\n' +
-    '          if(proxVenc.id)strip.href="/meus-certificados?edit="+encodeURIComponent(proxVenc.id);\n' +
-    '        } else {\n' +
-    '          strip.classList.remove("critico");\n' +
-    '          if(stripCta)stripCta.textContent="VER \\u2192";\n' +
-    '        }\n' +
-    '        if(window.ownewsEvento)window.ownewsEvento("certificado_alert_view");\n' +
-    '      }\n' +
-    '    }\n' +
-    '  }\n' +
-    '  // --- Checklist module (sempre vis\\u00edvel) ---\n' +
-    '  try{\n' +
-    '    var ckRaw=localStorage.getItem(LS_CHECKLIST);\n' +
-    '    var ckData=ckRaw?JSON.parse(ckRaw):null;\n' +
-    '    var ckItems=ckData&&Array.isArray(ckData.items)?ckData.items:[];\n' +
-    '    var ckTotal=ckItems.length;\n' +
-    '    var ckDone=ckItems.filter(function(i){return i.ok;}).length;\n' +
-    '    var stEl=document.getElementById("cwCkModState");\n' +
-    '    var ctxEl=document.getElementById("cwCkModContext");\n' +
-    '    if(stEl){\n' +
-    '      if(ckTotal===0){\n' +
-    '        stEl.innerHTML=\'<span class="muted">Vai lembrando. A gente guarda pra voc\\u00ea.</span>\';\n' +
-    '      } else {\n' +
-    '        stEl.textContent=ckDone+"/"+ckTotal+" preparados";\n' +
-    '      }\n' +
-    '    }\n' +
-    '    if(ctxEl){\n' +
-    '      ctxEl.textContent="";\n' +
-    '      ctxEl.className="cw-ck-mod-context";\n' +
-    '      if(calc&&!calc.embarcado){\n' +
-    '        var nd=calc.diasRestantes;\n' +
-    '        if(nd===0){ctxEl.textContent="Embarque hoje";ctxEl.className="cw-ck-mod-context critico";}\n' +
-    '        else if(nd===1){ctxEl.textContent="Embarque amanh\\u00e3";ctxEl.className="cw-ck-mod-context critico";}\n' +
-    '        else if(nd<=7){ctxEl.textContent="Embarque em "+nd+" dias";ctxEl.className="cw-ck-mod-context urgente";}\n' +
-    '        else{ctxEl.textContent="Embarque em "+nd+" dias";}\n' +
-    '      } else if(!calc){\n' +
-    '        ctxEl.textContent="Configure sua escala para acompanhar automaticamente.";\n' +
-    '      }\n' +
-    '    }\n' +
-    '  }catch(e){}\n' +
     '  // --- Carreira ---\n' +
     '  if(meta.funcao){\n' +
     '    var fn=meta.funcao;\n' +
@@ -11174,58 +10835,13 @@ function renderCentralTrabalhador() {
     '    if(carSLbl)carSLbl.textContent="MINHA FUNÇÃO";\n' +
     '  }\n' +
     '  // --- Login pill ---\n' +
-    '  if(!s&&(esc||certs.length>0)){\n' +
+    '  if(!s&&esc){\n' +
     '    var pill=document.getElementById("cwLoginPill");\n' +
     '    if(pill)pill.hidden=false;\n' +
     '  }\n' +
     '}\n' +
     'try{atualizarUI();}catch(e){}\n' +
     'if(window.ownewsEvento)window.ownewsEvento("central_trabalhador_view");\n' +
-    // Quick-add bottom sheet
-    '(function(){\n' +
-    '  var LS_KEY="ownews_checklist_mala";\n' +
-    '  function loadCk(){try{var r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):{items:[],ciclo:null};}catch(e){return{items:[],ciclo:null};}}\n' +
-    '  function saveCk(d){try{localStorage.setItem(LS_KEY,JSON.stringify(d));}catch(e){}}\n' +
-    '  function atualizarContador(){\n' +
-    '    var d=loadCk();var items=d.items||[];\n' +
-    '    var total=items.length,done=items.filter(function(i){return i.ok;}).length;\n' +
-    '    var stEl=document.getElementById("cwCkModState");\n' +
-    '    var ctxEl=document.getElementById("cwCkModContext");\n' +
-    '    if(stEl){\n' +
-    '      if(total===0){stEl.innerHTML=\'<span class="muted">Vai lembrando. A gente guarda pra voc\\u00ea.</span>\';}\n' +
-    '      else{stEl.textContent=done+"/"+total+" preparados";}\n' +
-    '    }\n' +
-    '  }\n' +
-    '  var qaBtn=document.getElementById("cwCkQaBtn");\n' +
-    '  var overlay=document.getElementById("cwQaOverlay");\n' +
-    '  var form=document.getElementById("cwQaForm");\n' +
-    '  var inp=document.getElementById("cwQaInput");\n' +
-    '  var cancelBtn=document.getElementById("cwQaCancel");\n' +
-    '  function abrirQa(){\n' +
-    '    if(!overlay)return;\n' +
-    '    overlay.hidden=false;\n' +
-    '    if(inp){inp.value="";setTimeout(function(){inp.focus();},80);}\n' +
-    '    if(window.ownewsEvento)window.ownewsEvento("checklist_quick_add_open");\n' +
-    '  }\n' +
-    '  function fecharQa(){\n' +
-    '    if(overlay)overlay.hidden=true;\n' +
-    '    if(inp)inp.value="";\n' +
-    '  }\n' +
-    '  if(qaBtn)qaBtn.addEventListener("click",function(){abrirQa();});\n' +
-    '  if(cancelBtn)cancelBtn.addEventListener("click",function(){fecharQa();});\n' +
-    '  if(overlay)overlay.addEventListener("click",function(e){if(e.target===overlay)fecharQa();});\n' +
-    '  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&overlay&&!overlay.hidden)fecharQa();});\n' +
-    '  if(form)form.addEventListener("submit",function(e){\n' +
-    '    e.preventDefault();\n' +
-    '    if(!inp||!inp.value.trim())return;\n' +
-    '    var d=loadCk();\n' +
-    '    d.items.push({id:"ck-"+Date.now().toString(36),t:inp.value.trim(),cat:"P",ok:false,rec:true});\n' +
-    '    saveCk(d);\n' +
-    '    fecharQa();\n' +
-    '    atualizarContador();\n' +
-    '    if(window.ownewsEvento)window.ownewsEvento("checklist_item_added");\n' +
-    '  });\n' +
-    '})();\n' +
     '(function(){\n' +
     '  var r=document.getElementById("cwHeaderRelogio");\n' +
     '  if(!r)return;\n' +
@@ -11253,13 +10869,13 @@ function renderCentralTrabalhador() {
     '<h2 class="secao-label">Explore também</h2>' +
     '<div class="guias-grid">' +
     cardGuia("/minha-escala", "Minha Escala", "Calcule próximo embarque e desembarque com seu tipo de escala.") +
-    cardGuia("/meus-certificados", "Meus Certificados", "CBSP, HUET, ASO, NR-37 — acompanhe validades e receba alertas.") +
-    cardGuia("/checklist-embarque", "Checklist de Embarque", "Prepare sua mala — itens essenciais e pessoais com progresso salvo.") +
+    cardGuia("/meus-alertas", "Meus Alertas", "Lembrete no celular antes de cada embarque.") +
+    cardGuia("/guias/checklist-documentos", "Checklist de documentos", "O que levar e conferir antes do embarque.") +
     cardGuia("/vagas", "Vagas Verificadas", "Oportunidades verificadas pelo OWNews.") +
     '</div></div>';
   return paginaChrome(
     "Central do Trabalhador Offshore",
-    "Sua vida offshore organizada em um só lugar — escala, certificados, vagas e carreira.",
+    "Sua vida offshore organizada em um só lugar — escala, vagas e carreira.",
     conteudo,
     "/central-do-trabalhador"
   );
@@ -11277,7 +10893,7 @@ function renderMeusAlertas(env) {
 
     '<div class="cw-header">' +
     '<div class="cw-header-nome">MEUS ALERTAS</div>' +
-    '<div class="cw-header-detalhe">Notificações push para o seu celular — certificados e embarques.</div>' +
+    '<div class="cw-header-detalhe">Notificações push para o seu celular antes de cada embarque.</div>' +
     '</div>' +
 
     '<div class="al-perm-box" id="alPermBox">' +
@@ -11285,7 +10901,7 @@ function renderMeusAlertas(env) {
     '<span style="font-family:var(--ui);font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-dim)">NOTIFICAÇÕES PUSH</span>' +
     '<span class="al-perm-status" id="alPermStatus">VERIFICANDO…</span>' +
     '</div>' +
-    '<p class="al-perm-desc" id="alPermDesc">Receba alertas no seu celular quando certificados estiverem vencendo ou seu embarque estiver próximo — sem precisar abrir o app.</p>' +
+    '<p class="al-perm-desc" id="alPermDesc">Receba um lembrete no seu celular quando seu embarque estiver próximo — sem precisar abrir o app.</p>' +
     '<button type="button" class="al-perm-btn" id="alPermBtn" style="display:none">ATIVAR NOTIFICAÇÕES</button>' +
     '<div class="al-msg" id="alPermMsg" style="display:none"></div>' +
     '</div>' +
@@ -11304,30 +10920,6 @@ function renderMeusAlertas(env) {
     '</label>' +
     '</div>' +
 
-    '<div class="al-tipo-card" id="alCardChecklist">' +
-    '<span class="al-tipo-icon">✅</span>' +
-    '<div class="al-tipo-info">' +
-    '<div class="al-tipo-nome">Checklist Incompleto</div>' +
-    '<div class="al-tipo-desc">Lembrete quando há itens pendentes antes do embarque</div>' +
-    '</div>' +
-    '<label class="al-toggle" aria-label="Ativar alerta de checklist">' +
-    '<input type="checkbox" id="alTogChecklist">' +
-    '<span class="al-toggle-track"></span><span class="al-toggle-thumb"></span>' +
-    '</label>' +
-    '</div>' +
-
-    '<div class="al-tipo-card" id="alCardCerts">' +
-    '<span class="al-tipo-icon">📋</span>' +
-    '<div class="al-tipo-info">' +
-    '<div class="al-tipo-nome">Certificados Vencendo</div>' +
-    '<div class="al-tipo-desc">Aviso com 30, 7 e 1 dias antes do vencimento</div>' +
-    '</div>' +
-    '<label class="al-toggle" aria-label="Ativar alerta de certificados">' +
-    '<input type="checkbox" id="alTogCerts">' +
-    '<span class="al-toggle-track"></span><span class="al-toggle-thumb"></span>' +
-    '</label>' +
-    '</div>' +
-
     '<button type="button" class="al-test-btn" id="alTestBtn">🔔 Enviar notificação de teste</button>' +
     '<div class="al-msg" id="alTestMsg" style="display:none"></div>' +
     '<button type="button" class="al-perm-btn" id="alDisableBtn" style="margin-top:6px;background:rgba(255,75,75,.06);color:var(--muted);border:1px solid rgba(255,75,75,.15)">Desativar alertas neste dispositivo</button>' +
@@ -11335,7 +10927,7 @@ function renderMeusAlertas(env) {
 
     '<div style="margin-top:18px;background:rgba(6,14,28,.45);border:1px solid rgba(255,255,255,.055);border-radius:7px;padding:16px">' +
     '<p style="font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-dim);margin:0 0 8px">COMO FUNCIONA</p>' +
-    '<p style="font-family:var(--ui);font-size:13px;color:var(--muted);line-height:1.6;margin:0">Alertas são processados uma vez ao dia sem custo adicional. O checklist é verificado apenas quando há itens pendentes — o texto dos itens nunca é enviado ao servidor. Dados de escala e certificados são sincronizados quando você visita esta página.</p>' +
+    '<p style="font-family:var(--ui);font-size:13px;color:var(--muted);line-height:1.6;margin:0">Alertas são processados uma vez ao dia sem custo adicional. Só a configuração da sua escala é usada para calcular o lembrete.</p>' +
     '</div>' +
 
     '<script>(function(){\n' +
@@ -11345,16 +10937,13 @@ function renderMeusAlertas(env) {
     'var LS_SUB="ownews_push_sub";\n' +
     'var LS_PREFS="ownews_push_prefs";\n' +
     'var LS_ESC="ownews_minha_escala";\n' +
-    'var LS_CERT="ownews_certificados";\n' +
-    'var LS_SESS="ownews_auth_sessao";\n' +
+        'var LS_SESS="ownews_auth_sessao";\n' +
     'var pStatus=document.getElementById("alPermStatus");\n' +
     'var pDesc=document.getElementById("alPermDesc");\n' +
     'var pBtn=document.getElementById("alPermBtn");\n' +
     'var pMsg=document.getElementById("alPermMsg");\n' +
     'var tiposDiv=document.getElementById("alTipos");\n' +
     'var togEmb=document.getElementById("alTogEmbarque");\n' +
-    'var togCk=document.getElementById("alTogChecklist");\n' +
-    'var togCrt=document.getElementById("alTogCerts");\n' +
     'var testBtn=document.getElementById("alTestBtn");\n' +
     'var testMsg=document.getElementById("alTestMsg");\n' +
     'var disBtn=document.getElementById("alDisableBtn");\n' +
@@ -11362,13 +10951,12 @@ function renderMeusAlertas(env) {
     'function rPrefs(){try{return JSON.parse(localStorage.getItem(LS_PREFS)||"{}");}catch(e){return{};}}\n' +
     'function wPrefs(p){try{localStorage.setItem(LS_PREFS,JSON.stringify(p));}catch(e){}}\n' +
     'function uid(){try{var s=JSON.parse(localStorage.getItem(LS_SESS)||"null");return s&&s.user&&s.user.id?s.user.id:null;}catch(e){return null;}}\n' +
-    'function getCerts(){try{var a=JSON.parse(localStorage.getItem(LS_CERT)||"[]");return a.filter(function(c){return c.validade&&!c._deleted;}).map(function(c){return{id:c.id,nome:c.nome,validade:c.validade};});}catch(e){return[];}}\n' +
     'function getEscala(){try{var r=localStorage.getItem(LS_ESC);var s=r?JSON.parse(r):null;if(!s){var ss=JSON.parse(localStorage.getItem(LS_SESS)||"null");if(ss&&ss.user&&ss.user.user_metadata&&ss.user.user_metadata.escala_config)s=ss.user.user_metadata.escala_config;}return s?{tipo:s.tipo,diasEmbarcado:s.diasEmbarcado,diasFolga:s.diasFolga,data:s.data,tipoRef:s.tipoRef}:null;}catch(e){return null;}}\n' +
     'function b64uDec(s){return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),function(c){return c.charCodeAt(0);});}\n' +
     'function setStatus(t,cls){if(pStatus){pStatus.textContent=t;pStatus.className="al-perm-status"+(cls?" "+cls:"");}}\n' +
     'function showMsg(el,t,cls){if(el){el.textContent=t;el.className="al-msg"+(cls?" "+cls:"");el.style.display="block";}}\n' +
     'function hideMsg(el){if(el)el.style.display="none";}\n' +
-    'function applyPrefs(p){if(togEmb)togEmb.checked=p.embarque!==false;if(togCk)togCk.checked=p.checklist!==false;if(togCrt)togCrt.checked=p.certificados!==false;}\n' +
+    'function applyPrefs(p){if(togEmb)togEmb.checked=p.embarque!==false;}\n' +
     'function updCard(id,on){var el=document.getElementById(id);if(el){if(on)el.classList.add("ativo");else el.classList.remove("ativo");}}\n' +
     'function renderSub(){var p=rPrefs();setStatus("ATIVO","ativo");if(pBtn)pBtn.style.display="none";if(pDesc)pDesc.textContent="Alertas ativados. Gerencie quais tipos deseja receber.";if(tiposDiv)tiposDiv.style.display="block";applyPrefs(p);updCard("alCardEmbarque",p.embarque!==false);updCard("alCardChecklist",p.checklist!==false);updCard("alCardCerts",p.certificados!==false);}\n' +
     'function renderUnsub(){setStatus("DESATIVADO");if(pBtn){pBtn.style.display="block";pBtn.textContent="ATIVAR NOTIFICAÇÕES";pBtn.disabled=false;}if(tiposDiv)tiposDiv.style.display="none";}\n' +
@@ -11394,9 +10982,7 @@ function renderMeusAlertas(env) {
     '    var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uDec(VK)});\n' +
     '    var d=did(),p=rPrefs();\n' +
     '    if(p.embarque===undefined)p.embarque=true;\n' +
-    '    if(p.checklist===undefined)p.checklist=true;\n' +
-    '    if(p.certificados===undefined)p.certificados=true;\n' +
-    '    var res=await fetch("/api/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:sub.toJSON(),deviceId:d,userId:uid(),prefs:p,certs:getCerts(),escala:getEscala()})});\n' +
+    '    var res=await fetch("/api/push/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subscription:sub.toJSON(),deviceId:d,userId:uid(),prefs:p,escala:getEscala()})});\n' +
     '    if(!res.ok)throw new Error("Servidor retornou "+res.status);\n' +
     '    wPrefs(p);try{localStorage.setItem(LS_SUB,"yes");}catch(e){}\n' +
     '    renderSub();\n' +
@@ -11417,12 +11003,10 @@ function renderMeusAlertas(env) {
     '  }catch(err){if(disBtn)disBtn.disabled=false;}\n' +
     '}\n' +
     'async function syncPrefs(){\n' +
-    '  try{var p=rPrefs(),d=did();await fetch("/api/push/preferences",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:d,prefs:p,certs:getCerts(),escala:getEscala()})});}catch(e){}\n' +
+    '  try{var p=rPrefs(),d=did();await fetch("/api/push/preferences",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:d,prefs:p,escala:getEscala()})});}catch(e){}\n' +
     '}\n' +
     'function mkTog(key,cardId){return function(e){var p=rPrefs();p[key]=e.target.checked;wPrefs(p);updCard(cardId,e.target.checked);syncPrefs();};}\n' +
     'if(togEmb)togEmb.addEventListener("change",mkTog("embarque","alCardEmbarque"));\n' +
-    'if(togCk)togCk.addEventListener("change",mkTog("checklist","alCardChecklist"));\n' +
-    'if(togCrt)togCrt.addEventListener("change",mkTog("certificados","alCardCerts"));\n' +
     'if(testBtn)testBtn.addEventListener("click",async function(){\n' +
     '  testBtn.disabled=true;hideMsg(testMsg);\n' +
     '  try{\n' +
@@ -11441,550 +11025,9 @@ function renderMeusAlertas(env) {
 
   return paginaChrome(
     "Meus Alertas — OWNews",
-    "Configure alertas push para embarque e certificados offshore.",
+    "Configure o lembrete push antes de cada embarque.",
     conteudo,
     "/meus-alertas"
-  );
-}
-
-/* ============================================================
-   renderMeusCertificados — /meus-certificados
-   Gerenciamento de certificados e documentos com status de validade.
-   Dados salvos em localStorage; sincroniza com conta Supabase.
-   ============================================================ */
-function renderMeusCertificados() {
-  const CERTS_PREDEFINIDOS = [
-    "CBSP","HUET","T-HUET","CIR","ASO","NR-10","NR-33","NR-35","NR-37","STCW-Basic","Passaporte","Outro"
-  ];
-  const conteudo =
-    breadcrumb([{ nome: "Home", href: "/" }, { nome: "Central do Trabalhador", href: "/central-do-trabalhador" }, { nome: "Meus Certificados" }]) +
-    '<div class="hub-hero">' +
-    '<span class="eyebrow">Área Pessoal · OWNews</span>' +
-    '<h1>Meus Certificados</h1>' +
-    '<p class="hub-lead">CBSP, HUET, ASO, NR-37 e outros — acompanhe validades, receba alertas e saiba quando renovar em relação à sua escala.</p>' +
-    '</div>' +
-
-    '<div id="certLoginAviso" class="central-login-pill" hidden>' +
-    '<p>Dados salvos neste dispositivo. Entre para sincronizar em qualquer aparelho.</p>' +
-    '<a href="/meu-ownews" id="certSalvarContaBtn">Salvar na minha conta →</a>' +
-    '</div>' +
-
-    '<div id="certAlertaFaixa" class="central-alerta-strip" hidden>' +
-    '<span>⚠</span>' +
-    '<span id="certAlertaTexto"></span>' +
-    '</div>' +
-
-    '<button type="button" class="btn-enviar-pesquisa" id="certBtnAdicionar" style="margin-bottom:12px">+ Adicionar certificado</button>' +
-
-    '<div class="cert-form-wrap" id="certFormWrap">' +
-    '<div class="cert-form-titulo" id="certFormTitulo">Novo certificado</div>' +
-    '<form class="form-pesquisa" id="certForm" style="margin:0">' +
-    '<input type="hidden" id="certFormId">' +
-    '<div class="campo-form">' +
-    '<label for="certFormNome">Certificado / Documento</label>' +
-    '<select id="certFormNome">' +
-    CERTS_PREDEFINIDOS.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join('') +
-    '</select>' +
-    '</div>' +
-    '<div class="campo-form" id="certFormOutroWrap" hidden>' +
-    '<label for="certFormNomeOutro">Nome do certificado</label>' +
-    '<input type="text" id="certFormNomeOutro" maxlength="80" placeholder="Ex: EBS, FOET…">' +
-    '</div>' +
-    '<div class="campo-form">' +
-    '<label for="certFormValidade">Validade <span style="color:var(--muted-dim)">(obrigatória para alertas)</span></label>' +
-    '<input type="date" id="certFormValidade">' +
-    '</div>' +
-    '<div class="campo-form">' +
-    '<label for="certFormEmissao">Data de emissão <span style="color:var(--muted-dim)">(opcional)</span></label>' +
-    '<input type="date" id="certFormEmissao">' +
-    '</div>' +
-    '<div class="campo-form">' +
-    '<label for="certFormInstituicao">Instituição <span style="color:var(--muted-dim)">(opcional)</span></label>' +
-    '<input type="text" id="certFormInstituicao" maxlength="100" placeholder="Ex: SENAI, Cenformar…">' +
-    '</div>' +
-    '<div class="campo-form">' +
-    '<label for="certFormObs">Observação <span style="color:var(--muted-dim)">(opcional)</span></label>' +
-    '<input type="text" id="certFormObs" maxlength="200">' +
-    '</div>' +
-    '<div style="display:flex;gap:8px;margin-top:4px">' +
-    '<button type="submit" class="btn-enviar-pesquisa" id="certFormBtn">Salvar</button>' +
-    '<button type="button" class="compartilhar-link" id="certFormCancelar">Cancelar</button>' +
-    '</div>' +
-    '<div class="pesquisa-status" id="certFormStatus" style="margin-top:8px"></div>' +
-    '</form>' +
-    '</div>' +
-
-    '<div class="cert-lista" id="certLista">' +
-    '<div class="cert-vazio cert-onb-vazio" id="certVazio"><strong>Você ainda não cadastrou nenhum certificado.</strong>' +
-    '<span>Use o botão “+ Adicionar certificado” e comece pelo que vence primeiro: nome e data de validade bastam. Não pedimos CPF, número do certificado nem foto.</span></div>' +
-    '</div>' +
-
-    // AdSense 3.0: explicação sempre visível do que a ferramenta faz de fato
-    // (status, cruzamento com a escala, alertas opcionais, privacidade).
-    '<section class="cert-onb" aria-labelledby="certComoTitulo">' +
-    '<h2 id="certComoTitulo">Como funciona</h2>' +
-    '<div class="cert-onb-grid">' +
-    '<div class="cert-onb-card"><h3>Validades num só lugar</h3><p>Cadastre certificados, cursos e documentos com a data de validade. A lista é ordenada pelo vencimento mais próximo e cada item mostra a situação: válido, atenção (a partir de 90 dias do vencimento), vence em até 30 dias, vence hoje ou vencido.</p></div>' +
-    '<div class="cert-onb-card"><h3>Cruzamento com a sua escala</h3><p>Se você usa a <a href="/minha-escala">Minha Escala</a> neste aparelho, cada certificado indica se vence durante o embarque ou durante a folga — o que ajuda a planejar a renovação no período em que você está em terra.</p></div>' +
-    '<div class="cert-onb-card"><h3>Alertas opcionais</h3><p>Em <a href="/meus-alertas">Meus Alertas</a> você pode ativar notificações no navegador para avisos 30 dias, 7 dias e 1 dia antes do vencimento, e no próprio dia. Nada é enviado sem a sua autorização.</p></div>' +
-    '<div class="cert-onb-card"><h3>Privacidade</h3><p>Os dados ficam neste aparelho. Criar uma conta é opcional e serve só para sincronizar entre aparelhos. Guardamos apenas nome, datas, instituição e observação — nunca cópia do documento.</p></div>' +
-    '</div>' +
-    '<p class="cert-onb-ex"><strong>Exemplos do que costuma ser acompanhado:</strong> CBSP, HUET ou T-HUET, ASO, NR-33, NR-35, NR-37, STCW e passaporte. Quais são exigidos — e com que validade — depende da empresa, da função e da unidade; confirme sempre com o empregador.</p>' +
-    '</section>' +
-
-    '<div class="hub-continue" style="margin-top:32px">' +
-    '<p class="campo-desc" style="font-family:var(--ui);font-size:12.5px;color:var(--muted-dim)">' +
-    'O OWNews não armazena cópias de documentos, CPF, número de certificado ou foto.' +
-    ' Só metadados: nome, datas, instituição e observação.' +
-    ' <a href="/privacidade" style="color:var(--cyan-dim)">Política de privacidade</a></p>' +
-    '</div>' +
-
-    '<script>(function(){\n' +
-    '"use strict";\n' +
-    'var LS_CERTS="ownews_certificados";\n' +
-    'var LS_ESCALA="ownews_minha_escala";\n' +
-    'var LS_SESSAO="ownews_auth_sessao";\n' +
-    'var SUPA_URL="https://awyowuhwkqfyhwgdpepp.supabase.co";\n' +
-    'var SUPA_KEY="sb_publishable_9cRatirjls8SQIoHdTUkLQ_8jt6psGt";\n' +
-    'var MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];\n' +
-    'var editandoId=null;\n' +
-    'function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}\n' +
-    'function diasEntre(a,b){return Math.round((b-a)/86400000);}\n' +
-    'function fmtDataCurta(s){if(!s)return"";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0];}\n' +
-    'function getSessao(){try{return JSON.parse(localStorage.getItem(LS_SESSAO)||"null");}catch(e){return null;}}\n' +
-    'function carregarCertsLocal(){try{var r=localStorage.getItem(LS_CERTS);return r?JSON.parse(r):[];}catch(e){return[];}}\n' +
-    'function salvarCertsLocal(certs){try{localStorage.setItem(LS_CERTS,JSON.stringify(certs));}catch(e){}}\n' +
-    'function mergeCerts(local,nuvem){\n' +
-    '  var map={};\n' +
-    '  local.concat(nuvem).forEach(function(c){\n' +
-    '    if(!map[c.id]||new Date(c.updated_at)>new Date(map[c.id].updated_at))map[c.id]=c;\n' +
-    '  });\n' +
-    '  return Object.values(map);\n' +
-    '}\n' +
-    'function carregarCertsVisiveis(){\n' +
-    '  var local=carregarCertsLocal();\n' +
-    '  var s=getSessao();\n' +
-    '  var nuvem=s&&s.user&&s.user.user_metadata&&Array.isArray(s.user.user_metadata.certificados)?s.user.user_metadata.certificados:[];\n' +
-    '  return mergeCerts(local,nuvem).filter(function(c){return !c._deleted;});\n' +
-    '}\n' +
-    'function statusCert(c,agora){\n' +
-    '  if(!c.validade)return{cls:"sem-data",txt:"Sem data de validade"};\n' +
-    '  var v=new Date(c.validade).setUTCHours(12,0,0,0);\n' +
-    '  var dias=diasEntre(agora,v);\n' +
-    '  if(dias<0)return{cls:"vencido",txt:"Vencido há "+Math.abs(dias)+(Math.abs(dias)===1?" dia":" dias"),critico:true};\n' +
-    '  if(dias===0)return{cls:"vence-hoje",txt:"VENCE HOJE",critico:true};\n' +
-    '  if(dias<=7)return{cls:"atencao",txt:"Vence em "+dias+(dias===1?" dia":" dias"),critico:true};\n' +
-    '  if(dias<=30)return{cls:"atencao",txt:"Vence em "+dias+" dias"};\n' +
-    '  if(dias<=90)return{cls:"atencao",txt:"Atenção · "+dias+" dias"};\n' +
-    '  return{cls:"valido",txt:"Válido"};\n' +
-    '}\n' +
-    'function carregarEscalaCalc(){\n' +
-    '  try{\n' +
-    '    var raw=localStorage.getItem(LS_ESCALA);\n' +
-    '    var salvo=raw?JSON.parse(raw):null;\n' +
-    '    if(!salvo||!salvo.data){var s=getSessao();if(s&&s.user&&s.user.user_metadata&&s.user.user_metadata.escala_config)salvo=s.user.user_metadata.escala_config;}\n' +
-    '    if(!salvo||!salvo.data)return null;\n' +
-    '    var d=salvo;\n' +
-    '    var dEm=d.tipo==="14x14"||d.tipo==="14x21"||d.tipo==="14x28"?14:parseInt(d.diasEmbarcado,10);\n' +
-    '    var dFo=d.tipo==="14x14"?14:d.tipo==="14x21"?21:d.tipo==="14x28"?28:parseInt(d.diasFolga,10);\n' +
-    '    if(!dEm||!dFo||isNaN(dEm)||isNaN(dFo))return null;\n' +
-    '    var refUTC=new Date(d.data).setUTCHours(12,0,0,0);\n' +
-    '    if(isNaN(refUTC))return null;\n' +
-    '    var anchor=d.tipoRef==="embarquei"?refUTC:refUTC-dEm*86400000;\n' +
-    '    return{anchor:anchor,ciclo:dEm+dFo,dEm:dEm};\n' +
-    '  }catch(e){return null;}\n' +
-    '}\n' +
-    'function insightEscala(c,escCalc){\n' +
-    '  if(!c.validade||!escCalc)return null;\n' +
-    '  var v=new Date(c.validade).setUTCHours(12,0,0,0);\n' +
-    '  var fase=(Math.round((v-escCalc.anchor)/86400000)%escCalc.ciclo+escCalc.ciclo)%escCalc.ciclo;\n' +
-    '  return fase>=escCalc.dEm?"Vence durante sua folga.":"Vence enquanto você está embarcado.";\n' +
-    '}\n' +
-    'function sinc(certs){\n' +
-    '  var s=getSessao();\n' +
-    '  if(!s||!s.user||!s.access_token)return;\n' +
-    '  var metaAtual=Object.assign({},s.user.user_metadata||{});\n' +
-    '  metaAtual.certificados=certs;\n' +
-    '  fetch(SUPA_URL+"/auth/v1/user",{method:"PUT",\n' +
-    '    headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.access_token,"apikey":SUPA_KEY},\n' +
-    '    body:JSON.stringify({data:metaAtual})}).then(function(r){return r.json().then(function(d){\n' +
-    '      if(r.ok){s.user=d;try{localStorage.setItem(LS_SESSAO,JSON.stringify(s));}catch(e){}}\n' +
-    '    });}).catch(function(){});\n' +
-    '}\n' +
-    'function renderLista(){\n' +
-    '  var certs=carregarCertsVisiveis();\n' +
-    '  var agora=new Date().setUTCHours(12,0,0,0);\n' +
-    '  var lista=document.getElementById("certLista");\n' +
-    '  var vazio=document.getElementById("certVazio");\n' +
-    '  if(!lista)return;\n' +
-    '  // Manter o vazio no DOM mas escondê-lo\n' +
-    '  if(vazio)vazio.style.display=certs.length===0?"":"none";\n' +
-    '  // Remover cards antigos (manter vazio)\n' +
-    '  var filhos=Array.from(lista.children);\n' +
-    '  filhos.forEach(function(f){if(!f.id||f.id!=="certVazio")f.remove();});\n' +
-    '  if(certs.length===0)return;\n' +
-    '  var escCalc=carregarEscalaCalc();\n' +
-    '  // Ordenar por vencimento (mais próximo primeiro, sem data no final)\n' +
-    '  certs.sort(function(a,b){\n' +
-    '    var av=a.validade?new Date(a.validade).getTime():Infinity;\n' +
-    '    var bv=b.validade?new Date(b.validade).getTime():Infinity;\n' +
-    '    return av-bv;\n' +
-    '  });\n' +
-    '  var alertas=[];\n' +
-    '  certs.forEach(function(c){\n' +
-    '    var st=statusCert(c,agora);\n' +
-    '    var ins=insightEscala(c,escCalc);\n' +
-    '    var dias="";\n' +
-    '    if(c.validade){\n' +
-    '      var v=new Date(c.validade).setUTCHours(12,0,0,0);\n' +
-    '      var d=diasEntre(agora,v);\n' +
-    '      if(d>=0)dias=" · "+d+" dias";\n' +
-    '      if((st.cls==="atencao"||st.cls==="vencido")&&d>=-30)alertas.push({nome:c.nome,d:d,data:c.validade});\n' +
-    '    }\n' +
-    '    var card=document.createElement("div");\n' +
-    '    card.className="cert-card";\n' +
-    '    card.dataset.id=c.id;\n' +
-    '    card.innerHTML=\n' +
-    '      "<div class=\\"cert-card-head\\">" +\n' +
-    '      "<span class=\\"cert-card-nome\\">"+escHtml(c.nome)+"</span>" +\n' +
-    '      "<span class=\\"cert-badge "+st.cls+"\\">"+st.txt+"</span>" +\n' +
-    '      "</div>" +\n' +
-    '      (c.validade?"<div class=\\"cert-card-validade\\">Válido até "+fmtDataCurta(c.validade)+dias+"</div>":"") +\n' +
-    '      (ins?"<div class=\\"cert-card-insight\\">"+escHtml(ins)+"</div>":"") +\n' +
-    '      (st.critico?"<button type=\\"button\\" class=\\"cert-card-acao\\" data-id=\\""+c.id+"\\">Atualizar certificado &#8594;</button>":"") +\n' +
-    '      "<div class=\\"cert-card-detalhe\\" id=\\"det_"+c.id+"\\">" +\n' +
-    '      (c.emissao?"<div class=\\"cert-detalhe-campo\\"><strong>Emissão:</strong> "+fmtDataCurta(c.emissao)+"</div>":"") +\n' +
-    '      (c.instituicao?"<div class=\\"cert-detalhe-campo\\"><strong>Instituição:</strong> "+escHtml(c.instituicao)+"</div>":"") +\n' +
-    '      (c.obs?"<div class=\\"cert-detalhe-campo\\"><strong>Obs:</strong> "+escHtml(c.obs)+"</div>":"") +\n' +
-    '      "<div class=\\"cert-acoes\\">" +\n' +
-    '      "<button type=\\"button\\" class=\\"cert-btn-editar\\" data-id=\\""+c.id+"\\">Editar</button>" +\n' +
-    '      "<button type=\\"button\\" class=\\"cert-btn-excluir\\" data-id=\\""+c.id+"\\">Excluir</button>" +\n' +
-    '      "</div></div>";\n' +
-    '    lista.appendChild(card);\n' +
-    '  });\n' +
-    '  // Alerta faixa\n' +
-    '  var faixa=document.getElementById("certAlertaFaixa");\n' +
-    '  var alertaTxt=document.getElementById("certAlertaTexto");\n' +
-    '  if(faixa&&alertaTxt&&alertas.length>0){\n' +
-    '    var primeiro=alertas[0];\n' +
-    '    var msg=primeiro.nome+(primeiro.d<0?" está vencido.":" vence em "+primeiro.d+" dias.");\n' +
-    '    if(escCalc&&primeiro.d>=0){\n' +
-    '      var v2=new Date(primeiro.data).setUTCHours(12,0,0,0);\n' +
-    '      var fase2=(Math.round((v2-escCalc.anchor)/86400000)%escCalc.ciclo+escCalc.ciclo)%escCalc.ciclo;\n' +
-    '      msg+=fase2>=escCalc.dEm?" Vence durante sua folga.":" Vence enquanto você está embarcado.";\n' +
-    '    }\n' +
-    '    alertaTxt.textContent=msg;\n' +
-    '    faixa.hidden=false;\n' +
-    '    if(window.ownewsEvento)window.ownewsEvento("certificado_alert_view");\n' +
-    '  }\n' +
-    '  // Login pill\n' +
-    '  var s=getSessao();\n' +
-    '  if(!s){var pill=document.getElementById("certLoginAviso");if(pill)pill.hidden=false;}\n' +
-    '}\n' +
-    'function escHtml(s){if(!s)return"";return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}\n' +
-    'function abrirForm(cert){\n' +
-    '  var wrap=document.getElementById("certFormWrap");\n' +
-    '  var titulo=document.getElementById("certFormTitulo");\n' +
-    '  var fid=document.getElementById("certFormId");\n' +
-    '  var sel=document.getElementById("certFormNome");\n' +
-    '  var outro=document.getElementById("certFormNomeOutro");\n' +
-    '  var outroWrap=document.getElementById("certFormOutroWrap");\n' +
-    '  var val=document.getElementById("certFormValidade");\n' +
-    '  var em=document.getElementById("certFormEmissao");\n' +
-    '  var inst=document.getElementById("certFormInstituicao");\n' +
-    '  var obs=document.getElementById("certFormObs");\n' +
-    '  if(!wrap)return;\n' +
-    '  if(cert){\n' +
-    '    editandoId=cert.id;\n' +
-    '    if(titulo)titulo.textContent="Editar certificado";\n' +
-    '    if(fid)fid.value=cert.id;\n' +
-    '    // Preencher campos\n' +
-    '    var predefs=["CBSP","HUET","T-HUET","CIR","ASO","NR-10","NR-33","NR-35","NR-37","STCW-Basic","Passaporte","Outro"];\n' +
-    '    if(sel){sel.value=predefs.indexOf(cert.nome)>=0?cert.nome:"Outro";}\n' +
-    '    if(outro)outro.value=predefs.indexOf(cert.nome)<0?cert.nome:"";\n' +
-    '    if(outroWrap)outroWrap.hidden=predefs.indexOf(cert.nome)>=0;\n' +
-    '    if(val)val.value=cert.validade||"";\n' +
-    '    if(em)em.value=cert.emissao||"";\n' +
-    '    if(inst)inst.value=cert.instituicao||"";\n' +
-    '    if(obs)obs.value=cert.obs||"";\n' +
-    '  } else {\n' +
-    '    editandoId=null;\n' +
-    '    if(titulo)titulo.textContent="Novo certificado";\n' +
-    '    if(fid)fid.value="";\n' +
-    '    if(sel)sel.value="CBSP";\n' +
-    '    if(outro)outro.value="";\n' +
-    '    if(outroWrap)outroWrap.hidden=true;\n' +
-    '    if(val)val.value="";\n' +
-    '    if(em)em.value="";\n' +
-    '    if(inst)inst.value="";\n' +
-    '    if(obs)obs.value="";\n' +
-    '  }\n' +
-    '  wrap.classList.add("aberto");\n' +
-    '  wrap.scrollIntoView({behavior:"smooth",block:"nearest"});\n' +
-    '  if(!cert&&window.ownewsEvento)window.ownewsEvento("certificado_add_start");\n' +
-    '  if(cert&&window.ownewsEvento)window.ownewsEvento("certificado_edit");\n' +
-    '}\n' +
-    'function fecharForm(){\n' +
-    '  var wrap=document.getElementById("certFormWrap");\n' +
-    '  if(wrap)wrap.classList.remove("aberto");\n' +
-    '  editandoId=null;\n' +
-    '}\n' +
-    '// Toggle detalhe ao clicar no card\n' +
-    'document.addEventListener("click",function(e){\n' +
-    '  var btnAcao=e.target.closest(".cert-card-acao");\n' +
-    '  if(btnAcao){e.stopPropagation();var certs0=carregarCertsVisiveis();var c0=certs0.find(function(x){return x.id===btnAcao.dataset.id;});if(c0)abrirForm(c0);return;}\n' +
-    '  var btn=e.target.closest(".cert-btn-editar");\n' +
-    '  if(btn){e.stopPropagation();var certs=carregarCertsVisiveis();var c=certs.find(function(x){return x.id===btn.dataset.id;});if(c)abrirForm(c);return;}\n' +
-    '  var btnEx=e.target.closest(".cert-btn-excluir");\n' +
-    '  if(btnEx){e.stopPropagation();excluirCert(btnEx.dataset.id);return;}\n' +
-    '  var card=e.target.closest(".cert-card");\n' +
-    '  if(card){\n' +
-    '    var det=document.getElementById("det_"+card.dataset.id);\n' +
-    '    if(det)det.classList.toggle("aberto");\n' +
-    '  }\n' +
-    '});\n' +
-    'function excluirCert(id){\n' +
-    '  if(!confirm("Excluir este certificado?"))return;\n' +
-    '  var certs=carregarCertsLocal();\n' +
-    '  var s=getSessao();\n' +
-    '  var nuvem=s&&s.user&&s.user.user_metadata&&Array.isArray(s.user.user_metadata.certificados)?s.user.user_metadata.certificados:[];\n' +
-    '  var merged=mergeCerts(certs,nuvem);\n' +
-    '  var now=new Date().toISOString();\n' +
-    '  var idx=merged.findIndex(function(c){return c.id===id;});\n' +
-    '  if(idx>=0){merged[idx]._deleted=true;merged[idx].updated_at=now;}\n' +
-    '  salvarCertsLocal(merged);\n' +
-    '  sinc(merged);\n' +
-    '  renderLista();\n' +
-    '  if(window.ownewsEvento)window.ownewsEvento("certificado_delete");\n' +
-    '}\n' +
-    'var btnAdd=document.getElementById("certBtnAdicionar");\n' +
-    'if(btnAdd)btnAdd.addEventListener("click",function(){abrirForm(null);});\n' +
-    'var btnCanc=document.getElementById("certFormCancelar");\n' +
-    'if(btnCanc)btnCanc.addEventListener("click",fecharForm);\n' +
-    'var sel2=document.getElementById("certFormNome");\n' +
-    'if(sel2)sel2.addEventListener("change",function(){\n' +
-    '  var ow=document.getElementById("certFormOutroWrap");\n' +
-    '  if(ow)ow.hidden=this.value!=="Outro";\n' +
-    '});\n' +
-    'var form=document.getElementById("certForm");\n' +
-    'if(form)form.addEventListener("submit",function(e){\n' +
-    '  e.preventDefault();\n' +
-    '  var sel3=document.getElementById("certFormNome");\n' +
-    '  var outro2=document.getElementById("certFormNomeOutro");\n' +
-    '  var nome=sel3?sel3.value:"";\n' +
-    '  if(nome==="Outro"){nome=outro2?outro2.value.trim():"";}\n' +
-    '  if(!nome){var st2=document.getElementById("certFormStatus");if(st2){st2.textContent="Informe o nome do certificado.";st2.className="pesquisa-status pesquisa-status-erro";}return;}\n' +
-    '  var valEl=document.getElementById("certFormValidade");\n' +
-    '  var emEl=document.getElementById("certFormEmissao");\n' +
-    '  var instEl=document.getElementById("certFormInstituicao");\n' +
-    '  var obsEl=document.getElementById("certFormObs");\n' +
-    '  var now=new Date().toISOString();\n' +
-    '  var fidEl=document.getElementById("certFormId");\n' +
-    '  var isEdicao=!!(fidEl&&fidEl.value);\n' +
-    '  var cert={\n' +
-    '    id:isEdicao?fidEl.value:uid(),\n' +
-    '    nome:nome,\n' +
-    '    validade:valEl&&valEl.value?valEl.value:null,\n' +
-    '    emissao:emEl&&emEl.value?emEl.value:null,\n' +
-    '    instituicao:instEl&&instEl.value?instEl.value.trim():null,\n' +
-    '    obs:obsEl&&obsEl.value?obsEl.value.trim():null,\n' +
-    '    updated_at:now\n' +
-    '  };\n' +
-    '  var certs2=carregarCertsLocal();\n' +
-    '  var s2=getSessao();\n' +
-    '  var nuvem2=s2&&s2.user&&s2.user.user_metadata&&Array.isArray(s2.user.user_metadata.certificados)?s2.user.user_metadata.certificados:[];\n' +
-    '  var merged2=mergeCerts(certs2,nuvem2);\n' +
-    '  var idxE=merged2.findIndex(function(c){return c.id===cert.id;});\n' +
-    '  if(idxE>=0)merged2[idxE]=cert;\n' +
-    '  else merged2.push(cert);\n' +
-    '  salvarCertsLocal(merged2);\n' +
-    '  sinc(merged2);\n' +
-    '  fecharForm();\n' +
-    '  renderLista();\n' +
-    '  if(window.ownewsEvento)window.ownewsEvento(isEdicao?"certificado_edit":"certificado_add");\n' +
-    '});\n' +
-    'var salvarContaBtn=document.getElementById("certSalvarContaBtn");\n' +
-    'if(salvarContaBtn)salvarContaBtn.addEventListener("click",function(){\n' +
-    '  if(window.ownewsEvento)window.ownewsEvento("certificado_account_save_click");\n' +
-    '});\n' +
-    'renderLista();\n' +
-    'try{\n' +
-    '  var _editParam=new URLSearchParams(location.search).get("edit");\n' +
-    '  if(_editParam){\n' +
-    '    var _cAll=carregarCertsVisiveis();\n' +
-    '    var _cEdit=_cAll.find(function(x){return x.id===_editParam;});\n' +
-    '    if(_cEdit)setTimeout(function(){abrirForm(_cEdit);},120);\n' +
-    '  }\n' +
-    '}catch(e){}\n' +
-    'if(window.ownewsEvento){\n' +
-    '  window.ownewsEvento("certificados_view");\n' +
-    '}\n' +
-    '})();</script>';
-
-  return paginaChrome(
-    "Meus Certificados Offshore",
-    "Acompanhe validades de CBSP, HUET, ASO, NR-37 e outros certificados offshore. Alertas de vencimento cruzados com sua escala.",
-    conteudo,
-    "/meus-certificados"
-  );
-}
-
-/* ============================================================
-   renderChecklistEmbarque — /checklist-embarque
-   Checklist de mala persistido em localStorage, ciclo automático
-   vinculado à escala configurada.
-   ============================================================ */
-function renderChecklistEmbarque() {
-  const conteudo =
-    breadcrumb([{ nome: "Home", href: "/" }, { nome: "Central do Trabalhador", href: "/central-do-trabalhador" }, { nome: "Checklist de Embarque" }]) +
-    '<div class="hub-hero">' +
-    '<span class="eyebrow">OWNews · Central do Trabalhador</span>' +
-    '<h1>Checklist de Embarque</h1>' +
-    '<p class="hub-lead">Sua mala completa, toda vez. Marque, adicione e ajuste itens — o progresso fica salvo e o ciclo reseta automático no próximo embarque.</p>' +
-    '</div>' +
-    '<div class="ck-embarque-info" id="ckEmbarqueInfo"></div>' +
-    '<div class="ck-progresso-txt" id="ckProgressoTxt">Carregando...</div>' +
-    '<div class="ck-progresso-bar"><div class="ck-progresso-bar-fill" id="ckProgressoBar" style="width:0%"></div></div>' +
-    '<div id="ckLista"></div>' +
-    '<button type="button" class="ck-btn-add" id="ckBtnAdd">+ Adicionar item</button>' +
-    '<div class="ck-add-form" id="ckAddForm">' +
-    '<form id="ckAddFormEl">' +
-    '<div class="ck-add-row">' +
-    '<input class="ck-add-input" id="ckAddInput" type="text" placeholder="Nome do item" maxlength="60" autocomplete="off">' +
-    '<select id="ckAddCat" style="background:var(--navy-950);border:1px solid var(--line-soft);border-radius:6px;padding:9px 10px;color:var(--white);font-family:var(--ui);font-size:13px;flex-shrink:0">' +
-    '<option value="E">Essencial</option>' +
-    '<option value="P">Pessoal</option>' +
-    '</select>' +
-    '<button type="submit" class="ck-add-submit">Adicionar</button>' +
-    '</div>' +
-    '</form>' +
-    '</div>' +
-    '<button type="button" class="ck-reset-btn" id="ckBtnReset">Resetar ciclo</button>' +
-    '<section class="cert-onb" aria-labelledby="ckComoTitulo"><h2 id="ckComoTitulo">Como funciona</h2><div class="cert-onb-grid">' +
-    '<div class="cert-onb-card"><h3>Sua lista, do seu jeito</h3><p>A lista começa com itens comuns de mala e pode ser editada à vontade: adicione o que você sempre leva, separe entre essenciais e pessoais e remova o que não usa. Toque no item para marcá-lo como pronto.</p></div>' +
-    '<div class="cert-onb-card"><h3>Itens fixos e de uma vez só</h3><p>O botão ↻ mantém o item para todos os próximos embarques; 1× deixa o item só neste embarque — útil para um remédio temporário ou uma encomenda.</p></div>' +
-    '<div class="cert-onb-card"><h3>Integrado à Minha Escala</h3><p>Com a <a href="/minha-escala">Minha Escala</a> configurada neste aparelho, a página mostra quantos dias faltam para o próximo embarque e desmarca a lista sozinha quando começa um novo ciclo. Sem escala, use “Resetar ciclo”.</p></div>' +
-    '<div class="cert-onb-card"><h3>Documentos e certificados à parte</h3><p>Esta lista é para a mala. Para documentos, veja o <a href="/guias/checklist-documentos">checklist de documentos</a>; para validades, use <a href="/meus-certificados">Meus Certificados</a>. Primeira vez? Leia <a href="/guias/o-que-levar">o que levar para o primeiro embarque</a>.</p></div>' +
-    '</div><p class="cert-onb-ex">Os itens ficam salvos só neste navegador. Regras sobre o que pode ou não ser levado a bordo variam por empresa e unidade — siga sempre as orientações do seu empregador.</p></section>' +
-    '<script>(function(){\n' +
-    'var LS_KEY="ownews_checklist_mala";\n' +
-    'var LS_ESCALA="ownews_minha_escala";\n' +
-    'var LS_SESSAO="ownews_auth_sessao";\n' +
-    'var MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];\n' +
-    'var CK_PADRAO=[\n' +
-    '  {id:"ck-desod",t:"Desodorante",cat:"E"},\n' +
-    '  {id:"ck-escova",t:"Escova de dentes",cat:"E"},\n' +
-    '  {id:"ck-pasta",t:"Pasta de dentes",cat:"E"},\n' +
-    '  {id:"ck-med",t:"Medicamentos pessoais",cat:"E"},\n' +
-    '  {id:"ck-carg",t:"Carregador",cat:"E"},\n' +
-    '  {id:"ck-fone",t:"Fone de ouvido",cat:"E"},\n' +
-    '  {id:"ck-chinelo",t:"Chinelo",cat:"E"},\n' +
-    '  {id:"ck-acad",t:"Roupa de academia",cat:"P"},\n' +
-    '  {id:"ck-choc",t:"Chocolate",cat:"P"},\n' +
-    '  {id:"ck-cafe",t:"Caf\\u00e9 especial",cat:"P"}\n' +
-    '];\n' +
-    'function loadData(){try{var r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}\n' +
-    'function saveData(d){try{localStorage.setItem(LS_KEY,JSON.stringify(d));}catch(e){}}\n' +
-    'function initData(){\n' +
-    '  var d=loadData();\n' +
-    '  if(!d||!d.items||!d.items.length){d={items:CK_PADRAO.map(function(i){return{id:i.id,t:i.t,cat:i.cat,ok:false};}),ciclo:null};saveData(d);}\n' +
-    '  return d;\n' +
-    '}\n' +
-    'function calcNextEmbarque(){\n' +
-    '  try{\n' +
-    '    var raw=localStorage.getItem(LS_ESCALA);\n' +
-    '    var salvo=raw?JSON.parse(raw):null;\n' +
-    '    if(!salvo||!salvo.data){var s=JSON.parse(localStorage.getItem(LS_SESSAO)||"null");if(s&&s.user&&s.user.user_metadata&&s.user.user_metadata.escala_config)salvo=s.user.user_metadata.escala_config;}\n' +
-    '    if(!salvo||!salvo.data)return null;\n' +
-    '    var d=salvo;\n' +
-    '    var dEm=d.tipo==="14x14"||d.tipo==="14x21"||d.tipo==="14x28"?14:parseInt(d.diasEmbarcado,10);\n' +
-    '    var dFo=d.tipo==="14x14"?14:d.tipo==="14x21"?21:d.tipo==="14x28"?28:parseInt(d.diasFolga,10);\n' +
-    '    if(!dEm||!dFo||isNaN(dEm)||isNaN(dFo))return null;\n' +
-    '    var refUTC=new Date(d.data).setUTCHours(12,0,0,0);\n' +
-    '    if(isNaN(refUTC))return null;\n' +
-    '    var anchor=d.tipoRef==="embarquei"?refUTC:refUTC-dEm*86400000;\n' +
-    '    var ciclo=dEm+dFo;\n' +
-    '    var agora=new Date().setUTCHours(12,0,0,0);\n' +
-    '    var fase=(Math.round((agora-anchor)/86400000)%ciclo+ciclo)%ciclo;\n' +
-    '    var embarcado=fase<dEm;\n' +
-    '    var diasRest=embarcado?dEm-fase:ciclo-fase;\n' +
-    '    var proxMs=agora+diasRest*86400000;\n' +
-    '    var nextEmbarqueMs=embarcado?proxMs+dFo*86400000:proxMs;\n' +
-    '    var nextEmbarqueDate=new Date(nextEmbarqueMs);\n' +
-    '    return{embarcado:embarcado,diasRestantes:diasRest,dFo:dFo,nextEmbarqueISO:nextEmbarqueDate.toISOString().slice(0,10),nextEmbarqueDias:embarcado?diasRest+dFo:diasRest};\n' +
-    '  }catch(e){return null;}\n' +
-    '}\n' +
-    'function renderPage(){\n' +
-    '  var data=initData();\n' +
-    '  var esc=calcNextEmbarque();\n' +
-    '  if(esc&&esc.nextEmbarqueISO&&data.ciclo!==esc.nextEmbarqueISO){\n' +
-    '    data.items=data.items\n' +
-    '      .filter(function(i){return i.rec!==false;})\n' +
-    '      .map(function(i){return{id:i.id,t:i.t,cat:i.cat,ok:false,rec:i.rec!==false};});\n' +
-    '    data.ciclo=esc.nextEmbarqueISO;\n' +
-    '    if(window.ownewsEvento)window.ownewsEvento("checklist_cycle_reset");\n' +
-    '    saveData(data);\n' +
-    '  }\n' +
-    '  var infoEl=document.getElementById("ckEmbarqueInfo");\n' +
-    '  if(infoEl){\n' +
-    '    if(esc){var nd=esc.nextEmbarqueDias;infoEl.textContent=nd===0?"Embarque hoje":nd===1?"Embarque amanh\\u00e3":"Embarque em "+nd+" dias";}\n' +
-    '    else{infoEl.textContent="Configure Minha Escala para lembrete autom\\u00e1tico";}\n' +
-    '  }\n' +
-    '  var total=data.items.length;\n' +
-    '  var done=data.items.filter(function(i){return i.ok;}).length;\n' +
-    '  var pctEl=document.getElementById("ckProgressoTxt");\n' +
-    '  var barEl=document.getElementById("ckProgressoBar");\n' +
-    '  if(pctEl)pctEl.textContent=done+" de "+total+" preparados";\n' +
-    '  if(barEl)barEl.style.width=(total>0?Math.round(done/total*100):0)+"%";\n' +
-    '  var listaEl=document.getElementById("ckLista");\n' +
-    '  if(!listaEl)return;\n' +
-    '  listaEl.innerHTML="";\n' +
-    '  function renderSec(items,title){\n' +
-    '    if(!items.length)return;\n' +
-    '    var sec=document.createElement("div");\n' +
-    '    var h=document.createElement("div");h.className="ck-section-title";h.textContent=title;sec.appendChild(h);\n' +
-    '    items.forEach(function(item){\n' +
-    '      var isRec=item.rec!==false;\n' +
-    '      var div=document.createElement("div");div.className="ck-item"+(item.ok?" checked":"");div.dataset.id=item.id;\n' +
-    '      var cb=document.createElement("div");cb.className="ck-checkbox";if(item.ok)cb.textContent="\\u2713";\n' +
-    '      var txt=document.createElement("span");txt.className="ck-texto";txt.textContent=item.t;\n' +
-    '      var recBtn=document.createElement("button");recBtn.className="ck-btn-rec";recBtn.type="button";\n' +
-    '      recBtn.title=isRec?"Manter nos pr\\u00f3ximos embarques (clique para usar s\\u00f3 neste)":"Somente este embarque (clique para manter sempre)";\n' +
-    '      recBtn.setAttribute("aria-label",recBtn.title);\n' +
-    '      recBtn.textContent=isRec?"\\u21bb":"1\\u00d7";\n' +
-    '      recBtn.dataset.id=item.id;recBtn.dataset.rec=isRec?"1":"0";\n' +
-    '      if(!isRec)recBtn.style.opacity="0.45";\n' +
-    '      var rm=document.createElement("button");rm.className="ck-btn-remover";rm.type="button";rm.title="Remover";rm.setAttribute("aria-label","Remover item");rm.textContent="\\u00d7";rm.dataset.id=item.id;\n' +
-    '      div.appendChild(cb);div.appendChild(txt);div.appendChild(recBtn);div.appendChild(rm);sec.appendChild(div);\n' +
-    '    });\n' +
-    '    listaEl.appendChild(sec);\n' +
-    '  }\n' +
-    '  renderSec(data.items.filter(function(i){return i.cat==="E";}),\n' +
-    '    "ESSENCIAIS");\n' +
-    '  renderSec(data.items.filter(function(i){return i.cat==="P";}),\n' +
-    '    "PESSOAIS");\n' +
-    '  if(window.ownewsEvento)window.ownewsEvento("checklist_embarque_view");\n' +
-    '}\n' +
-    'document.addEventListener("click",function(e){\n' +
-    '  var recBtn=e.target.closest(".ck-btn-rec");\n' +
-    '  if(recBtn){e.stopPropagation();var d=loadData();if(!d)return;var ix=d.items.findIndex(function(i){return i.id===recBtn.dataset.id;});if(ix>=0){d.items[ix].rec=recBtn.dataset.rec!=="1";saveData(d);renderPage();}return;}\n' +
-    '  var rm=e.target.closest(".ck-btn-remover");\n' +
-    '  if(rm){e.stopPropagation();var d=loadData();if(!d)return;d.items=d.items.filter(function(i){return i.id!==rm.dataset.id;});saveData(d);if(window.ownewsEvento)window.ownewsEvento("checklist_item_removed");renderPage();return;}\n' +
-    '  var item=e.target.closest(".ck-item");\n' +
-    '  if(item&&!e.target.closest("button")){var id=item.dataset.id;var d=loadData();if(!d)return;var ix=d.items.findIndex(function(i){return i.id===id;});if(ix>=0){var novoOk=!d.items[ix].ok;d.items[ix].ok=novoOk;saveData(d);if(window.ownewsEvento&&novoOk)window.ownewsEvento("checklist_item_completed");renderPage();}return;}\n' +
-    '  if(e.target.id==="ckBtnAdd"){document.getElementById("ckAddForm").classList.toggle("aberto");if(document.getElementById("ckAddForm").classList.contains("aberto")){var ai=document.getElementById("ckAddInput");if(ai)setTimeout(function(){ai.focus();},60);}return;}\n' +
-    '  if(e.target.id==="ckBtnReset"){if(!confirm("Resetar todos os itens marcados?"))return;var d=loadData();if(d){d.items=d.items.filter(function(i){return i.rec!==false;}).map(function(i){return{id:i.id,t:i.t,cat:i.cat,ok:false,rec:i.rec!==false};});d.ciclo=null;saveData(d);renderPage();}return;}\n' +
-    '});\n' +
-    'var frm=document.getElementById("ckAddFormEl");\n' +
-    'if(frm)frm.addEventListener("submit",function(e){e.preventDefault();var inp=document.getElementById("ckAddInput");var cat=document.getElementById("ckAddCat");if(!inp||!inp.value.trim())return;var d=loadData()||{items:[],ciclo:null};d.items.push({id:"ck-"+Date.now().toString(36),t:inp.value.trim(),cat:cat?cat.value:"P",ok:false,rec:true});saveData(d);inp.value="";document.getElementById("ckAddForm").classList.remove("aberto");if(window.ownewsEvento)window.ownewsEvento("checklist_item_added");renderPage();});\n' +
-    'renderPage();\n' +
-    '})();</script>';
-
-  return paginaChrome(
-    "Checklist de Embarque",
-    "Prepare sua mala para o próximo embarque offshore — itens essenciais e pessoais, com progresso salvo automaticamente.",
-    conteudo,
-    "/checklist-embarque"
   );
 }
 
@@ -12035,11 +11078,6 @@ function renderCertificadosOffshore() {
     '<li>Não guardar cópia digital: na base de embarque, apresentar o documento físico ou digital pode ser exigido.</li>' +
     '<li>Assumir que a lista da empresa anterior vale para a nova empresa.</li>' +
     '</ul>' +
-    '</div>' +
-    '<div class="agora-secao">' +
-    '<h2 class="secao-label">Ferramenta gratuita</h2>' +
-    '<p>O OWNews oferece uma ferramenta gratuita para acompanhar validades — sem cadastro obrigatório, sem CPF, sem cópia de documento.</p>' +
-    cardGuia("/meus-certificados", "Meus Certificados", "Cadastre CBSP, HUET, ASO e outros. Alertas de vencimento cruzados com sua escala.") +
     '</div>' +
     '<div class="hub-continue">' +
     '<h2 class="secao-label">Veja também</h2>' +
@@ -12845,7 +11883,7 @@ function renderCentralOffshore() {
     '</div>' +
     CENTRAL_OFFSHORE_INTENCOES +
     '<div class="area-group" style="margin-top:28px"><h2>Como usar</h2>' +
-    '<p class="area-desc">Se você ainda não trabalha no setor, comece pelo <a href="/comece-aqui">Comece Aqui</a> e pelas <a href="/funcoes">Funções a Bordo</a>: eles explicam como uma unidade offshore se organiza e quais portas de entrada existem. Para quem já embarca, a <a href="/minha-escala">Minha Escala</a> calcula embarques e folgas a partir da sua escala real, o <a href="/meus-certificados">Meus Certificados</a> acompanha validades e o <a href="/checklist-embarque">Checklist de Embarque</a> ajuda a não esquecer nada antes de sair de casa. Para acompanhar o setor, o <a href="/offshore-agora">Offshore Agora</a> concentra aeroportos, mercado e as notícias do dia.</p>' +
+    '<p class="area-desc">Se você ainda não trabalha no setor, comece pelo <a href="/comece-aqui">Comece Aqui</a> e pelas <a href="/funcoes">Funções a Bordo</a>: eles explicam como uma unidade offshore se organiza e quais portas de entrada existem. Para quem já embarca, a <a href="/minha-escala">Minha Escala</a> calcula embarques e folgas a partir da sua escala real. Para acompanhar o setor, o <a href="/offshore-agora">Offshore Agora</a> concentra aeroportos, mercado e as notícias do dia.</p>' +
     '<p class="area-desc">As ferramentas funcionam no navegador e não exigem cadastro; os dados ficam no seu aparelho. Criar uma conta é opcional e serve só para sincronizar entre aparelhos.</p></div>' +
     '<div class="hub-continue">' +
     '<span class="hub-continue-label">Continue no OWNews</span>' +
@@ -12930,7 +11968,7 @@ function renderBuscaGlobal() {
     '<span class="hub-continue-label">Continue no OWNews</span>' +
     '<a href="/empresas">Empresas Offshore →</a>' +
     '<a href="/funcoes">Funções a Bordo →</a>' +
-    '<a href="/glossario">Glossário Offshore →</a>' +
+    '<a href="/explica">OWNews Explica →</a>' +
     "</div>" +
     scriptBuscaGlobal();
 
@@ -12994,140 +12032,8 @@ function renderComeceAqui() {
   );
 }
 
-/* ---------- /cursos (Cursos e Escolas) ----------
-   Só termos de treinamento amplamente conhecidos e citados no setor
-   (NR-33, NR-35, HUET/BOSIET) — sem preço, sem lista de escola e sem
-   afirmar obrigatoriedade fechada, já que isso varia por empresa/função e
-   não temos fonte primária própria para cravar. */
-const CURSOS_REFERENCIA = [
-  { nome: "NR-33 — Segurança em Espaços Confinados", contexto: "Norma regulamentadora citada com frequência para funções que envolvem entrada em espaços confinados a bordo." },
-  { nome: "NR-35 — Trabalho em Altura", contexto: "Norma regulamentadora citada com frequência para funções com atividades em altura (torre, deck, estruturas)." },
-  { nome: "HUET / BOSIET — Treinamento de sobrevivência e escape subaquático", contexto: "Treinamento de segurança e sobrevivência normalmente associado ao transporte por helicóptero até unidades offshore." }
-];
-
-/* ---------- /conversor — Conversor Offshore (Fase 25, Missão Mestre Contínua,
-   2026-09-18): client-side, zero custo, zero request externo. Fatores
-   físicos padrão/oficiais (nunca aproximação inventada). */
-const CONVERSOR_GRUPOS = [
-  {
-    titulo: "Comprimento e distância",
-    pares: [
-      { labelA: "Pés (ft)", idA: "ft", labelB: "Metros (m)", idB: "m", aParaB: "v*0.3048", bParaA: "v/0.3048" },
-      { labelA: "Polegadas (in)", idA: "inmm", labelB: "Milímetros (mm)", idB: "mm", aParaB: "v*25.4", bParaA: "v/25.4" },
-      { labelA: "Polegadas (in)", idA: "incm", labelB: "Centímetros (cm)", idB: "cm", aParaB: "v*2.54", bParaA: "v/2.54" },
-      { labelA: "Milhas náuticas (nm)", idA: "nm", labelB: "Quilômetros (km)", idB: "km", aParaB: "v*1.852", bParaA: "v/1.852" }
-    ]
-  },
-  {
-    titulo: "Velocidade",
-    pares: [
-      { labelA: "Nós (knots)", idA: "kn", labelB: "km/h", idB: "kmh", aParaB: "v*1.852", bParaA: "v/1.852" }
-    ]
-  },
-  {
-    titulo: "Pressão",
-    pares: [
-      { labelA: "psi", idA: "psibar", labelB: "bar", idB: "bar", aParaB: "v*0.0689476", bParaA: "v/0.0689476" },
-      { labelA: "psi", idA: "psikpa", labelB: "kPa", idB: "kpa", aParaB: "v*6.89476", bParaA: "v/6.89476" },
-      { labelA: "bar", idA: "bar2", labelB: "kPa", idB: "kpa2", aParaB: "v*100", bParaA: "v/100" },
-      { labelA: "MPa", idA: "mpa", labelB: "psi", idB: "psi2", aParaB: "v*145.038", bParaA: "v/145.038" }
-    ]
-  },
-  {
-    titulo: "Massa",
-    pares: [
-      { labelA: "Libras (lb)", idA: "lb", labelB: "Quilogramas (kg)", idB: "kg", aParaB: "v*0.453592", bParaA: "v/0.453592" },
-      { labelA: "Toneladas (t)", idA: "ton", labelB: "Quilogramas (kg)", idB: "kg2", aParaB: "v*1000", bParaA: "v/1000" }
-    ]
-  },
-  {
-    titulo: "Temperatura",
-    pares: [
-      { labelA: "Fahrenheit (°F)", idA: "f", labelB: "Celsius (°C)", idB: "c", aParaB: "(v-32)*5/9", bParaA: "v*9/5+32" }
-    ]
-  },
-  {
-    titulo: "Volume",
-    pares: [
-      { labelA: "Barris (bbl)", idA: "bblL", labelB: "Litros (L)", idB: "l", aParaB: "v*158.987", bParaA: "v/158.987" },
-      { labelA: "Barris (bbl)", idA: "bblM3", labelB: "Metros cúbicos (m³)", idB: "m3", aParaB: "v*0.158987", bParaA: "v/0.158987" },
-      { labelA: "Galões (gal US)", idA: "gal", labelB: "Litros (L)", idB: "l2", aParaB: "v*3.78541", bParaA: "v/3.78541" },
-      { labelA: "Metros cúbicos (m³)", idA: "m3b", labelB: "Litros (L)", idB: "l3", aParaB: "v*1000", bParaA: "v/1000" }
-    ]
-  }
-];
-
-function renderConversor() {
-  const gruposHtml = CONVERSOR_GRUPOS.map((g) =>
-    '<div class="conversor-grupo">' +
-    '<h3>' + escaparHTML(g.titulo) + '</h3>' +
-    g.pares.map((p) =>
-      '<div class="conversor-linha">' +
-      '<div class="campo-form"><label for="conv-' + p.idA + '">' + escaparHTML(p.labelA) + '</label><input type="number" step="any" inputmode="decimal" id="conv-' + p.idA + '" data-par-b="conv-' + p.idB + '"></div>' +
-      '<span class="conversor-igual">=</span>' +
-      '<div class="campo-form"><label for="conv-' + p.idB + '">' + escaparHTML(p.labelB) + '</label><input type="number" step="any" inputmode="decimal" id="conv-' + p.idB + '" data-par-a="conv-' + p.idA + '"></div>' +
-      '</div>'
-    ).join('') +
-    '</div>'
-  ).join('');
-
-  const paresJs = CONVERSOR_GRUPOS.flatMap((g) => g.pares).map((p) =>
-    'ligarPar("conv-' + p.idA + '","conv-' + p.idB + '",function(v){return ' + p.aParaB + ';},function(v){return ' + p.bParaA + ';});'
-  ).join('');
-
-  const conteudo =
-    breadcrumb([{ nome: "Home", href: "/" }, { nome: "Conversor Offshore" }]) +
-    '<style>' +
-    '.conversor-grupo{margin-top:32px}' +
-    '.conversor-grupo:first-child{margin-top:8px}' +
-    '.conversor-grupo h3{font-family:var(--ui);font-size:15px;font-weight:800;color:var(--white);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line-soft)}' +
-    '.conversor-linha{display:flex;align-items:center;gap:12px;margin-bottom:12px}' +
-    '.conversor-linha .campo-form{flex:1;margin:0}' +
-    '.conversor-igual{font-family:var(--ui);font-weight:800;color:var(--muted-dim);flex:none;margin-top:18px}' +
-    '@media(max-width:479px){.conversor-linha{flex-wrap:wrap}.conversor-igual{display:none}}' +
-    '</style>' +
-    '<div class="hub-hero">' +
-    '<span class="eyebrow">Ferramenta OWNews · client-side</span>' +
-    '<h1>Conversor Offshore</h1>' +
-    '<p class="hub-lead">Unidades comuns na rotina offshore — comprimento, velocidade, pressão, massa, temperatura e volume. Digite em qualquer campo do par.</p>' +
-    '</div>' +
-    gruposHtml +
-    '<div class="hub-continue">' +
-    '<span class="hub-continue-label">Continue no OWNews</span>' +
-    '<a href="/glossario">Glossário Offshore →</a>' +
-    '<a href="/funcoes">Funções a Bordo →</a>' +
-    '<a href="/minha-escala">Minha Escala →</a>' +
-    '</div>' +
-    '<script>' +
-    '(function(){' +
-    'function ligarPar(idA,idB,aParaB,bParaA){' +
-    'var elA=document.getElementById(idA),elB=document.getElementById(idB);if(!elA||!elB)return;' +
-    'var travado=false;' +
-    'function arred(v){return Math.round(v*100000)/100000;}' +
-    'elA.addEventListener("input",function(){if(travado)return;travado=true;var v=parseFloat(elA.value);elB.value=isFinite(v)?arred(aParaB(v)):"";travado=false;});' +
-    'elB.addEventListener("input",function(){if(travado)return;travado=true;var v=parseFloat(elB.value);elA.value=isFinite(v)?arred(bParaA(v)):"";travado=false;});' +
-    '}' +
-    paresJs +
-    '})();' +
-    '</script>';
-
-  return paginaChrome(
-    "Conversor Offshore",
-    "Conversor de unidades usadas no dia a dia offshore: pés, metros, nós, psi, bar, libras, barris e mais — 100% no navegador, sem enviar dados a lugar nenhum.",
-    conteudo,
-    "/conversor"
-  );
-}
-
-/* ---------- /glossario — Glossário Offshore (Fase 26, Missão Mestre
-   Contínua, 2026-09-18). Siglas e termos padrão da indústria (definições
-   consolidadas, não específicas de nenhuma empresa/contrato — nunca um
-   valor/prática que varie e devemos apresentar como universal). */
-// Expandido em 2026-09-19 (Missão Contínua — glossário massivo por
-// categoria). Cada termo tem "categoria" pra filtro na UI. Definições
-// escritas como padrão de indústria, sem particularidade de empresa/
-// contrato — nunca copiadas de manual proprietário de nenhuma operadora.
-const GLOSSARIO_CATEGORIAS = ["Perfuração", "Produção", "Subsea", "Marítimo", "Segurança", "Carreira"];
+/* Termos e siglas offshore. A página /glossario saiu em 24/12/2026, mas estes dados continuam
+   como base do OWNews Explica, do Pergunte ao OWNews e do HUET em /aeroportos. */
 const GLOSSARIO_TERMOS = [
   // ---------- PERFURAÇÃO ----------
   { sigla: "BOP", nome: "Blowout Preventer", categoria: "Perfuração", def: "Equipamento de segurança instalado na cabeça do poço para vedá-lo e prevenir erupções descontroladas de óleo/gás (kick/blowout)." },
@@ -13310,7 +12216,7 @@ const EXPLICA_ARTIGOS = [
     aprofundamento: [["Os componentes", "Um BOP é uma pilha de válvulas de grande porte. Os preventores anulares vedam ao redor de tubos de diferentes diâmetros; as gavetas (rams) de tubo vedam em torno da coluna; as gavetas cegas e cisalhantes cortam a coluna e fecham o poço por completo. Linhas de choke e kill permitem circular fluidos e controlar a pressão com o poço fechado. Em águas profundas, o BOP é acionado por um sistema de controle redundante e por acumuladores hidráulicos que garantem energia mesmo em falha."], ["Kick e controle de poço", "Kick é a entrada de fluidos da formação no poço quando a pressão dentro dele fica menor que a da rocha. A primeira barreira é o próprio fluido de perfuração, com densidade calculada para conter essa pressão; o BOP é a barreira de segurança seguinte. Quando um kick é detectado, a equipe fecha o poço e circula o influxo para fora de forma controlada."], ["Testes e treinamento", "O BOP passa por testes periódicos de pressão e de funcionamento definidos em normas e nos procedimentos da operadora. As empresas costumam exigir certificação em controle de poço para funções ligadas à perfuração."]],
     atualizadoEm: "2026-10-17",
     termosRelacionados: ["BOP", "Well Control", "Kick", "Blowout", "Riser"],
-    relacionado: { label: "Glossário Offshore completo →", href: "/glossario" }
+    relacionado: { label: "Funções a Bordo →", href: "/funcoes" }
   },
   {
     slug: "npt", titulo: "O que significa NPT?", categoria: "Perfuração",
@@ -13476,7 +12382,7 @@ const EXPLICA_ARTIGOS = [
     comoFunciona: "No dia da troca de turma, quem está de folga embarca e quem está embarcado desembarca, normalmente no mesmo voo. Atrasos por condição meteorológica, manutenção da aeronave ou operação na unidade são comuns e fazem parte da rotina; a informação oficial vem sempre da empresa. Ao chegar, há uma indução de segurança da unidade antes de iniciar o trabalho. Quem embarca pela primeira vez costuma receber orientação específica da empresa sobre o que pode e o que não pode levar.",
     porQueImporta: "Perder a apresentação na base, chegar com certificado vencido ou com bagagem fora do padrão da empresa pode significar não embarcar — e isso afeta toda a equipe, porque a troca de turma depende de o substituto chegar. Organizar certificados e escala com antecedência é a parte do processo que depende só do trabalhador.",
     termosRelacionados: ["HUET", "CBSP"],
-    relacionado: { label: "Acompanhar validades em Meus Certificados →", href: "/meus-certificados" },
+    relacionado: { label: "Certificados Offshore: como pensar a validade →", href: "/certificados-offshore" },
     fontes: [
       { nome: "OWNews — Guia: embarque de helicóptero", url: "https://ownews.com.br/guias/embarque-de-helicoptero" },
       { nome: "PetroNotícias — CHC: contrato de troca de equipes em Búzios a partir de Maricá (out/2026)", url: "https://petronoticias.com.br/" }
@@ -13541,7 +12447,6 @@ function renderExplicaIndex() {
     '</div>' +
     '<div class="hub-continue">' +
     '<span class="hub-continue-label">Continue no OWNews</span>' +
-    '<a href="/glossario">Glossário Offshore →</a>' +
     '<a href="/funcoes">Funções a Bordo →</a>' +
     '<a href="/guias">Guias →</a>' +
     '</div>';
@@ -13591,7 +12496,7 @@ function renderExplicaDetalhe(slug) {
     '<span class="hub-continue-label">Continue no OWNews</span>' +
     '<a href="/explica">← OWNews Explica</a>' +
     (e.relacionado ? '<a href="' + escaparHTML(e.relacionado.href) + '">' + escaparHTML(e.relacionado.label) + '</a>' : '') +
-    '<a href="/glossario">Glossário Offshore →</a>' +
+    '<a href="/guias">Guias →</a>' +
     '</div>';
 
   const jsonLdExplica = {
@@ -13871,7 +12776,7 @@ function renderAviacaoOffshoreHub() {
   const huetTermo = GLOSSARIO_TERMOS.find((g) => g.sigla === "HUET");
   const curiosidadesHtml =
     '<div class="area-group">' +
-    (huetTermo ? '<p class="area-desc"><strong>Treinamento que costuma ser exigido para voar:</strong>' + escaparHTML(huetTermo.def) + ' <a href="/glossario">(ver no Glossário Offshore)</a></p>' : '') +
+    (huetTermo ? '<p class="area-desc"><strong>Treinamento que costuma ser exigido para voar:</strong>' + escaparHTML(huetTermo.def) + '</p>' : '') +
     '<p class="area-desc"><strong>Assentos voltados para trás:</strong> em vários helicópteros offshore, parte dos assentos de passageiros fica de costas para o sentido do voo — configuração usada por fabricantes para distribuir peso e facilitar a evacuação em caso de pouso forçado na água.</p>' +
     '</div>';
 
@@ -14049,116 +12954,6 @@ function renderAgendaSubmeter(sucesso) {
     "/agenda/submeter",
     // Formulário funcional, não conteúdo editorial (Missão AdSense 2.1).
     { robots: ROBOTS_NOINDEX_PAGINA }
-  );
-}
-
-function renderGlossario() {
-  // AdSense 3.0: ordem alfabética com âncoras por letra, link para o
-  // verbete do OWNews Explica quando existe, e grade em 2 colunas no desktop.
-  const letraDe = (t) => (t.sigla || '').normalize('NFD').replace(/[^A-Za-z0-9]/g, '').charAt(0).toUpperCase() || '#';
-  const ordenados = GLOSSARIO_TERMOS.slice().sort((a, b) => a.sigla.localeCompare(b.sigla, 'pt-BR', { sensitivity: 'base' }));
-  const explicaDe = (sigla) => EXPLICA_ARTIGOS.find((e) => (e.termosRelacionados || [])[0] === sigla) || EXPLICA_ARTIGOS.find((e) => (e.termosRelacionados || []).includes(sigla));
-  const letrasVistas = new Set();
-  const linhas = ordenados.map((t) => {
-    const l = letraDe(t);
-    const ancora = letrasVistas.has(l) ? '' : ' id="letra-' + l + '"';
-    letrasVistas.add(l);
-    const ex = explicaDe(t.sigla);
-    return '<div class="campo-row"' + ancora + ' data-categoria="' + escaparHTML(t.categoria) + '">' +
-      '<span class="campo-rotulo">' + escaparHTML(t.sigla) + '</span>' +
-      '<div class="campo-valor">' +
-      '<p class="dado-valor">' + escaparHTML(t.nome) + ' <span class="glo-cat">' + escaparHTML(t.categoria) + '</span></p>' +
-      '<p class="dado-contexto sem-margem">' + escaparHTML(t.def) + '</p>' +
-      (ex ? '<a class="glo-explica" href="/explica/' + ex.slug + '">Entenda: ' + escaparHTML(ex.titulo) + ' →</a>' : '') +
-      '</div>' +
-      '</div>';
-  }).join('');
-  const letrasNav = '<nav class="glo-letras" aria-label="Navegar por letra">' + Array.from(letrasVistas).map((l) => '<a href="#letra-' + l + '">' + l + '</a>').join('') + '</nav>';
-
-  const chips = '<button type="button" class="campo-pill glossario-chip ativo" data-categoria="todas">Todas</button>' +
-    GLOSSARIO_CATEGORIAS.map((c) =>
-      '<button type="button" class="campo-pill glossario-chip" data-categoria="' + escaparHTML(c) + '">' + escaparHTML(c) + '</button>'
-    ).join('');
-
-  const conteudo =
-    breadcrumb([{ nome: "Home", href: "/" }, { nome: "Glossário Offshore" }]) +
-    '<div class="hub-hero">' +
-    '<span class="eyebrow">Referência OWNews</span>' +
-    '<h1>Glossário Offshore</h1>' +
-    '<p class="hub-lead">' + GLOSSARIO_TERMOS.length + ' siglas e termos comuns na rotina offshore — definições padrão da indústria, sem particularidade de empresa ou contrato.</p>' +
-    '</div>' +
-    '<div class="busca-empresas-row">' +
-    '<input type="text" class="busca-empresas-input" id="glossarioBusca" placeholder="Buscar sigla ou termo…" autocomplete="off">' +
-    '</div>' +
-    '<div class="chip-list-flex" id="glossarioChips" style="margin-bottom:12px">' + chips + '</div>' +
-    letrasNav +
-    '<p class="glo-contagem" id="glossarioContagem" aria-live="polite"></p>' +
-    '<div class="campo-grid" id="glossarioLista">' + linhas + '</div>' +
-    '<p class="empresa-pendente" id="glossarioVazio" hidden>Nenhum termo encontrado. Tente outra grafia ou a categoria “Todas”.</p>' +
-    '<div class="hub-continue">' +
-    '<span class="hub-continue-label">Continue no OWNews</span>' +
-    '<a href="/explica">OWNews Explica →</a>' +
-    '<a href="/funcoes">Funções a Bordo →</a>' +
-    '</div>' +
-    '<script>' +
-    '(function(){' +
-    'var input=document.getElementById("glossarioBusca");var linhas=document.querySelectorAll("#glossarioLista .campo-row");' +
-    'var chips=document.querySelectorAll("#glossarioChips .glossario-chip");var categoriaAtiva="todas";' +
-    'function aplicarFiltro(){' +
-    'var termo=input?input.value.toLowerCase():"";' +
-    'var n=0;' +
-    'linhas.forEach(function(l){' +
-    'var bateCategoria=categoriaAtiva==="todas"||l.getAttribute("data-categoria")===categoriaAtiva;' +
-    'var bateTermo=!termo||l.textContent.toLowerCase().indexOf(termo)!==-1;' +
-    'l.hidden=!(bateCategoria&&bateTermo);if(!l.hidden)n++;' +
-    '});' +
-    'var c=document.getElementById("glossarioContagem");if(c)c.textContent=n+(n===1?" termo":" termos");var v=document.getElementById("glossarioVazio");if(v)v.hidden=n>0;' +
-    '}' +
-    'if(input)input.addEventListener("input",aplicarFiltro);' +
-    'chips.forEach(function(chip){chip.addEventListener("click",function(){' +
-    'chips.forEach(function(c){c.classList.remove("ativo");});chip.classList.add("ativo");' +
-    'categoriaAtiva=chip.getAttribute("data-categoria");aplicarFiltro();' +
-    '});});' +
-    'aplicarFiltro();' +
-    '})();' +
-    '</script>';
-
-  return paginaChrome(
-    "Glossário Offshore",
-    "Siglas e termos da indústria offshore — BOP, FPSO, DP, DPO, OIM, ROV, jack-up, semissubmersível e mais, com definições padrão da indústria.",
-    conteudo,
-    "/glossario"
-  );
-}
-
-function renderCursosEscolas() {
-  const cards = CURSOS_REFERENCIA.map((c) =>
-    '<article class="curso-card">' +
-    '<h3>' + escaparHTML(c.nome) + '</h3>' +
-    '<p>' + escaparHTML(c.contexto) + '</p>' +
-    '<p class="curso-aviso">Exigência, validade e escola variam por empresa e função — confirme sempre no processo seletivo.</p>' +
-    '</article>'
-  ).join('');
-
-  const conteudo =
-    breadcrumb([{ nome: "Home", href: "/" }, { nome: "Cursos e Escolas" }]) +
-    '<div class="hub-hero">' +
-    '<span class="eyebrow">Referência OWNews</span>' +
-    '<h1>Cursos e Escolas</h1>' +
-    '<p class="hub-lead">Treinamentos comumente associados ao trabalho offshore no Brasil. Não afirmamos obrigatoriedade fechada nem preço — cada empresa define seus próprios requisitos.</p>' +
-    '</div>' +
-    '<div class="cursos-grid">' + cards + '</div>' +
-    '<div class="hub-continue">' +
-    '<span class="hub-continue-label">Continue no OWNews</span>' +
-    '<a href="/funcoes">Funções a Bordo →</a>' +
-    '<a href="/comece-aqui">Comece Aqui →</a>' +
-    '</div>';
-
-  return paginaChrome(
-    "Cursos para trabalhar offshore",
-    "Treinamentos e certificações comumente associados ao trabalho offshore no Brasil — NR-33, NR-35, HUET/BOSIET.",
-    conteudo,
-    "/cursos"
   );
 }
 
@@ -14698,7 +13493,7 @@ function renderGuiaCursosOffshore() {
     '<span class="hub-continue-label">Continue no OWNews</span>' +
     '<a href="/guias/checklist-documentos">Checklist de documentos →</a>' +
     '<a href="/guias/preciso-de-experiencia">Preciso de experiência? →</a>' +
-    '<a href="/meus-certificados">Meus Certificados →</a>' +
+    '<a href="/certificados-offshore">Certificados Offshore →</a>' +
     '<a href="/guias">Voltar aos Guias →</a>' +
     '</div>';
 
@@ -17144,9 +15939,9 @@ function renderSobre() {
     '<li><strong>Notícias</strong> do setor, com fonte primária identificada e link para a origem em cada matéria.</li>' +
     '<li><strong>Notícias com texto próprio</strong>: cada nota publicada tem Buddy resume (o que aconteceu, em poucas palavras), texto do OWNews com fatos e contexto e o que isso impacta para o offshore — escritos com apoio de inteligência artificial a partir da fonte, conferidos por checagens automáticas e sempre com a fonte original identificada.</li>' +
     '<li><strong><a href="/explica">OWNews Explica</a></strong> e <a href="/guias">Guias</a>: textos originais sobre como o offshore funciona — FPSO, sonda, escala, embarque, Margem Equatorial, Oferta Permanente.</li>' +
-    '<li><strong>Referência</strong>: <a href="/funcoes">Funções a bordo</a>, <a href="/carreiras/sonda-de-perfuracao">Carreiras</a>, <a href="/glossario">Glossário</a>, <a href="/certificados-offshore">Certificados</a> e as <a href="/radar">Fichas das unidades</a>.</li>' +
+    '<li><strong>Referência</strong>: <a href="/funcoes">Funções a bordo</a>, <a href="/carreiras/sonda-de-perfuracao">Carreiras</a>, <a href="/certificados-offshore">Certificados</a> e as <a href="/radar">Fichas das unidades</a>.</li>' +
     '<li><strong>Dados</strong>: o <a href="/radar-offshore">Radar Offshore</a> reúne dados públicos oficiais da ANP — unidades, campos, operadores, produção, exploração e o <a href="/radar-offshore/mapa">mapa offshore</a>, com a fonte e a data de cada base.</li>' +
-    '<li><strong>Ferramentas</strong> gratuitas: <a href="/minha-escala">Minha Escala</a>, <a href="/meus-certificados">Meus Certificados</a>, <a href="/meus-alertas">Meus Alertas</a> e <a href="/vagas">Vagas</a> agregadas de fontes públicas.</li>' +
+    '<li><strong>Para quem embarca</strong>: <a href="/minha-escala">Minha Escala</a>, <a href="/meus-alertas">Meus Alertas</a> e <a href="/vagas">Vagas</a> agregadas de fontes públicas.</li>' +
     '</ul>' +
     "</div>" +
     '<div class="area-group">' +
@@ -17472,8 +16267,6 @@ function renderOWBuddyLanding() {
     '<ul class="owb-lista">' +
     '<li><strong>Minha Escala</strong><span>Calendário de embarque e desembarque a partir da sua escala real, com contagem de dias e próximos eventos. <a href="/minha-escala">Abrir Minha Escala →</a></span></li>' +
     '<li><strong>Tela Hoje e Minha Viagem</strong><span>O que importa no seu dia: momento da escala, viagem até a base e lembretes. <a href="/meu-ownews">Abrir o OWBuddy →</a></span></li>' +
-    '<li><strong>Meus Certificados</strong><span>Registro das validades dos seus certificados para não ser surpreendido perto do embarque. <a href="/meus-certificados">Abrir Meus Certificados →</a></span></li>' +
-    '<li><strong>Checklist de Embarque</strong><span>Lista de conferência antes de sair de casa, do documento à mala. <a href="/checklist-embarque">Abrir o checklist →</a></span></li>' +
     '<li><strong>Central de Alertas</strong><span>Avisos no navegador para o que você escolher acompanhar. <a href="/meus-alertas">Configurar alertas →</a></span></li>' +
     '<li><strong>Buddy resume</strong><span>Em toda notícia publicada, o Buddy resume o fato em poucas palavras; o texto do OWNews traz o contexto e o bloco final diz o que aquilo impacta para o offshore. <a href="/politica-editorial#buddy-te-explica">Como produzimos →</a></span></li>' +
     '</ul>' +
@@ -17563,7 +16356,7 @@ function renderQuizOffshore() {
   const conteudo = breadcrumb([{ nome: "Home", href: "/" }, { nome: "Quiz Offshore" }]) +
     '<div class="hub-hero"><span class="eyebrow">Quiz Offshore</span><h1>Quiz Offshore</h1>' +
     '<p class="hub-lead">Dez perguntas sobre segurança, normas e rotina a bordo: NR-37, NR-35, CIPLAT, POB, CIR, Lei 5.811 e o vocabulário do dia a dia. Cada resposta vem com a explicação e a fonte.</p></div>' +
-    '<div id="quizApp"><noscript><p class="area-desc">O quiz precisa de JavaScript. As mesmas informações estão no <a href="/explica">OWNews Explica</a> e no <a href="/glossario">Glossário Offshore</a>.</p></noscript></div>' +
+    '<div id="quizApp"><noscript><p class="area-desc">O quiz precisa de JavaScript. As mesmas informações estão no <a href="/explica">OWNews Explica</a> e nas <a href="/funcoes">Funções a Bordo</a>.</p></noscript></div>' +
     '<p class="area-desc" style="margin-top:18px">As perguntas saem das Dicas Offshore que o OWNews publica no Telegram, conferidas com a fonte oficial (normas do Ministério do Trabalho, Marinha do Brasil, Planalto, DECEA) ou com boa prática de segurança. Normas mudam: na dúvida, vale o procedimento da sua unidade.</p>' +
     '<script src="/js/quiz.js?v=' + QUIZ_JS_VERSAO + '" defer></script>';
   return paginaChrome("Quiz Offshore", "Teste o que você sabe sobre segurança, normas e rotina offshore: NR-37, NR-35, CIPLAT, POB, CIR e Lei 5.811, com explicação e fonte em cada resposta.", conteudo, "/quiz-offshore");
@@ -22331,7 +21124,7 @@ export default {
     if (url.pathname === "/api/push/subscribe" && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return new Response(JSON.stringify({ ok: false, erro: "invalid json" }), { status: 400, headers: { "Content-Type": "application/json" } }); }
-      const { subscription, deviceId, userId, prefs, certs, escala } = body || {};
+      const { subscription, deviceId, userId, prefs, escala } = body || {};
       if (!subscription || !deviceId) return new Response(JSON.stringify({ ok: false, erro: "missing fields" }), { status: 400, headers: { "Content-Type": "application/json" } });
       if (env.PERGUNTE_IA_KV) {
         await pushStoreSub(env, deviceId, { endpoint: subscription.endpoint, keys: subscription.keys, userId: userId || null, device_id: deviceId, created_at: Date.now() });
@@ -22339,7 +21132,7 @@ export default {
           const devices = await pushGetUserDevices(env, userId);
           if (!devices.includes(deviceId)) await env.PERGUNTE_IA_KV.put(PUSH_USER_PREFIX + userId, JSON.stringify([...devices, deviceId]), { expirationTtl: 60 * 86400 });
         }
-        const prefsData = { embarque: prefs?.embarque !== false, checklist: prefs?.checklist !== false, certificados: prefs?.certificados !== false, checklist_pending: 0, certs: Array.isArray(certs) ? certs : [], escala: escala || null, updated_at: Date.now() };
+        const prefsData = { embarque: prefs?.embarque !== false, checklist: false, certificados: false, certs: [], escala: escala || null, updated_at: Date.now() };
         await pushSetPrefs(env, deviceId, prefsData);
       }
       return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json" } });
@@ -22367,11 +21160,11 @@ export default {
     if (url.pathname === "/api/push/preferences" && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return new Response(JSON.stringify({ ok: false, erro: "invalid json" }), { status: 400, headers: { "Content-Type": "application/json" } }); }
-      const { deviceId, prefs, certs, escala } = body || {};
+      const { deviceId, prefs, escala } = body || {};
       if (!deviceId) return new Response(JSON.stringify({ ok: false, erro: "missing deviceId" }), { status: 400, headers: { "Content-Type": "application/json" } });
       if (env.PERGUNTE_IA_KV) {
         const existing = (await pushGetPrefs(env, deviceId)) || {};
-        await pushSetPrefs(env, deviceId, { ...existing, embarque: prefs?.embarque !== false, checklist: prefs?.checklist !== false, certificados: prefs?.certificados !== false, certs: Array.isArray(certs) ? certs : (existing.certs || []), escala: escala || existing.escala || null, updated_at: Date.now() });
+        await pushSetPrefs(env, deviceId, { ...existing, embarque: prefs?.embarque !== false, checklist: false, certificados: false, certs: [], escala: escala || existing.escala || null, updated_at: Date.now() });
       }
       return new Response(JSON.stringify({ ok: true }), { headers: { "Content-Type": "application/json" } });
     }
@@ -22746,6 +21539,9 @@ export default {
 
     // AdSense 3.0: "Central de Ferramentas" virou a Central Offshore (hub
     // por necessidade) — 301 preserva links antigos.
+    // 24/12/2026: Glossário e ferramentas retirados (decisão do Oliver). 301 só com conteúdo equivalente; o resto é 410.
+    if (url.pathname === "/cursos") return Response.redirect(url.origin + "/guias/cursos-offshore", 301);
+    if (PAGINAS_RETIRADAS[url.pathname]) return pagina410(PAGINAS_RETIRADAS[url.pathname]);
     if (url.pathname === "/ferramentas") {
       return Response.redirect("https://ownews.com.br/central-offshore", 301);
     }
@@ -22759,18 +21555,6 @@ export default {
     if (url.pathname === "/central-do-trabalhador") {
       ctx.waitUntil(maybeTriggerPushScheduler(env, ctx));
       return new Response(renderCentralTrabalhador(), {
-        headers: { "Content-Type": "text/html; charset=UTF-8" }
-      });
-    }
-
-    if (url.pathname === "/meus-certificados") {
-      return new Response(renderMeusCertificados(), {
-        headers: { "Content-Type": "text/html; charset=UTF-8" }
-      });
-    }
-
-    if (url.pathname === "/checklist-embarque") {
-      return new Response(renderChecklistEmbarque(), {
         headers: { "Content-Type": "text/html; charset=UTF-8" }
       });
     }
@@ -22808,24 +21592,6 @@ export default {
 
     if (url.pathname === "/comece-aqui") {
       return new Response(renderComeceAqui(), {
-        headers: { "Content-Type": "text/html; charset=UTF-8" }
-      });
-    }
-
-    if (url.pathname === "/cursos") {
-      return new Response(renderCursosEscolas(), {
-        headers: { "Content-Type": "text/html; charset=UTF-8" }
-      });
-    }
-
-    if (url.pathname === "/conversor") {
-      return new Response(renderConversor(), {
-        headers: { "Content-Type": "text/html; charset=UTF-8" }
-      });
-    }
-
-    if (url.pathname === "/glossario") {
-      return new Response(renderGlossario(), {
         headers: { "Content-Type": "text/html; charset=UTF-8" }
       });
     }

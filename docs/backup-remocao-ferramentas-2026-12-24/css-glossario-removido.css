@@ -1,0 +1,11 @@
+/* ==== GLOSSÁRIO 3.0 ==== */
+.glo-letras{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.glo-letras a{min-width:30px;padding:5px 0;text-align:center;border:1px solid var(--line-soft);border-radius:6px;font-family:var(--ui);font-size:12.5px;font-weight:700;color:var(--muted)}
+.glo-letras a:hover{color:var(--cyan-dim);border-color:var(--cyan-dim)}
+.glo-contagem{margin:0 0 8px;font-family:var(--ui);font-size:12px;color:var(--muted-dim)}
+.glo-cat{font-family:var(--ui);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-dim);margin-left:4px}
+.glo-explica{display:inline-block;margin-top:6px;font-family:var(--ui);font-size:12.5px;font-weight:700;color:var(--cyan-dim)}
+#glossarioLista .campo-row{scroll-margin-top:90px;display:block;padding:12px 0}#glossarioLista .campo-rotulo{display:block;margin:0 0 2px;font-family:var(--mono,monospace);font-size:14px;color:var(--cyan-dim)}#glossarioLista .dado-valor{margin:0 0 4px}
+@media(min-width:900px){#glossarioLista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
+.glossario-chip{cursor:pointer;font:inherit;transition:background-color .15s,color .15s,border-color .15s}
+.glossario-chip.ativo{color:var(--navy-950);background:var(--cyan-dim);border-color:var(--cyan-dim);font-weight:800}
