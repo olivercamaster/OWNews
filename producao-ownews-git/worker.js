@@ -8,7 +8,7 @@ import DC_EPISODIOS from './do-conves/episodios/index.js'; // lista gerada no bu
 import { dcInteracaoHtml, dcShareTopoHtml, dcRotaPublica, dcRotaAdmin, dcExcluirConta, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
 import { dcConsolidar, dcIntelRota } from './do-conves/inteligencia.js';
 import { DC_ART_SCRIPT } from './do-conves/scripts.js';
-import { dcColecaoHtml, dcCapituloRotulo, dcNavCapitulos, dcNumeracao, dcOgImagem } from './do-conves/colecao.js';
+import { dcColecaoHtml, dcCapituloRotulo, dcNavCapitulos, dcNumeracao, dcOgImagem, dcHomeHtml } from './do-conves/colecao.js';
 export { DoConvesComunidade } from './do-conves/comunidade-do.js';
 
 /* Script único, reaproveitado na Home e em paginaChrome. Consulta o DOM
@@ -6251,7 +6251,7 @@ const JSON_LD_HOME = '<script type="application/ld+json">' + JSON.stringify([
    capa tipográfica com a frase de destaque — nunca foto de terceiros nem imagem
    que finja ser registro da trajetória do autor.
    O CSS fica em public/css/do-conves.css (asset, não conta no limite do Worker). */
-const DC_CSS_VERSAO = 'b968e01c6e'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
+const DC_CSS_VERSAO = '5e19feec51'; // sha256(public/css/do-conves.css)[0:10] — o teste confere
 const DC_CSS_LINK = '<link rel="stylesheet" href="/css/do-conves.css?v=' + DC_CSS_VERSAO + '">';
 const DC_AUTOR = 'Oliver Camacam';
 const DC_BIO = 'Profissional offshore desde 2009, com trajetória construída do convés à liderança de operações de deck.';
@@ -6571,21 +6571,7 @@ const DC_HOME_SCRIPT = '<script>(function(){var s=document.getElementById("do-co
 // Home (Do Convés 2.0, 20/12/2026): o mais recente em destaque (capa, título, chamada, autor, leitura,
 // "Ler editorial") + os 2 seguintes compactos + "Ver todos os editoriais". Sem carrossel, sem animação.
 const DC_HOME_MAX = 3;
-function blocoDoConvesHome() {
-  const todos = dcOrdenados();
-  const v = todos.slice(0, DC_HOME_MAX);
-  if (!v.length) return '';
-  const p = v[0], sec = v.slice(1);
-  const link = (a, txt, cls) => '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + dcUrl(a) + '" data-dc="' + a.chave + '">' + txt + '</a>';
-  const topo = '<div class="dc-top"><a class="dc-marca" href="/do-conves">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span><span class="dc-ass">' + escaparHTML(DC_LEMA) + '</span></div>';
-  const principal = '<article class="dc-p"><a class="dc-p-capa" href="' + dcUrl(p) + '" data-dc="' + p.chave + '" tabindex="-1" aria-hidden="true">' + dcCapa(p) + '</a>' +
-    '<div class="dc-p-txt"><h2>' + link(p, escaparHTML(p.titulo)) + '</h2><p class="dc-fina">' + escaparHTML(dcChamada(p)) + '</p>' + dcMeta(p) +
-    link(p, 'Ler editorial →', 'dc-ler') + '</div></article>';
-  const secundarios = sec.length ? '<div class="dc-sec">' + sec.map((a) => '<article class="dc-s">' + dcMeta(a) + '<h3>' + link(a, escaparHTML(a.titulo)) + '</h3><p class="dc-fina">' + escaparHTML(dcChamada(a)) + '</p></article>').join('') + '</div>' : '';
-  return '<section class="dc-home dc-home2" id="do-conves" aria-label="Do Convés">' + topo +
-    '<div class="dc-grade' + (sec.length ? '' : ' dc-grade-1') + '">' + principal + secundarios + '</div>' +
-    '<a class="dc-todos" href="/do-conves" data-dc="todos">Ver todos os editoriais →</a></section>' + DC_HOME_SCRIPT;
-}
+function blocoDoConvesHome() { return dcHomeHtml(DC_ARTIGOS, { esc: escaparHTML, url: dcUrl, meta: dcMeta, chamada: dcChamada, capa: dcCapa, lema: DC_LEMA, script: DC_HOME_SCRIPT, max: DC_HOME_MAX }); }
 function dcAutorBloco() {
   const trilha = [['2009', 'Homem de área'], ['2010', 'Assistente de guindasteiro'], ['2013', 'Guindasteiro'], ['Dez/2022', 'Deck Pusher']];
   return '<section class="dc-autor" id="autor"><h2>Quem escreve</h2>' +
