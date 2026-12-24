@@ -25,7 +25,7 @@ test("CSS das páginas internas é Static Asset com versão = sha256 do arquivo"
   const m = FRONT.match(/const CSS_PAGINAS_VERSAO = '([0-9a-f]{10})'/);
   expect(m && m[1] === v, "constante " + (m && m[1]) + " ≠ arquivo " + v);
   expect(FRONT.includes("href=\"/css/paginas.css?v=' + CSS_PAGINAS_VERSAO + '\""), "link ausente");
-  expect(css.includes(".cert-card-head") && css.includes(":root{") && !css.includes("<style>"), "conteúdo inesperado");
+  expect(css.includes(".hub-hero") && css.includes(":root{") && !css.includes("<style>"), "conteúdo inesperado");
 });
 test("_headers: /css/* imutável (a versão na URL troca a cada mudança)", () => {
   const h = fs.readFileSync(path.join(RAIZ, "public", "_headers"), "utf8");

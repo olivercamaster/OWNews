@@ -670,7 +670,7 @@ def _check_owbuddy_route():
     expect(w.count("function renderOWBuddyLanding()") == 1, "renderOWBuddyLanding")
     fn = w.split("function renderOWBuddyLanding()", 1)[1].split("\nfunction ", 1)[0]
     expect(fn.count("<h1>") == 1, "exatamente um H1")
-    for s in ("<h2>O que o Buddy já faz hoje, no navegador</h2>", "<h2>Aplicativo</h2>", "<h2>Quem é o Buddy</h2>", 'href="/minha-escala"', 'href="/meu-ownews"', 'href="/meus-certificados"', "ainda não tem versão pública nas lojas", '"/owbuddy"\n  );'):
+    for s in ("<h2>O que o Buddy já faz hoje, no navegador</h2>", "<h2>Aplicativo</h2>", "<h2>Quem é o Buddy</h2>", 'href="/minha-escala"', 'href="/meu-ownews"', 'href="/meus-alertas"', "ainda não tem versão pública nas lojas", '"/owbuddy"\n  );'):
         expect_in(s, fn, s)
     for proibido in ("play.google.com", "apps.apple.com", "Baixe agora", "Download"):
         expect_not_in(proibido, fn, f"loja/download falso: {proibido}")
