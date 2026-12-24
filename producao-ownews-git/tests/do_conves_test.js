@@ -258,7 +258,7 @@ for (const a of lib.DC_ARTIGOS) {
       // Fidelidade: o trecho é a frase de destaque ou um parágrafo inteiro do corpo, letra por letra.
       // automático: parágrafo inteiro; edição: cada frase existe, letra por letra, no título/texto aprovado
       // "autor": frase escrita pelo próprio autor para a arte; só com fonte registrada na curadoria
-      if (t.origem === "autor") { expect((STORIES.DC_STORIES_EDICAO[a.slug] || []).some((f) => f.doAutor && f.fonte && f.texto === t.texto), "texto do autor sem fonte: " + t.texto); continue; }
+      if (t.origem === "autor") { expect((a.stories || STORIES.DC_STORIES_EDICAO[a.slug] || []).some((f) => f.doAutor && f.fonte && f.texto === t.texto), "texto do autor sem fonte: " + t.texto); continue; }
       expect(t.origem === "edicao" ? STORIES.dcTrechoFiel(a, t.texto) : (t.texto === a.destaque || corpo.includes(t.texto)), "trecho inventado/alterado: " + t.texto);
       expect(!/^## /.test(t.texto) && !/^(Bons ventos|Oliver Camacam)/.test(t.texto) && !/:$/.test(t.texto), "trecho impróprio: " + t.texto);
       expect(t.texto.length <= 280, "longo demais para a arte: " + t.texto.length);
@@ -304,7 +304,7 @@ test("capítulos: numeração permanente = ordem cronológica original, sem bura
 test("publicação: capítulos 01–07 com número fixo; capítulo novo com tema válido e sem data retroativa", () => {
   const ultimoFixo = lib.DC_ARTIGOS.filter((a) => COLECAO.DC_CAPITULOS[a.slug]).map((a) => a.publicadoEm).sort().pop();
   for (const a of lib.DC_ARTIGOS) {
-    if (COLECAO.DC_CAPITULOS[a.slug]) { expect(COLECAO.DC_CATEGORIAS[a.slug], "sem categoria: " + a.slug); continue; }
+    if (COLECAO.DC_CAPITULOS[a.slug]) { expect(COLECAO.DC_CATEGORIAS[a.slug] || COLECAO.DC_TEMAS.includes(a.categoria), "sem categoria: " + a.slug); continue; }
     expect(COLECAO.DC_TEMAS.includes(a.categoria), a.slug + ": falta o campo categoria (um destes: " + COLECAO.DC_TEMAS.join(", ") + ")");
     expect(new Date(a.publicadoEm) >= new Date(ultimoFixo), a.slug + ": data retroativa renumeraria capítulos — use a data real de publicação");
   }
@@ -344,7 +344,8 @@ test("capítulos: novo episódio recebe o próximo número sozinho; data retroat
   const novo = { slug: "capitulo-futuro", titulo: "X", publicadoEm: "2027-01-10T08:00:00-03:00" };
   const antigo = { slug: "data-retroativa", titulo: "Y", publicadoEm: "2026-01-01T08:00:00-03:00" };
   const num = COLECAO.dcNumeracao(lib.DC_ARTIGOS.concat([novo, antigo]));
-  expect(num["capitulo-futuro"] === 9 && num["data-retroativa"] === 8, JSON.stringify(num));
+  const N = lib.DC_ARTIGOS.length; // novo e retroativo entram depois de todos os publicados, na ordem de cadastro da data
+  expect(num["capitulo-futuro"] === N + 2 && num["data-retroativa"] === N + 1, JSON.stringify(num));
   for (const [slug, n] of Object.entries(ESPERADO)) expect(num[slug] === n, "renumerou " + slug);
 });
 test("/do-conves: 7 cards numerados, total real, ordem padrão do mais recente e destaque no 1º", () => {

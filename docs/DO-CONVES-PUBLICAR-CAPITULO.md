@@ -38,3 +38,6 @@ export default {
 | Compartilhar | "Compartilhar história completa" (início e fim) e "trechos nos Stories" |
 
 Se algo faltar (categoria fora dos temas, data retroativa, arquivo com erro), o build **falha antes do deploy** e a produção fica como estava.
+
+## Depois de publicado (opcional, recomendado)
+Para o número nunca mudar, mesmo que alguém crie depois um arquivo com data anterior, acrescente `'<slug>': N` em `DC_CAPITULOS` (`do-conves/colecao.js`). Foi feito com o Capítulo 08. O campo opcional `tituloSeo` troca o título da aba e do Google ("… | OWNews").
