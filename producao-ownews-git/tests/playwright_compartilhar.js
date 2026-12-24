@@ -20,8 +20,10 @@ const CANON = 'https://ownews.com.br/do-conves/' + EP;
 const UA_DESK = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
 (async () => {
-  const srv = spawn(process.execPath, [path.join(__dirname, 'playwright_comunidade.js')], { env: Object.assign({}, process.env, { SO_SERVIDOR: '1' }), stdio: ['ignore', 'pipe', 'ignore'] });
-  const BASE = await new Promise((r) => srv.stdout.on('data', (d) => { const m = String(d).match(/http:\/\/localhost:\d+/); if (m) r(m[0]); }));
+  // PROD=https://ownews.com.br: valida a produção em modo leitura (sem /api/* e sem analytics; eventos só registrados na página).
+  const PROD = process.env.PROD || '';
+  const srv = PROD ? null : spawn(process.execPath, [path.join(__dirname, 'playwright_comunidade.js')], { env: Object.assign({}, process.env, { SO_SERVIDOR: '1' }), stdio: ['ignore', 'pipe', 'ignore'] });
+  const BASE = PROD || await new Promise((r) => srv.stdout.on('data', (d) => { const m = String(d).match(/http:\/\/localhost:\d+/); if (m) r(m[0]); }));
   const URL_EP = BASE + '/do-conves/' + EP;
   const browser = await chromium.launch();
 
@@ -39,6 +41,8 @@ const UA_DESK = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like
       } else { try { delete Navigator.prototype.share; delete Navigator.prototype.canShare; } catch (e) {} }
     }, nativo);
     ctx.__externos = [];
+    if (PROD) await ctx.route(/\/api\/|googletagmanager|adsbygoogle/, (r) => r.abort());
+    await ctx.addInitScript(() => { try { localStorage.setItem('ownews_interno', '1'); } catch (e) {} });
     await ctx.route(/fonts\.(googleapis|gstatic)\.com|googlesyndication|google-analytics|doubleclick|cloudflareinsights|supabase\.co|wa\.me|t\.me|facebook\.com|linkedin\.com/, (r) => { ctx.__externos.push(r.request().url()); return r.abort(); });
     return ctx;
   }
@@ -124,9 +128,9 @@ const UA_DESK = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like
   // Open Graph: o que o WhatsApp/Telegram/Facebook/LinkedIn leem ao receber o link
   const og = await p.$$eval('meta[property^="og:"],meta[name^="twitter:"]', (m) => Object.fromEntries(m.map((x) => [x.getAttribute('property') || x.getAttribute('name'), x.content])));
   check(og['og:url'] === CANON && /Em 2019, eu quis abandonar o offshore\./.test(og['og:title']) && og['og:description'].length > 60 && og['twitter:card'] === 'summary_large_image', 'Open Graph: URL, título e descrição do capítulo');
-  check(/\/img\/do-conves\/og\/em-2019-eu-quis-abandonar-o-offshore\.jpg\?v=/.test(og['og:image']), 'og:image = imagem de apresentação do capítulo 07');
+  check(/\/img\/do-conves\/og\/em-2019-eu-quis-abandonar-o-offshore\.png\?v=/.test(og['og:image']), 'og:image = imagem de apresentação do capítulo 07');
   const img = await p.request.get(BASE + new URL(og['og:image']).pathname);
-  check(img.status() === 200 && /image\/jpeg/.test(img.headers()['content-type'] || ''), 'imagem servida (200, image/jpeg, ' + Math.round((await img.body()).length / 1024) + ' KB)');
+  check(img.status() === 200 && /image\/png/.test(img.headers()['content-type'] || ''), 'imagem servida (200, image/png, ' + Math.round((await img.body()).length / 1024) + ' KB)');
   await ctx.close();
 
   console.log('Sem JavaScript / outras páginas');
@@ -139,7 +143,7 @@ const UA_DESK = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like
   check(await visivel(p, '.compartilhar-bloco'), 'fora dos capítulos (/do-conves) a barra genérica segue igual');
   await ctx.close();
 
-  await browser.close(); srv.kill();
+  await browser.close(); if (srv) srv.kill();
   console.log('\n' + ok + ' passaram, ' + falhas + ' falharam · capturas em ' + SAIDA);
   process.exit(falhas ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

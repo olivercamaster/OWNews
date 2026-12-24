@@ -26,20 +26,17 @@ catch (e) {
   STORIES = new Function(fs.readFileSync(path.join(RAIZ, "do-conves", "stories.js"), "utf8").replace(/^export /gm, "") +
     "\nreturn { dcTrechosStories, dcStoryHtml, dcTrechoFiel, DC_STORIES_EDICAO, DC_STORY_TIPOS };")();
 }
-const EP_ARQ = path.join(RAIZ, "do-conves", "episodios", "voce-quer-uma-promocao-ou-esta-preparado-para-ela.js");
-let EP_PROMOCAO;
-try { EP_PROMOCAO = require(EP_ARQ).default; }
-catch (e) { EP_PROMOCAO = new Function("return " + fs.readFileSync(EP_ARQ, "utf8").replace(/^[\s\S]*?export default /, "").replace(/;\s*$/, ""))(); }
-const EP7_ARQ = path.join(RAIZ, "do-conves", "episodios", "em-2019-eu-quis-abandonar-o-offshore.js");
-let EP_RECOMECO;
-try { EP_RECOMECO = require(EP7_ARQ).default; }
-catch (e) { EP_RECOMECO = new Function("return " + fs.readFileSync(EP7_ARQ, "utf8").replace(/^[\s\S]*?export default /, "").replace(/;\s*$/, ""))(); }
+// Capítulos em arquivo próprio: a lista vem de do-conves/episodios/index.js (gerado no build pelo preparar.mjs).
+const EPS_DIR = path.join(RAIZ, "do-conves", "episodios");
+const INDICE = fs.readFileSync(path.join(EPS_DIR, "index.js"), "utf8");
+const carregarEp = (arq) => { try { return require(arq).default; } catch (e) { return new Function("return " + fs.readFileSync(arq, "utf8").replace(/^[\s\S]*?export default /, "").replace(/;\s*$/, ""))(); } };
+const DC_EPISODIOS = [...INDICE.matchAll(/from '\.\/([a-z0-9-]+\.js)'/g)].map((m) => carregarEp(path.join(EPS_DIR, m[1])));
 const COMUNIDADE = require(path.join(RAIZ, "do-conves", "comunidade.js")); // Community 1.0 (ESM via require)
 const SCRIPTS = require(path.join(RAIZ, "do-conves", "scripts.js"));
 const COLECAO = require(path.join(RAIZ, "do-conves", "colecao.js")); // Identidade dos Capítulos 2.0
-const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EP_PROMOCAO", "DC_EP_RECOMECO", "dcInteracaoHtml", "DC_ART_SCRIPT", "dcColecaoHtml", "dcCapituloRotulo", "dcNavCapitulos", "dcNumeracao", "dcOgImagem", "dcShareTopoHtml",
+const lib = new Function("escaparHTML", "paginaChrome", "breadcrumb", "OG_IMAGEM_PADRAO", "dcStoryHtml", "DC_EPISODIOS", "dcInteracaoHtml", "DC_ART_SCRIPT", "dcColecaoHtml", "dcCapituloRotulo", "dcNavCapitulos", "dcNumeracao", "dcOgImagem", "dcShareTopoHtml",
   MODULO + "\nreturn { DC_ARTIGOS, DC_NOTA, DC_BIO, DC_POSICIONAMENTO, DC_LEMA, DC_SUBLEMA, blocoDoConvesHome, renderDoConvesArtigo, renderDoConvesIndex, dcLeitura, dcOrdenados };")(
-  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, EP_PROMOCAO, EP_RECOMECO, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT, COLECAO.dcColecaoHtml, COLECAO.dcCapituloRotulo, COLECAO.dcNavCapitulos, COLECAO.dcNumeracao, COLECAO.dcOgImagem, COMUNIDADE.dcShareTopoHtml);
+  esc, (t, d, c, u, o) => JSON.stringify({ t, d, u, o }) + c, () => "", "https://ownews.com.br/img/og-ownews.jpg", STORIES.dcStoryHtml, DC_EPISODIOS, COMUNIDADE.dcInteracaoHtml, SCRIPTS.DC_ART_SCRIPT, COLECAO.dcColecaoHtml, COLECAO.dcCapituloRotulo, COLECAO.dcNavCapitulos, COLECAO.dcNumeracao, COLECAO.dcOgImagem, COMUNIDADE.dcShareTopoHtml);
 
 test("módulo Do Convés encontrado", () => expect(ini > 0 && fim > ini && lib.DC_ARTIGOS.length >= 1));
 test("CSS do Do Convés é Static Asset com versão = sha256 do arquivo", () => {
@@ -75,15 +72,17 @@ test("nenhum empregador é citado como responsável ou endossante", () => {
   expect(!/seadrill/i.test(MODULO));
 });
 test("Home (Do Convés 2.0): destaque principal + 2 secundários + 'Ver todos os editoriais'; sem placeholder", () => {
-  expect(lib.DC_ARTIGOS.length === 7, "esperado 7 editoriais no site, há " + lib.DC_ARTIGOS.length);
+  expect(lib.DC_ARTIGOS.length >= 7, "os 7 capítulos publicados continuam no site (" + lib.DC_ARTIGOS.length + ")");
   const h = lib.blocoDoConvesHome();
   expect((h.match(/<article/g) || []).length === 3, "3 editoriais na Home");
+  const [ult, s1, s2, ...resto] = lib.dcOrdenados();
   const p = h.slice(h.indexOf('<article class="dc-p">'), h.indexOf('<div class="dc-sec">'));
-  expect(p.includes("Em 2019, eu quis abandonar o offshore.") && p.includes("Eu queria deixar o offshore, abrir uma cafeteria e recomeçar. Então, tudo deu errado.") && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal: título, chamada, autor, leitura, capa, CTA");
+  expect(p.includes(esc(ult.titulo)) && (!ult.chamada || p.includes(esc(ult.chamada))) && p.includes("Por <b>Oliver Camacam</b>") && p.includes("min de leitura") && p.includes(">Ler editorial →</a>") && p.includes('class="dc-capa'), "principal = capítulo mais recente");
+  if (ult.slug === "em-2019-eu-quis-abandonar-o-offshore") expect(p.includes("Eu queria deixar o offshore, abrir uma cafeteria e recomeçar. Então, tudo deu errado."), "chamada do 07");
   const sec = h.slice(h.indexOf('<div class="dc-sec">'));
-  expect(sec.indexOf("Você quer uma promoção ou está preparado para ela?") > 0 && sec.indexOf("Seu amigo de embarque") > sec.indexOf("Você quer uma promoção") && !h.includes("Você tem psicológico") && !h.includes("Sem o meu time") && !h.includes("O offshore que construímos") && !h.includes("O offshore não é um morango"), "secundários: Você quer uma promoção, Seu amigo de embarque");
+  expect(sec.indexOf(esc(s1.titulo)) > 0 && sec.indexOf(esc(s2.titulo)) > sec.indexOf(esc(s1.titulo)) && resto.every((x) => !h.includes(esc(x.titulo))), "secundários = os 2 seguintes; os demais fora");
   expect(h.includes('Conteúdo autoral') && h.includes('<a class="dc-todos" href="/do-conves" data-dc="todos">Ver todos os editoriais →</a>'), "selo + CTA");
-  expect(h.includes('data-dc="recomeco"') && h.includes('data-dc="promocao"') && h.includes('data-dc="amigo"') && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
+  expect([ult, s1, s2].every((x) => h.includes('data-dc="' + x.chave + '"')) && h.includes('"dc_home_impressao"') && h.includes('"dc_home_clique_"'), "métricas");
   expect(!/lorem|em breve|placeholder|carousel|carrossel|swiper/i.test(h));
   expect(!/<img/.test(h), "sem foto enquanto não houver foto real autorizada");
 });
@@ -119,7 +118,7 @@ for (const [slug, ap] of Object.entries(TEXTOS_APROVADOS)) {
     expect(html.includes("Por <b>Oliver Camacam</b>") && !/Redação OWNews/.test(html), "autoria");
     expect(html.includes('<aside class="dc-destaque" aria-label="Frase de destaque"><blockquote>“' + esc(ap.destaque) + '”</blockquote></aside>'), "frase de destaque");
     expect((html.match(/class="dc-destaque"/g) || []).length === 1, "destaque uma vez só");
-    expect(html.includes('"u":"/do-conves/' + slug + '"') && html.includes('"tipo":"article"') && html.includes('"imagemUrl":"https://ownews.com.br/img/do-conves/og/' + slug + '.jpg?v='), "canonical / og (imagem de apresentação do capítulo)");
+    expect(html.includes('"u":"/do-conves/' + slug + '"') && html.includes('"tipo":"article"') && html.includes('"imagemUrl":"https://ownews.com.br/img/do-conves/og/' + slug + '.png?v='), "canonical / og (imagem de apresentação do capítulo)");
     expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"' + ap.data) && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified"), "JSON-LD");
     expect(html.includes("Mais do Convés") && html.includes('<nav class="dc-nav-caps"') && html.includes('<a class="dc-nav-todos" href="/do-conves">'), "navegação da seção");
     expect(html.includes('"dc_leitura_"') && html.includes('"dc_compartilhar_"') && html.includes('"dc_outro_editorial_"'), "métricas de leitura/compartilhamento");
@@ -144,11 +143,11 @@ test("intertítulos do próprio texto viram <h2>, sem o marcador", () => {
   for (const t of ["O trabalho de formiguinha", "Antes de chegar, aprenda a observar", "Empatia com equilíbrio", "Não espere apenas pela oportunidade"]) expect(html.includes("<h2>" + t + "</h2>"), t);
   expect(!html.includes("## "));
 });
-test("/do-conves: 7 editoriais, posicionamento editorial e JSON-LD da coleção", () => {
+test("/do-conves: todos os editoriais, posicionamento editorial e JSON-LD da coleção", () => {
   const html = lib.renderDoConvesIndex();
-  expect((html.match(/class="dc-cap-ler"/g) || []).length === 7 && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
+  expect((html.match(/class="dc-cap-ler"/g) || []).length === lib.DC_ARTIGOS.length && html.includes(lib.DC_SUBLEMA || "Experiências reais. Reflexões sem filtro."));
   expect(lib.DC_POSICIONAMENTO.every((t) => html.includes(esc(t))) && html.includes(lib.DC_LEMA) && !/fleet deck/i.test(html), "sem Fleet Deck Supervisor (Oliver assume em janeiro)");
-  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === 7);
+  expect(html.includes('"@type":"CollectionPage"') && (html.match(/"@type":"Article"/g) || []).length === lib.DC_ARTIGOS.length);
 });
 test("rota /do-conves, sitemap, menu e link contextual existem", () => {
   expect(SRC.includes('url.pathname === "/do-conves"') && SRC.includes('url.pathname.startsWith("/do-conves/")'));
@@ -169,7 +168,7 @@ test("Seu amigo de embarque (21/12): texto integral, cabeçalho, realces, link, 
   expect(html.includes('<p class="dc-realce">A amizade pode caminhar ao lado do profissionalismo. Nunca acima dele.</p>'), "realce 2");
   expect(!html.includes('class="dc-destaque"'), "sem citação duplicada");
   for (const t of ["Quando a confiança se torna uma fragilidade", "Amizade não pode estar acima da justiça", "Empatia com equilíbrio", "Seu amigo está preparado para receber um não?", "A vida é feita de escolhas"]) expect(html.includes("<h2>" + esc(t) + "</h2>"), t);
-  expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"') && html.includes('"imagemUrl":"https://ownews.com.br/img/do-conves/og/' + a.slug + '.jpg?v='), "canonical / og / description");
+  expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"') && html.includes('"imagemUrl":"https://ownews.com.br/img/do-conves/og/' + a.slug + '.png?v='), "canonical / og / description");
   expect(html.includes('"@type":"Article"') && html.includes('"datePublished":"2026-12-21') && html.includes('"name":"Oliver Camacam"') && !html.includes("dateModified") && html.includes('"keywords":"Liderança, Amizade, Ética, Carreira, Relações interpessoais no offshore"'), "JSON-LD");
   expect((html.match(/data-dc="/g) || []).length === 3 && html.includes("Você tem psicológico") && html.includes('<a class="dc-nav-todos" href="/do-conves">'), "links para editoriais anteriores");
   expect(!/(?<!“)Seu amigo de embarque é realmente seu amigo\?<\/p>/.test(html) && !html.includes("Por Oliver Camacam | Do Convés"), "cabeçalho não duplicado no corpo");
@@ -182,7 +181,7 @@ test("Você quer uma promoção (22/12): texto integral, cabeçalho, realces, Ho
   expect(a.corpo[0] === "Eu costumo dizer uma coisa que pode parecer um pouco dura:" && a.corpo[a.corpo.length - 3] === "Bora pra cima!" && a.corpo[a.corpo.length - 1] === "Oliver Camacam — Um simples OffshoreWorker.");
   expect(crypto.createHash("sha256").update(a.corpo.join("\n")).digest("hex").slice(0, 16) === "454d77afdd1f04b4", "texto aprovado alterado");
   expect(a.titulo === "Você quer uma promoção ou está preparado para ela?" && a.linhaFina === "Existe uma grande diferença entre desejar um cargo e ter maturidade para assumir suas responsabilidades.");
-  expect(lib.dcOrdenados()[1] === a, "episódio 06, logo abaixo do 07");
+  expect(lib.dcOrdenados().indexOf(a) === lib.dcOrdenados().findIndex((x) => x.slug === "em-2019-eu-quis-abandonar-o-offshore") + 1 && COLECAO.dcNumeracao(lib.DC_ARTIGOS)[a.slug] === 6, "episódio 06, logo abaixo do 07");
   const html = lib.renderDoConvesArtigo(a.slug);
   const meta = "Oliver Camacam reflete sobre ambição, ego, humildade e maturidade para assumir novas responsabilidades na carreira offshore.";
   expect(html.includes('"u":"/do-conves/' + a.slug + '"') && html.includes('"tipo":"article"') && html.includes('"d":"' + meta + '"'), "canonical / og / description");
@@ -196,7 +195,7 @@ test("Você quer uma promoção (22/12): texto integral, cabeçalho, realces, Ho
 });
 test("Em 2019, eu quis abandonar o offshore (22/12): texto integral, cabeçalho, Home, SEO, JSON-LD e artes", () => {
   const a = lib.DC_ARTIGOS.find((x) => x.slug === "em-2019-eu-quis-abandonar-o-offshore");
-  expect(a && a.chave === "recomeco" && lib.dcOrdenados()[0] === a && lib.DC_ARTIGOS.filter((x) => x.slug === a.slug).length === 1, "mais recente, cadastrado uma vez");
+  expect(a && a.chave === "recomeco" && COLECAO.dcNumeracao(lib.DC_ARTIGOS)[a.slug] === 7 && lib.DC_ARTIGOS.filter((x) => x.slug === a.slug).length === 1, "capítulo 07, cadastrado uma vez");
   expect(a.corpo.length === 81 && a.corpo.filter((t) => t.startsWith("## ")).length === 6, "estrutura " + a.corpo.length);
   expect(crypto.createHash("sha256").update(a.corpo.join("\n")).digest("hex").slice(0, 16) === "83c3aba68e890578", "texto aprovado alterado");
   // integridade: a fé do autor fica; o cenário da cafeteria segue hipotético; nenhuma empresa/pessoa nomeada
@@ -254,7 +253,7 @@ for (const a of lib.DC_ARTIGOS) {
       // Fidelidade: o trecho é a frase de destaque ou um parágrafo inteiro do corpo, letra por letra.
       // automático: parágrafo inteiro; edição: cada frase existe, letra por letra, no título/texto aprovado
       // "autor": frase escrita pelo próprio autor para a arte; só com fonte registrada na curadoria
-      if (t.origem === "autor") { expect((STORIES.DC_STORIES_EDICAO[a.slug] || []).some((f) => f.doAutor && f.fonte && f.texto === t.texto), "texto do autor sem fonte: " + t.texto); continue; }
+      if (t.origem === "autor") { expect((a.stories || STORIES.DC_STORIES_EDICAO[a.slug] || []).some((f) => f.doAutor && f.fonte && f.texto === t.texto), "texto do autor sem fonte: " + t.texto); continue; }
       expect(t.origem === "edicao" ? STORIES.dcTrechoFiel(a, t.texto) : (t.texto === a.destaque || corpo.includes(t.texto)), "trecho inventado/alterado: " + t.texto);
       expect(!/^## /.test(t.texto) && !/^(Bons ventos|Oliver Camacam)/.test(t.texto) && !/:$/.test(t.texto), "trecho impróprio: " + t.texto);
       expect(t.texto.length <= 280, "longo demais para a arte: " + t.texto.length);
@@ -297,44 +296,78 @@ test("capítulos: numeração permanente = ordem cronológica original, sem bura
   const cron = lib.DC_ARTIGOS.slice().sort((a, b) => a.publicadoEm.localeCompare(b.publicadoEm)).map((a) => num[a.slug]);
   expect(cron.every((n, i) => n === i + 1), "segue a data de publicação: " + cron);
 });
-test("capítulos: todo episódio publicado tem número fixo e categoria registrados (não depende de cálculo)", () => {
+test("publicação: capítulos 01–07 com número fixo; capítulo novo com tema válido e sem data retroativa", () => {
+  const ultimoFixo = lib.DC_ARTIGOS.filter((a) => COLECAO.DC_CAPITULOS[a.slug]).map((a) => a.publicadoEm).sort().pop();
   for (const a of lib.DC_ARTIGOS) {
-    expect(COLECAO.DC_CAPITULOS[a.slug], "sem número fixo em do-conves/colecao.js: " + a.slug);
-    expect(COLECAO.DC_CATEGORIAS[a.slug], "sem categoria: " + a.slug);
+    if (COLECAO.DC_CAPITULOS[a.slug]) { expect(COLECAO.DC_CATEGORIAS[a.slug] || COLECAO.DC_TEMAS.includes(a.categoria), "sem categoria: " + a.slug); continue; }
+    expect(COLECAO.DC_TEMAS.includes(a.categoria), a.slug + ": falta o campo categoria (um destes: " + COLECAO.DC_TEMAS.join(", ") + ")");
+    expect(new Date(a.publicadoEm) >= new Date(ultimoFixo), a.slug + ": data retroativa renumeraria capítulos — use a data real de publicação");
   }
+  const num = Object.values(COLECAO.dcNumeracao(lib.DC_ARTIGOS)).sort((x, y) => x - y);
+  expect(num.every((n, i) => n === i + 1), "números contínuos e sem repetição: " + num);
   expect(new Set(Object.values(COLECAO.DC_CAPITULOS)).size === Object.keys(COLECAO.DC_CAPITULOS).length, "número repetido");
+});
+test("publicação: do-conves/episodios/index.js lista exatamente os arquivos da pasta (gerado no build)", () => {
+  const arqs = fs.readdirSync(EPS_DIR).filter((f) => /^[a-z0-9-]+\.js$/.test(f) && f !== "index.js").sort();
+  expect(JSON.stringify([...INDICE.matchAll(/from '\.\/([a-z0-9-]+\.js)'/g)].map((m) => m[1])) === JSON.stringify(arqs), "rode o build (bash tests/run_all.sh)");
+  expect(SRC.includes("import DC_EPISODIOS from './do-conves/episodios/index.js'") && SRC.includes("...DC_EPISODIOS"), "worker importa a lista, não arquivo por arquivo");
+});
+test("publicação: capítulo novo ganha tudo sozinho — número, tema, pergunta, 5 artes, OG, metadados, navegação", () => {
+  const ep = { slug: "capitulo-de-teste", chave: "teste", titulo: "Um título de teste para o capítulo oito", linhaFina: "Linha fina de teste.", categoria: "Carreira",
+    tags: ["Carreira offshore"], publicadoEm: "2099-12-31T08:00:00-03:00", destaque: "A frase de destaque de teste.",
+    corpo: ["Primeiro parágrafo de teste com uma frase.", "Segundo parágrafo, outra frase de teste.", "Terceiro parágrafo de teste aqui.", "Quarto parágrafo de teste também.", "Quinto parágrafo final de teste."] };
+  const n = lib.DC_ARTIGOS.length + 1, nn = String(n).padStart(2, "0"), ultimo = lib.dcOrdenados()[0];
+  const nAnt = String(COLECAO.dcNumeracao(lib.DC_ARTIGOS)[ultimo.slug]).padStart(2, "0");
+  lib.DC_ARTIGOS.push(ep);
+  try {
+    const h = lib.renderDoConvesArtigo(ep.slug);
+    expect(h.includes('<span class="dc-cap-num">Capítulo ' + nn + '</span><span class="dc-cap-cat">Carreira</span>'), "próximo número + tema");
+    expect(h.includes('data-episodio="' + nn + '"') && (JSON.parse(esc(h.match(/data-trechos="([^"]+)"/)[1]).replace(/&amp;quot;/g, '"').replace(/&quot;/g, '"')).length >= 5), "5 artes para Stories");
+    expect(h.includes("Depois de ler “Um título de teste para o capítulo oito”"), "pergunta da Conversa de Convés");
+    expect(h.includes('"imagemUrl":"https://ownews.com.br/img/do-conves/og/capitulo-de-teste.png?v=') && h.includes('"u":"/do-conves/capitulo-de-teste"') && h.includes('"tipo":"article"'), "OG + canonical");
+    expect(h.includes('data-acao="compartilhar-topo"') && h.includes('data-acao="compartilhar"') && h.includes('data-url="https://ownews.com.br/do-conves/capitulo-de-teste"'), "compartilhar história completa");
+    expect(h.includes("← Anterior · Capítulo " + nAnt) && h.includes("Ver todos os " + lib.DC_ARTIGOS.length + " capítulos"), "navegação");
+    expect(lib.renderDoConvesArtigo(ultimo.slug).includes("Próximo → · Capítulo " + nn), "o anterior passa a apontar para o novo");
+    const idx = lib.renderDoConvesIndex();
+    expect(idx.includes("<b>" + n + "</b> capítulos publicados") && idx.indexOf('data-ep="capitulo-de-teste"') < idx.indexOf('data-ep="' + ultimo.slug + '"'), "coleção: total + o novo primeiro");
+    expect(lib.dcOrdenados()[0].slug === ep.slug, "inteligência/Command Center recebem a lista ordenada com o novo capítulo");
+    const a1 = COLECAO.dcOgImagem(ep, n), a2 = COLECAO.dcOgImagem(Object.assign({}, ep, { titulo: ep.titulo + "!" }), n);
+    expect(a1 !== a2, "título editado → nova URL de imagem (as redes buscam a prévia nova)");
+  } finally { lib.DC_ARTIGOS.pop(); }
 });
 test("capítulos: novo episódio recebe o próximo número sozinho; data retroativa não renumera os antigos", () => {
   const novo = { slug: "capitulo-futuro", titulo: "X", publicadoEm: "2027-01-10T08:00:00-03:00" };
   const antigo = { slug: "data-retroativa", titulo: "Y", publicadoEm: "2026-01-01T08:00:00-03:00" };
   const num = COLECAO.dcNumeracao(lib.DC_ARTIGOS.concat([novo, antigo]));
-  expect(num["capitulo-futuro"] === 9 && num["data-retroativa"] === 8, JSON.stringify(num));
+  const N = lib.DC_ARTIGOS.length; // novo e retroativo entram depois de todos os publicados, na ordem de cadastro da data
+  expect(num["capitulo-futuro"] === N + 2 && num["data-retroativa"] === N + 1, JSON.stringify(num));
   for (const [slug, n] of Object.entries(ESPERADO)) expect(num[slug] === n, "renumerou " + slug);
 });
 test("/do-conves: 7 cards numerados, total real, ordem padrão do mais recente e destaque no 1º", () => {
   const html = lib.renderDoConvesIndex();
   const nums = [...html.matchAll(/<li class="dc-cap[^"]*" data-ep="[^"]+" data-n="(\d+)"/g)].map((m) => m[1]);
-  expect(nums.join(",") === "07,06,05,04,03,02,01", "ordem: " + nums);
-  expect(html.includes("<b>7</b> capítulos publicados"), "total real no cabeçalho");
-  expect((html.match(/dc-cap-destaque/g) || []).length === 1 && /<li class="dc-cap dc-cap-destaque" data-ep="em-2019-eu-quis-abandonar-o-offshore"/.test(html), "destaque só no mais recente");
+  const N = lib.DC_ARTIGOS.length, desc = Array.from({ length: N }, (_, i) => String(N - i).padStart(2, "0"));
+  expect(nums.join(",") === desc.join(",") && nums.slice(-7).join(",") === "07,06,05,04,03,02,01", "ordem: " + nums);
+  expect(html.includes("<b>" + N + "</b> capítulos publicados"), "total real no cabeçalho");
+  expect((html.match(/dc-cap-destaque/g) || []).length === 1 && html.includes('<li class="dc-cap dc-cap-destaque" data-ep="' + lib.dcOrdenados()[0].slug + '"'), "destaque só no mais recente");
   expect((html.match(/class="dc-cap-selo"/g) || []).length === 1, "selo só no mais recente");
-  expect((html.match(/<span class="dc-cap-marca" aria-hidden="true">\d\d<\/span>/g) || []).length === 7, "marca-d'água numérica decorativa");
-  expect((html.match(/Por <b>Oliver Camacam<\/b>/g) || []).length === 7 && (html.match(/min de leitura/g) || []).length === 7, "autor, data e leitura em cada card");
+  expect((html.match(/<span class="dc-cap-marca" aria-hidden="true">\d\d<\/span>/g) || []).length === N, "marca-d'água numérica decorativa");
+  expect((html.match(/Por <b>Oliver Camacam<\/b>/g) || []).length === N && (html.match(/min de leitura/g) || []).length === N, "autor, data e leitura em cada card");
   for (const a of lib.DC_ARTIGOS) expect(html.includes(">" + esc(a.titulo) + "</a></h2>") && html.includes(esc(a.linhaFina)) && html.includes('href="/do-conves/' + a.slug + '"'), "título/resumo/URL intactos: " + a.slug);
-  expect(!/data-cont="[^"]+" href="[^"]+">/.test(html) || (html.match(/data-cont="[^"]+" href="[^"]+" hidden>/g) || []).length === 14, "contadores nascem ocultos (nunca 0)");
+  expect(!/data-cont="[^"]+" href="[^"]+">/.test(html) || (html.match(/data-cont="[^"]+" href="[^"]+" hidden>/g) || []).length === 2 * N, "contadores nascem ocultos (nunca 0)");
   expect(html.includes('"u":"/do-conves"'), "canonical continua /do-conves");
   expect(html.includes('<span aria-current="true">Mais recentes</span>') && html.includes('href="/do-conves?ordem=primeiro" rel="nofollow"'), "ordenação discreta");
 });
 test("/do-conves?ordem=primeiro: do capítulo 01 ao 07, sem card gigante, mesma canonical", () => {
   const html = lib.renderDoConvesIndex("primeiro");
   const nums = [...html.matchAll(/data-n="(\d+)"/g)].map((m) => m[1]);
-  expect(nums.join(",") === "01,02,03,04,05,06,07", "ordem: " + nums);
+  expect(nums.join(",") === Array.from({ length: lib.DC_ARTIGOS.length }, (_, i) => String(i + 1).padStart(2, "0")).join(","), "ordem: " + nums);
   expect(!html.includes("dc-cap-destaque") && (html.match(/class="dc-cap-selo"/g) || []).length === 1, "selo continua no mais recente");
   expect(html.includes('"u":"/do-conves"') && html.includes('<span aria-current="true">Desde o primeiro capítulo</span>'));
 });
 test("selo: 'Novo capítulo' até 7 dias, depois 'Último capítulo'", () => {
   const h = { esc, url: (a) => "/do-conves/" + a.slug, data: () => "d", leitura: () => 5, autor: "Oliver Camacam", cab: "", autorBloco: "" };
-  const ult = Date.parse("2026-12-22T18:00:00-03:00");
+  const ult = Date.parse(lib.dcOrdenados()[0].publicadoEm);
   expect(COLECAO.dcColecaoHtml(lib.DC_ARTIGOS, null, ult + 2 * 864e5, h).includes(">Novo capítulo<"));
   expect(COLECAO.dcColecaoHtml(lib.DC_ARTIGOS, null, ult + 9 * 864e5, h).includes(">Último capítulo<"));
 });
@@ -343,10 +376,12 @@ test("editorial: identificação do capítulo e navegação anterior / próximo 
   expect(meio.includes('<span class="dc-cap-num">Capítulo 04</span><span class="dc-cap-cat">Vida embarcada</span>'), "rótulo no topo");
   expect(meio.includes('href="/do-conves/sem-o-meu-time-eu-nao-sou-ninguem" data-dcnav="meu_time" rel="prev"><span class="dc-nav-rot">← Anterior · Capítulo 03</span>'), "anterior = 03");
   expect(meio.includes('href="/do-conves/seu-amigo-de-embarque-e-realmente-seu-amigo" data-dcnav="amigo" rel="next"><span class="dc-nav-rot">Próximo → · Capítulo 05</span>'), "próximo = 05");
-  expect(meio.includes('>Ver todos os 7 capítulos</a>'));
+  expect(meio.includes('>Ver todos os ' + lib.DC_ARTIGOS.length + ' capítulos</a>'));
   const p1 = lib.renderDoConvesArtigo("o-offshore-nao-e-um-morango"), p7 = lib.renderDoConvesArtigo("em-2019-eu-quis-abandonar-o-offshore");
   expect(p1.includes("Este é o primeiro capítulo") && !p1.includes('rel="prev"') && p1.includes("Capítulo 02</span>"), "cap. 01 sem anterior");
-  expect(p7.includes("Este é o capítulo mais recente") && !p7.includes('rel="next"') && p7.includes("← Anterior · Capítulo 06"), "cap. 07 sem próximo");
+  expect(p7.includes("← Anterior · Capítulo 06") && (lib.DC_ARTIGOS.length === 7 ? p7.includes("Este é o capítulo mais recente") && !p7.includes('rel="next"') : p7.includes("Próximo → · Capítulo 08")), "cap. 07: anterior 06; próximo só quando houver o 08");
+  const pu = lib.renderDoConvesArtigo(lib.dcOrdenados()[0].slug);
+  expect(pu.includes("Este é o capítulo mais recente") && !pu.includes('rel="next"'), "o mais recente sem próximo");
   for (const slug of Object.keys(ESPERADO)) {
     const html = lib.renderDoConvesArtigo(slug);
     expect(html.includes('id="dcInteracao"') && html.includes('id="conversa"') && html.includes('data-episodio="' + String(ESPERADO[slug]).padStart(2, "0") + '"'), "comunidade + Stories com o número permanente: " + slug);
@@ -378,18 +413,17 @@ test("compartilhar: 'história completa' (link) no início e no fim, separada do
     expect((h.match(/class="dc-story-fig|data-trechos=/g) || []).length >= 1 && !/Compartilhar nos Stories/.test(h), slug + ": nomes antigos fora");
   }
 });
-test("compartilhar: imagem de apresentação 1200×630 (JPG < 300 KB) para todo capítulo numerado", () => {
-  for (const slug of Object.keys(COLECAO.DC_CAPITULOS)) {
-    const f = path.join(RAIZ, "public", "img", "do-conves", "og", slug + ".jpg");
-    expect(fs.existsSync(f), "falta " + f + " — rode: node tests/gerar_og_do_conves.js " + slug);
+test("compartilhar: imagem de apresentação 1200×630 (PNG < 300 KB) gerada no build para todo capítulo", () => {
+  const num = COLECAO.dcNumeracao(lib.DC_ARTIGOS);
+  for (const a of lib.DC_ARTIGOS) {
+    const f = path.join(RAIZ, "public", "img", "do-conves", "og", a.slug + ".png");
+    expect(fs.existsSync(f), "falta " + f + " — o build (tests/run_all.sh → do-conves/publicacao/preparar.mjs) gera");
     const b = fs.readFileSync(f);
-    let i = 2, w = 0, hh = 0;
-    while (i < b.length) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc2) { hh = b.readUInt16BE(i + 5); w = b.readUInt16BE(i + 7); break; } i += 2 + len; }
-    expect(b[0] === 0xff && b[1] === 0xd8 && w === 1200 && hh === 630 && b.length < 300 * 1024, slug + ": " + w + "x" + hh + " " + b.length + " B");
-    expect(COLECAO.dcOgImagem(slug) === "https://ownews.com.br/img/do-conves/og/" + slug + ".jpg?v=" + COLECAO.DC_OG_VERSAO);
+    expect(b.readUInt32BE(0) === 0x89504e47 && b.readUInt32BE(16) === 1200 && b.readUInt32BE(20) === 630 && b.length < 300 * 1024, a.slug + ": " + b.readUInt32BE(16) + "x" + b.readUInt32BE(20) + " " + b.length + " B");
+    expect(COLECAO.dcOgImagem(a, num[a.slug]).startsWith("https://ownews.com.br/img/do-conves/og/" + a.slug + ".png?v="));
   }
-  expect(COLECAO.dcOgImagem("capitulo-sem-numero") === null, "sem número → imagem padrão do portal");
-  expect(SRC.includes("dcOgImagem(a.slug) || OG_IMAGEM_PADRAO"), "og:image e JSON-LD usam a imagem do capítulo");
+  expect(SRC.includes("dcOgImagem(a, dcNumeracao(DC_ARTIGOS)[a.slug])"), "og:image e JSON-LD usam a imagem do capítulo");
+  expect(fs.readFileSync(path.join(RAIZ, "tests", "run_all.sh"), "utf8").indexOf("do-conves/publicacao/preparar.mjs") < fs.readFileSync(path.join(RAIZ, "tests", "run_all.sh"), "utf8").indexOf("for t in tests/"), "preparar roda antes dos testes e do deploy");
 });
 test("compartilhar: sempre a URL canônica; eventos e Stories preservados; barra genérica oculta só com o bloco ativo", () => {
   const js = fs.readFileSync(path.join(RAIZ, "public", "js", "do-conves-comunidade.js"), "utf8");

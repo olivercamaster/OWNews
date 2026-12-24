@@ -32,13 +32,14 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
   await p.goto(BASE + '/do-conves', { waitUntil: 'load' });
   await p.waitForTimeout(800);
   const nums = await p.$$eval('.dc-cap', (l) => l.map((x) => x.getAttribute('data-n')));
-  check(nums.join(',') === '07,06,05,04,03,02,01', 'ordem padrão: mais recente primeiro (' + nums + ')');
+  const N = nums.length, desc = Array.from({ length: N }, (_, i) => String(N - i).padStart(2, '0'));
+  check(N >= 7 && nums.join(',') === desc.join(','), 'ordem padrão: mais recente primeiro (' + nums + ')');
   check(dcReq.length === 1 && dcReq[0] === '/api/dc/resumo', 'uma única leitura dos contadores (' + dcReq.join(', ') + ')');
   check((await p.locator('.dc-cap-cont:visible').count()) === 0, 'sem curtidas: nenhum contador "0" aparece');
   check((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 1, 'sem rolagem lateral no celular');
   const alvo = await p.locator('.dc-cap-ler').first().boundingBox();
   check(alvo.height >= 44, 'botão LER CAPÍTULO ≥ 44 px (' + Math.round(alvo.height) + ')');
-  check(/Capítulo 07/i.test(await p.locator('.dc-cap').first().innerText()) && /capítulo/i.test(await p.locator('.dc-cap-selo').innerText()), 'identificação + selo no capítulo mais recente');
+  check(new RegExp('Capítulo ' + desc[0], 'i').test(await p.locator('.dc-cap').first().innerText()) && /capítulo/i.test(await p.locator('.dc-cap-selo').innerText()), 'identificação + selo no capítulo mais recente');
   check(erros.length === 0, 'sem erro de JS');
   await ctx.close();
 
@@ -71,7 +72,7 @@ const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
   await p.click('text=Desde o primeiro capítulo');
   await p.waitForURL(/ordem=primeiro/);
   const n2 = await p.$$eval('.dc-cap', (l) => l.map((x) => x.getAttribute('data-n')));
-  check(n2.join(',') === '01,02,03,04,05,06,07', 'do 01 ao 07 (' + n2 + ')');
+  check(n2.join(',') === desc.slice().reverse().join(','), 'do 01 ao ' + desc[0] + ' (' + n2 + ')');
   check((await p.$eval('link[rel=canonical]', (l) => l.href)) === 'https://ownews.com.br/do-conves', 'canonical continua /do-conves');
   await p.screenshot({ path: path.join(SAIDA, 'desktop-dark-desde-o-primeiro.png') });
 

@@ -4,8 +4,7 @@ import { futebolConfigurar, futebolResponder, futebolModuloHome } from './ao-viv
 import { NOINDEX_EDITORIAL, DESFECHOS_NOTICIAS, TITULOS_DESFECHO, tituloCorrigido, RADAR_ANP_UNIDADE } from './acervo/qualidade.js';
 import { triagemEditorial } from './acervo/triagem.js';
 import { dcStoryHtml } from './do-conves/stories.js';
-import DC_EP_PROMOCAO from './do-conves/episodios/voce-quer-uma-promocao-ou-esta-preparado-para-ela.js';
-import DC_EP_RECOMECO from './do-conves/episodios/em-2019-eu-quis-abandonar-o-offshore.js';
+import DC_EPISODIOS from './do-conves/episodios/index.js'; // lista gerada no build (do-conves/publicacao/preparar.mjs)
 import { dcInteracaoHtml, dcShareTopoHtml, dcRotaPublica, dcRotaAdmin, dcExcluirConta, DC_PRIVACIDADE_HTML, DC_TERMOS_HTML } from './do-conves/comunidade.js';
 import { dcConsolidar, dcIntelRota } from './do-conves/inteligencia.js';
 import { DC_ART_SCRIPT } from './do-conves/scripts.js';
@@ -6529,8 +6528,7 @@ const DC_ARTIGOS = [
     "Oliver Camacam — Um simples OffshoreWorker."
   ]
   },
-  DC_EP_PROMOCAO, // 22/12/2026 — textos integrais em do-conves/episodios/ (worker no limite de tamanho)
-  DC_EP_RECOMECO
+  ...DC_EPISODIOS // capítulos a partir de 22/12/2026: um arquivo por capítulo em do-conves/episodios/
 ];
 // Posicionamento editorial permanente da seção (aprovado pelo Oliver em 19/12; atualizado no Do Convés 2.0, 20/12/2026).
 // Fleet Deck Supervisor fica FORA até janeiro, por decisão do Oliver (docs/do-conves-fleet-deck-supervisor-janeiro.md).
@@ -6626,7 +6624,7 @@ function renderDoConvesArtigo(slug) {
     (a.destaque && a.destaqueApos === i ? citacao : '')).join('');
   const outros = dcOrdenados().filter((x) => x.slug !== a.slug).slice(0, 3);
   const descricao = a.metaDescricao || a.linhaFina;
-  const imagem = a.capa && a.capa.src ? 'https://ownews.com.br' + a.capa.src : dcOgImagem(a.slug) || OG_IMAGEM_PADRAO;
+  const imagem = a.capa && a.capa.src ? 'https://ownews.com.br' + a.capa.src : dcOgImagem(a, dcNumeracao(DC_ARTIGOS)[a.slug]);
   const conteudo = DC_CSS_LINK + breadcrumb([{ nome: 'Home', href: '/' }, { nome: 'Do Convés', href: '/do-conves' }, { nome: a.titulo }]) +
     '<article class="dc-art"><div class="dc-cab"><a class="dc-eyebrow" href="/do-conves" style="text-decoration:none">Do Convés</a><span class="dc-autoral">Conteúdo autoral</span>' + dcCapituloRotulo(a, DC_ARTIGOS, escaparHTML) + '<h1>' + escaparHTML(a.titulo) + '</h1>' +
     '<p class="dc-fina">' + escaparHTML(a.linhaFina) + '</p>' + dcMeta(a) + dcShareTopoHtml() + '</div>' +
@@ -6649,7 +6647,7 @@ function renderDoConvesArtigo(slug) {
     author: { '@type': 'Person', name: DC_AUTOR, url: 'https://ownews.com.br/do-conves#autor', description: DC_BIO },
     publisher: { '@type': 'Organization', name: 'OWNews', url: 'https://ownews.com.br', logo: { '@type': 'ImageObject', url: 'https://ownews.com.br/icons/apple-touch-icon.png' } } };
   if (a.modificadoEm) jsonLd.dateModified = a.modificadoEm; // só quando o texto for realmente alterado
-  return paginaChrome(a.titulo + ' | Do Convés', descricao, conteudo, dcUrl(a), { tipo: 'article', imagemUrl: imagem, jsonLd });
+  return paginaChrome(a.tituloSeo || a.titulo + ' | Do Convés', descricao, conteudo, dcUrl(a), { tipo: 'article', imagemUrl: imagem, jsonLd });
 }
 /* ==== DO CONVÉS: FIM ==== */
 
