@@ -1079,7 +1079,7 @@ function menuMaisItens() {
   const g = (rotulo, links, cls) => '<div class="nav-mais-grupo' + (cls ? ' ' + cls : '') + '"><span class="nav-mais-label">' + rotulo + '</span>' + links + '</div>';
   // "Portal" só aparece no celular das páginas internas (onde os links principais ficam escondidos): espelha o menu principal.
   return g('Portal', NAV_PRINCIPAL.map((x) => a(x[0], x[2])).join(''), 'nav-mais-portal') +
-    g('Agora', a('/offshore-agora', 'Offshore Agora') + a('/mercado', 'Mercado Offshore') + a('/aviacao-offshore', 'Aviação Offshore') + a('/aeroportos', 'Aeroportos Offshore')) +
+    g('Agora', a('/offshore-agora', 'Offshore Agora') + a('/aviacao-offshore', 'Aviação Offshore') + a('/aeroportos', 'Aeroportos Offshore')) +
     g('Carreira', a('/vagas', 'Vagas Verificadas') + a('/carreiras/cadastre-seu-curriculo', 'Cadastre seu Currículo') + a('/funcoes', 'Funções a Bordo') + a('/empresas', 'Empresas Offshore')) +
     g('Embarque', a('/minha-escala', 'Minha Escala') + a('/meus-alertas', 'Meus Alertas')) +
     g('Aprender', a('/explica', 'OWNews Explica') + a('/guias', 'Guias OWNews')) +
@@ -1092,7 +1092,7 @@ const SVG_IG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
    presença por heartbeat (Durable Object PresencaOnline, memória, TTL 120s)
    e visitas deduplicadas 1/sessão/dia (DO PageViews, SQLite), bots e
    navegador automatizado excluídos. Ver docs/MISSION-STATE.md. */
-const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/noticias">Notícias</a><a href="/explica">OWNews Explica</a><a href="/quiz-offshore">Quiz Offshore</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a><a href="/mercado">Mercado Offshore</a><a href="/owbuddy">OWBuddy</a><a href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">Loja OffshoreWorks ↗</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
+const FOOTER_HTML = '<footer><div class="container footer-novo"><div class="footer-col footer-col-marca"><a class="footer-logo" href="/" aria-label="OWNews — página inicial">OW<span>News</span></a><p class="footer-tagline">Notícias, contexto e ferramentas para quem trabalha (ou quer trabalhar) offshore no Brasil.</p><a class="footer-by" href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">by OffshoreWorks</a></div><div class="footer-col"><p class="footer-col-titulo">Portal</p><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-editorial">Política Editorial</a><a href="/correcoes">Correções</a><a href="/privacidade">Privacidade</a><a href="/termos-de-uso">Termos de Uso</a></div><div class="footer-col"><p class="footer-col-titulo">Explore</p><a href="/noticias">Notícias</a><a href="/explica">OWNews Explica</a><a href="/vagas">Vagas Verificadas</a><a href="/minha-escala">Minha Escala</a><a href="/central-offshore">Central Offshore</a><a href="/owbuddy">OWBuddy</a><a href="https://www.offshoreworks.com.br" target="_blank" rel="noopener">Loja OffshoreWorks ↗</a></div><div class="footer-col"><p class="footer-col-titulo">Acompanhe</p><div class="footer-social"><a class="social-link" href="https://www.instagram.com/ownewsbr" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OWNews</a><a class="social-link social-link-secundario" href="https://www.instagram.com/offshoreworks" target="_blank" rel="noopener noreferrer">' + SVG_IG + 'Instagram OffshoreWorks</a><a class="social-link social-link-secundario" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.5 2.7 10.8c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.5-2.9 4.7 3.5c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.8-1.8-1.7-1.5zM8.8 13.6l9.4-6.9c.3-.2.6.2.3.4l-7.9 7.7c-.3.3-.5.7-.6 1.1l-.3 2.1-1-3.1c-.1-.5 0-1 .1-1.3z"/></svg>Telegram OWNews</a></div></div></div><div class="container footer-bottom"><span>OWNews © 2026 · by OffshoreWorks</span><div class="footer-bottom-info"><span class="leitores-online" id="leitoresOnline" hidden></span><span class="visitas-total" id="visitasTotal" hidden></span></div></div></footer>';
 /* Central Offshore (AdSense 3.0): hub por necessidade real, só produtos
    fortes. Mesma fonte na Home (#carreiras) e em /central-offshore. */
 const CENTRAL_OFFSHORE_GRUPOS = [
@@ -1103,7 +1103,7 @@ const CENTRAL_OFFSHORE_GRUPOS = [
   { t: 'Já trabalho offshore', d: 'Organize escala, documentos e a preparação para cada embarque.',
     l: [['/minha-escala', 'Minha Escala'], ['/meus-alertas', 'Meus Alertas'], ['/guias/checklist-documentos', 'Checklist de documentos'], ['/aeroportos', 'Aeroportos Offshore']] },
   { t: 'Quero acompanhar o setor', d: 'Operações, mercado, unidades e o contexto por trás das notícias.',
-    l: [['/offshore-agora', 'Offshore Agora'], ['/mercado', 'Mercado Offshore'], ['/radar-offshore', 'Radar Offshore'], ['/explica', 'OWNews Explica'], ['/agenda', 'Agenda Offshore']] }
+    l: [['/offshore-agora', 'Offshore Agora'], ['/radar-offshore', 'Radar Offshore'], ['/explica', 'OWNews Explica'], ['/agenda', 'Agenda Offshore']] }
 ];
 const CENTRAL_OFFSHORE_INTENCOES = '<div class="cof-grid">' + CENTRAL_OFFSHORE_GRUPOS.map((g) =>
   '<div class="cof-card"><h3 class="cof-titulo">' + g.t + '</h3><p class="cof-desc">' + g.d + '</p><div class="cof-links">' +
@@ -1149,9 +1149,8 @@ const OG_IMAGEM_PADRAO = 'https://ownews.com.br/img/og-ownews.jpg';
    public/css/paginas.css (Topo Fresco, 2026-10-20 — eram ~118 KB de string
    dentro do worker, perto do guard de 2 MB). A versão é o sha256 (10 hex) do
    arquivo; tests/worker_size_test.js confere. Mudou o CSS -> atualizar aqui. */
-const CSS_PAGINAS_VERSAO = 'e2194c654e';
+const CSS_PAGINAS_VERSAO = 'f8075a3a5b';
 const VAGAS_JS_VERSAO = '0c88897059';
-const QUIZ_JS_VERSAO = 'e83339c18a'; // sha256(public/js/quiz.js)[0:10] — o teste confere
 const CSS_TEMA_CLARO = `
 /* ==== TEMA CLARO + MARCAS D'ÁGUA: INICIO ====
    Dark continua padrão. O tema claro NÃO é inversão automática: paleta
@@ -1212,28 +1211,28 @@ html[data-theme="light"] .theme-btn .ico-lua{display:none}
    e alvo de toque 33 → 44 px. Abaixo de 360 px os nomes quebrariam: fica 1 coluna. */
 @media(min-width:360px) and (max-width:699px){#carreiras .cof-grid{gap:10px}#carreiras .cof-card{padding:14px 14px 8px}#carreiras .cof-desc{margin-bottom:6px}#carreiras .cof-links{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}#carreiras .cof-links a{align-items:center;min-height:44px;padding:6px 0;line-height:1.3}}
 /* ==== MERCADO 3.0 ==== */
-.mk-atualizado{margin:6px 0 0;font-family:var(--ui);font-size:12px;color:var(--muted)}
+
 .mk-ancoras{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;margin-bottom:8px;scrollbar-width:none}
 .mk-ancoras a{flex:none;padding:6px 12px;border:1px solid var(--line-soft);border-radius:99px;font-family:var(--ui);font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .mk-ancoras a:hover{color:var(--cyan-dim);border-color:var(--cyan-dim)}
-.mk-macro{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:26px}
-@media(min-width:900px){.mk-macro{grid-template-columns:repeat(3,1fr)}}
-.mk-grupo{border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;background:var(--navy-900)}
-.mk-grupo h2,.mk-setor-head h2{margin:0 0 10px;font-family:var(--ui);font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--white)}
+
+
+
+
 .mk-ind{display:flex;flex-direction:column}
 .mk-ind-item{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line-hair)}
-.mk-ctx{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
-.mk-setor{margin:0 0 24px;scroll-margin-top:90px}
-.mk-setor-head p{margin:-4px 0 12px;max-width:760px;font-size:13px;line-height:1.55;color:var(--muted)}
-.mk-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media(min-width:700px){.mk-cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}}
-.mk-card{border:1px solid var(--line-soft);border-radius:8px;padding:10px 12px;background:var(--navy-900);min-width:0}
-.mk-card-top{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+
+
+
+
+
+
+
 .mk-nome{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mk-tag{font-family:var(--mono,monospace);font-size:10.5px;color:var(--cyan-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mk-preco-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+
+
 .mk-preco{font-family:var(--mono,monospace);font-size:15px;font-weight:600;color:var(--white);font-variant-numeric:tabular-nums}
-.mk-sem{font-size:11.5px;color:var(--muted-dim)}
+
 /* ==== OFFSHORE AGORA 3.0 ==== */
 .oa-h{margin:0 0 10px;font-family:var(--ui);font-size:13px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--white)}
 .oa-sub{margin:14px 0 4px;font-family:var(--ui);font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -1288,16 +1287,16 @@ ${TEMA_BOOT_SCRIPT}
      única página do site sem description/canonical/Open Graph — todas as
      páginas de /noticia e páginas hub (paginaChrome) já tinham. Estático de
      propósito (é a Home institucional, não uma matéria específica). -->
-<meta name="description" content="OWNews — informação para quem vive o offshore: notícias do setor, condições de aeroportos, mercado, Radar Offshore, carreiras e ferramentas para quem trabalha embarcado.">
+<meta name="description" content="OWNews — informação para quem vive o offshore: notícias do setor, condições de aeroportos, Radar Offshore, carreiras e ferramentas para quem trabalha embarcado.">
 <link rel="canonical" href="https://ownews.com.br/">
 <meta property="og:site_name" content="OWNews">
 <meta property="og:type" content="website">
 <meta property="og:title" content="OWNews — Informação para quem vive o offshore">
-<meta property="og:description" content="Notícias do setor offshore brasileiro, condições de aeroportos, mercado, Radar Offshore, carreiras e ferramentas para quem trabalha embarcado.">
+<meta property="og:description" content="Notícias do setor offshore brasileiro, condições de aeroportos, Radar Offshore, carreiras e ferramentas para quem trabalha embarcado.">
 <meta property="og:url" content="https://ownews.com.br/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="OWNews — Informação para quem vive o offshore">
-<meta name="twitter:description" content="Notícias do setor offshore brasileiro, condições de aeroportos, mercado, Radar Offshore, carreiras e ferramentas para quem trabalha embarcado.">
+<meta name="twitter:description" content="Notícias do setor offshore brasileiro, condições de aeroportos, Radar Offshore, carreiras e ferramentas para quem trabalha embarcado.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 /* ---------------------------------------------------------------
@@ -1493,9 +1492,9 @@ header{
 .ops{margin-block:10px}
 .ma{margin-block:10px}
 .masthead{gap:16px}
-.mo-section .mo-strip{gap:8px;padding-bottom:8px}
-.mo-section .mo-card{padding:10px 12px;min-width:150px}
-.mo-section .mo-preco{font-size:18px}
+
+
+
 
 .ow-institucional{margin-top:32px}
 .vaga-card-home-badges{gap:5px}
@@ -1503,10 +1502,10 @@ header{
 @media(max-width:759px){
   .container{width:min(100% - 24px,1180px)}
   .ed-section{margin-top:36px}
-  .mo-section .mo-strip{display:flex;flex-wrap:nowrap;overflow-x:auto}
-  .mo-section .mo-card{min-width:180px;flex:0 0 180px;max-width:none;padding:12px 13px}
-  .mo-section .mo-nome{font-size:12px}
-  .mo-section .mo-preco{font-size:19px}
+  
+  
+  
+  
   
   
   .vagas-home-grid{gap:10px}
@@ -1682,53 +1681,49 @@ header{
    identidade (status de aeroporto, "ao vivo" etc. já usam --green/--red
    com outro significado, mas nunca na mesma tela que este componente). */
 .ma{margin-top:14px}
-.ma-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;padding-inline:2px}
-.ma-head strong{font-family:var(--ui);font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;font-weight:700}
-.ma-atualizado{font-family:var(--ui);font-size:10.5px;color:var(--muted-dim)}
-.ma-strip{display:flex;gap:0;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line-soft);border-radius:8px;background:var(--navy-900)}
-.ma-strip::-webkit-scrollbar{display:none}
-.ma-item{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:10px 16px;border-right:1px solid var(--line-hair)}
-.ma-item:last-child{border-right:0}
+
+
+
+
+
+
+
 /* Mesma correção de especificidade do #opsStrip .airport acima — sem o
    prefixo de ID, ".container, .container *, .hub-main *{min-width:0}"
    (mesma especificidade de classe, mais abaixo no arquivo) colapsava o
    item pra ~33px. */
-#maStrip .ma-item{min-width:118px}
-.ma-nome{font-family:var(--ui);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
-.ma-preco{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--white);font-variant-numeric:tabular-nums}
-.ma-indisponivel{padding:14px 16px;font-family:var(--ui);font-size:12px;color:var(--muted-dim)}
+
+
+
+
 .var-alta{color:var(--green);font-family:var(--ui);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .var-queda{color:var(--red);font-family:var(--ui);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .var-neutro{color:var(--muted-dim);font-family:var(--ui);font-size:11.5px;font-weight:600}
 
-.mo-section{}
+
 /* Mobile (item Fase 4/9 da missão): faixa de 1 linha, nunca sidebar nem
    grade de cards — a grade completa (.mo-strip) só aparece a partir de
    760px, mesmo breakpoint já usado em todo o resto do site. */
-.mo-ticker-mobile{
-  display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;
-  font-family:var(--ui);font-size:12.5px;font-weight:700;padding:10px 2px;
-  border:1px solid var(--line-soft);border-radius:8px;background:var(--navy-900);
-}
-.mo-ticker-mobile::-webkit-scrollbar{display:none}
-.mo-ticker-mobile .mo-ticker-sep{color:var(--muted-dim);margin:0 8px;font-weight:400}
-.mo-strip{display:none;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-.mo-strip::-webkit-scrollbar{display:none}
-.mo-card{flex:0 0 auto;background:var(--navy-900);border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px}
-#moStrip .mo-card{min-width:150px}
-.mo-card-top{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
-.mo-nome{font-family:var(--ui);font-size:12.5px;font-weight:700;color:var(--white)}
-.mo-ticker{font-family:var(--mono);font-size:10.5px;color:var(--cyan-dim)}
-.mo-ticker.mo-privada{color:var(--muted-dim);font-family:var(--ui);letter-spacing:.04em}
-.mo-preco-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px}
-.mo-preco{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--white);font-variant-numeric:tabular-nums}
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Card estreito (7 por linha no desktop): "R$" não se separa do valor; a variação desce inteira. */
-.mo-preco,.mo-preco-row>span{white-space:nowrap}
-.mo-sem-cotacao{font-family:var(--ui);font-size:11px;color:var(--muted-dim);font-style:italic}
-.mo-cotacao-meta{display:block;margin-top:6px;font:10px var(--ui);color:var(--muted-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+
 .mo-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
 .mo-ver-todos{display:inline-block;font-family:var(--ui);font-size:12.5px;font-weight:700;color:var(--cyan)}
-.mo-indisponivel{font-family:var(--ui);font-size:12px;color:var(--muted-dim)}
+
 
 /* ---------- Minha Escala — card de destaque na Home (Etapa 19, evoluído
    na Etapa 20 com barra de progresso + alerta contextual) ----------
@@ -1742,11 +1737,7 @@ header{
   text-decoration:none;transition:border-color .15s;
 }
 
-@media(min-width:760px){
-  .mo-ticker-mobile{display:none}
-  .mo-strip{display:flex;flex-wrap:nowrap;overflow-x:auto}
-  #moStrip .mo-card{min-width:160px;flex:1 1 160px;max-width:200px}
-}
+
 
 .ops-detail{
   margin-top:8px;padding:14px 16px;border-radius:8px;
@@ -2671,7 +2662,7 @@ h1,h2,h3,p,.ed-sub,.hub-lead,.breadcrumb,.campo-valor,.hub-continue a{overflow-w
 }
 ${CSS_TEMA_CLARO}
 /* Legibilidade no mobile (03/11/2026): texto de leitura ≥ 12px; rótulos em caixa alta continuam menores. */
-.ops-mini-linha,.access-sub,.chc-sub,.cidade,.clima-mini{font-size:12px}.access-cta{font-size:11.5px}.chc-status-lbl{font-size:10.5px}.nav-subtitle{font-size:11px}.mo-cotacao-meta{font-size:11px}
+.ops-mini-linha,.access-sub,.chc-sub,.cidade,.clima-mini{font-size:12px}.access-cta{font-size:11.5px}.chc-status-lbl{font-size:10.5px}.nav-subtitle{font-size:11px}
 </style>
 </head>
 <body>
@@ -2868,7 +2859,6 @@ const INDICE_BUSCA_DESTINOS = [
   { titulo: 'Comece Aqui — Como trabalhar offshore', categoria: 'Comece Aqui', url: '/comece-aqui' },
   { titulo: 'Cadastre seu currículo nas empresas offshore', categoria: 'Carreiras', url: '/carreiras/cadastre-seu-curriculo' },
   { titulo: 'Empresas Offshore', categoria: 'Empresas', url: '/empresas' },
-  { titulo: 'Mercado Offshore', categoria: 'Mercado', url: '/mercado' },
   { titulo: 'Aeroportos Offshore', categoria: 'Aeroportos', url: '/aeroportos' },
   { titulo: 'Vagas Verificadas OWNews', categoria: 'Vagas', url: '/vagas' },
   { titulo: 'Funções a Bordo', categoria: 'Funções', url: '/funcoes' },
@@ -3916,133 +3906,6 @@ async function carregarAeroportosAoVivo(){
   }
 }
 
-/* ---------- Mercado (Home 3.0, 2026-09-18) ----------
-   Mesma arquitetura de aeroportos/OffVoos: coletor → cache (KV) → este
-   fetch, nunca o contrário. "fresco" aqui só quer dizer "dentro da janela
-   de cache do próprio coletor" (~15min) — nunca chamado de "tempo real"
-   (item 12/41 da missão): mercado fechado mostra "Fechado", cotação sem
-   confirmação nunca vira "0" (item 21/82, mesmo princípio já usado em
-   OffVoos: ausência ≠ zero). */
-const MERCADO_URL = 'https://shrill-pond-a915.olivercamaster.workers.dev/mercado';
-const MERCADO_HOME_IDS = ['petrobras','prio','brava-energia','seadrill','transocean','valaris','subsea7','technipfmc','slb','equinor','shell'];
-let MERCADO_DATA = null;
-
-function formatarPreco(preco, moeda){
-  if (typeof preco !== 'number') return '—';
-  const simbolo = moeda === 'BRL' ? 'R$' : moeda === 'EUR' ? '€' : moeda === 'USD' ? 'US$' : (moeda || '');
-  return simbolo + ' ' + preco.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function fechado(item){
-  return item && (item.market_state === 'CLOSED' || item.market_state === 'POST' || item.market_state === 'PRE');
-}
-
-function variacaoHtml(item){
-  if (!item || item.ok !== true || typeof item.variacao_percent !== 'number') {
-    return '<span class="var-neutro">—</span>';
-  }
-  if (fechado(item)) return '<span class="var-neutro">Fechado</span>';
-  const v = item.variacao_percent;
-  const classe = v > 0.005 ? 'var-alta' : v < -0.005 ? 'var-queda' : 'var-neutro';
-  const seta = v > 0.005 ? '▲' : v < -0.005 ? '▼' : '●';
-  return '<span class="' + classe + '">' + seta + ' ' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
-}
-
-function renderMercadoAgora(macro){
-  const strip = document.getElementById('maStrip');
-  if (!strip) return;
-  if (!macro || !macro.length) { strip.innerHTML = '<span class="ma-indisponivel">Mercado agora indisponível no momento.</span>'; return; }
-  strip.innerHTML = macro.map((m) => {
-    if (m.ok !== true) return '';
-    // Câmbio/commodity não anda 15% num dia: é cotação errada da fonte
-    // (26/10/2026: TIO=F veio 161,91 com série em ~90,8). Não exibe.
-    if (typeof m.variacao_percent === 'number' && Math.abs(m.variacao_percent) >= 15) return '';
-    return '<div class="ma-item"><span class="ma-nome">' + escaparHTML(m.nome) + '</span>' +
-      '<span class="ma-preco">' + formatarPreco(m.preco, m.moeda) + '</span>' +
-      variacaoHtml(m) + '</div>';
-  }).join('');
-}
-
-// Etapa 16.1 (2026-09-25): país só por dedução da bolsa real do ativo
-// (nunca nacionalidade jurídica da empresa — regra explícita da missão).
-// Mapa pequeno e estático; bolsa sem entrada aqui simplesmente não mostra
-// país (nunca "desconhecido" inventado).
-const BOLSA_PAIS = {
-  'B3': 'BRASIL', 'NYSE': 'EUA', 'Nasdaq': 'EUA', 'Oslo': 'NORUEGA',
-  'Euronext Amsterdam': 'HOLANDA', 'Bursa Malaysia': 'MALÁSIA', 'Milão': 'ITÁLIA',
-  'Lisboa': 'PORTUGAL', 'Madri': 'ESPANHA', 'ASX': 'AUSTRÁLIA', 'Frankfurt': 'ALEMANHA',
-  'Hong Kong': 'HONG KONG'
-};
-function cardEmpresaMercado(e){
-  const semCotacao = e.sem_cotacao || e.ok !== true;
-  const paisBolsa = e.bolsa ? ((BOLSA_PAIS[e.bolsa] ? BOLSA_PAIS[e.bolsa] + ' · ' : '') + e.bolsa) : '';
-  return '<div class="mo-card">' +
-    '<div class="mo-card-top"><span class="mo-nome">' + escaparHTML(e.nome) + '</span>' +
-    (e.ticker ? '<span class="mo-ticker">' + escaparHTML(e.ticker) + '</span>' : '<span class="mo-ticker mo-privada">PRIVADA</span>') + '</div>' +
-    (semCotacao
-      ? '<div class="mo-sem-cotacao">Sem cotação pública</div>'
-      : '<div class="mo-preco-row"><span class="mo-preco">' + formatarPreco(e.preco, e.moeda) + '</span>' + variacaoHtml(e) + '</div><span class="mo-cotacao-meta">' + (paisBolsa ? escaparHTML(paisBolsa) + ' · ' : '') + escaparHTML(e.fonte || 'Fonte do mercado') + (MERCADO_DATA && MERCADO_DATA.atualizado_em ? ' · ' + escaparHTML(new Date(MERCADO_DATA.atualizado_em).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit', timeZone:'America/Sao_Paulo'})) : '') + '</span>') +
-    '</div>';
-}
-
-// Faixa compacta mobile (item Fase 4 da missão): 1 linha, só ticker+seta+%,
-// nunca sidebar no celular. Só entram empresas com cotação real confirmada
-// — privada/sem cotação não vira ruído numa faixa que é só números.
-function tickerItemMercado(e){
-  if (e.ok !== true || typeof e.variacao_percent !== 'number') return '';
-  const fechadoFlag = fechado(e);
-  const v = e.variacao_percent;
-  const classe = fechadoFlag ? 'var-neutro' : v > 0.005 ? 'var-alta' : v < -0.005 ? 'var-queda' : 'var-neutro';
-  const seta = fechadoFlag ? '' : v > 0.005 ? '▲' : v < -0.005 ? '▼' : '●';
-  const texto = fechadoFlag ? (e.ticker || e.nome) + ' Fechado' : (e.ticker || e.nome) + ' ' + seta + (v > 0 ? '+' : '') + v.toFixed(1) + '%';
-  return '<span class="' + classe + '">' + escaparHTML(texto) + '</span>';
-}
-
-function renderMercadoOffshore(empresas){
-  const strip = document.getElementById('moStrip');
-  const tickerMobile = document.getElementById('moTickerMobile');
-  if (!strip && !tickerMobile) return;
-  if (!empresas || !empresas.length) {
-    if (strip) strip.innerHTML = '<p class="mo-indisponivel">Mercado Offshore indisponível no momento.</p>';
-    if (tickerMobile) tickerMobile.innerHTML = '';
-    return;
-  }
-  const mapa = {};
-  empresas.forEach((e) => { mapa[e.id] = e; });
-  const destaque = MERCADO_HOME_IDS.map((id) => mapa[id]).filter(e => e && e.ok === true && typeof e.preco === 'number').slice(0, 7);
-  if (strip) strip.innerHTML = destaque.map(cardEmpresaMercado).join('');
-  if (tickerMobile) {
-    const itens = destaque.map(tickerItemMercado).filter(Boolean);
-    tickerMobile.innerHTML = itens.length ? itens.join('<span class="mo-ticker-sep">·</span>') : '';
-  }
-}
-
-async function carregarMercadoAoVivo(){
-  try {
-    const resposta = await fetch(MERCADO_URL);
-    if (!resposta.ok) throw new Error('mercado ' + resposta.status);
-    const retorno = await resposta.json();
-    const snapshot = retorno && retorno.snapshot;
-    if (!snapshot) throw new Error('sem snapshot');
-    MERCADO_DATA = snapshot;
-    renderMercadoAgora(snapshot.macro);
-    renderMercadoOffshore(snapshot.empresas);
-    const atEl = document.getElementById('maAtualizado');
-    if (atEl && snapshot.atualizado_em) {
-      const idadeMin = (Date.now() - new Date(snapshot.atualizado_em).getTime()) / 60000;
-      if (idadeMin <= 20) {
-        atEl.textContent = 'Atualizado ' + new Date(snapshot.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-      } else {
-        atEl.textContent = '';
-      }
-    }
-  } catch (erro) {
-    const strip = document.getElementById('maStrip');
-    if (strip && !strip.innerHTML) strip.innerHTML = '<span class="ma-indisponivel">Mercado agora indisponível no momento.</span>';
-    console.warn('OWNews: mercado indisponível no momento.', erro);
-  }
-}
-
 // Etapa 7 (2026-09-24) — Mais Lidas. Dado real (Durable Object PAGEVIEWS,
 // gravando desde 2026-09-17); refresh pouco frequente porque ranking de
 // leitura muda devagar, não precisa da mesma cadência de notícias/mercado.
@@ -4076,10 +3939,8 @@ async function carregarMaisLidas(){
 
 carregarNoticiasAoVivo();
 carregarAeroportosAoVivo();
-// Simplificação (19/12/2026): Mercado e Mais Lidas saíram da Home; só busca se o bloco existir.
-const HOME_TEM_MERCADO = !!(document.getElementById('maStrip') || document.getElementById('moStrip'));
+// Simplificação (19/12/2026): Mais Lidas saiu da Home; só busca se o bloco existir. (24/12/2026: o Mercado saiu do site.)
 const HOME_TEM_MAIS_LIDAS = !!document.getElementById('maisLidas');
-if (HOME_TEM_MERCADO) carregarMercadoAoVivo();
 if (HOME_TEM_MAIS_LIDAS) carregarMaisLidas();
 
 const DEZ_MINUTOS = 10 * 60 * 1000;
@@ -4089,7 +3950,6 @@ const DEZ_MINUTOS = 10 * 60 * 1000;
 // aparecer pra quem já está com a aba aberta.
 setInterval(carregarNoticiasAoVivo, 3 * 60 * 1000);
 setInterval(carregarAeroportosAoVivo, DEZ_MINUTOS);
-if (HOME_TEM_MERCADO) setInterval(carregarMercadoAoVivo, 5 * 60 * 1000);
 if (HOME_TEM_MAIS_LIDAS) setInterval(carregarMaisLidas, DEZ_MINUTOS);
 
 /* Modo Embarcado (Fase A) — alternar re-renderiza tudo com o pool de
@@ -4283,7 +4143,7 @@ if (HOME_TEM_MAIS_LIDAS) setInterval(carregarMaisLidas, DEZ_MINUTOS);
   window.addEventListener('offline', atualizarBanner);
   atualizarBanner();
 
-  // Exposto pra carregarNoticiasAoVivo/carregarAeroportosAoVivo/carregarMercadoAoVivo
+  // Exposto pra carregarNoticiasAoVivo/carregarAeroportosAoVivo
   // marcarem sucesso real (ver chamadas dentro de cada uma delas).
   window.__ownewsMarcarAtualizado = marcarAtualizado;
 })();
@@ -6519,15 +6379,164 @@ function blocoVagasHome(lista) {
     '<a class="mo-ver-todos" href="/vagas">Ver todas as vagas →</a></section>';
 }
 
+/* ==== OW MARKET PULSE (24/12/2026, Consolidação 2027) ====
+   Painel compacto no topo da Home: Brent, WTI, gás natural e dólar. Dados do MercadoPoller do
+   collector (Yahoo Finance, API pública de gráfico; cada indicador é renovado a cada ~20 min e a
+   cotação já chega com atraso da fonte: nunca "tempo real"). Lido no SSR da Home, que tem cache de
+   borda de 5 min: nenhuma requisição por visitante, nenhum JS, nenhum salto de layout.
+   Sem histórico no snapshot hoje: sem micrográfico. Ele só aparece se o item trouxer `serie` real.
+   DEPENDÊNCIA PROTEGIDA: o poller do Mercado no collector fica, mesmo quando o Offshore Agora sair. */
+const PULSE_INDICADORES = [
+  ['brent', 'Brent', 'barril', 'US$', 2], ['wti', 'WTI', 'barril', 'US$', 2],
+  ['gas_natural', 'Gás natural', 'MMBtu', 'US$', 3], ['usd_brl', 'Dólar', 'câmbio', 'R$', 4]
+];
+const PULSE_VALIDADE_MS = 5 * 86400000; // cotação mais velha que isso não é exibida (feriado longo cabe)
+const PULSE_ANTIGO_MS = 3 * 3600000;    // acima disso o rodapé diz "última cotação disponível"
+async function obterSnapshotMercadoServidor() {
+  try {
+    const r = await fetch(COLETOR_BASE_URL + '/mercado', { signal: AbortSignal.timeout(1500) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.snapshot && Array.isArray(j.snapshot.macro) ? j.snapshot : null;
+  } catch (e) { return null; }
+}
+function horaPulse(d, agora) {
+  const tz = { timeZone: 'America/Sao_Paulo' };
+  const hm = d.toLocaleTimeString('pt-BR', Object.assign({ hour: '2-digit', minute: '2-digit' }, tz));
+  if (d.toLocaleDateString('pt-BR', tz) === agora.toLocaleDateString('pt-BR', tz)) return hm;
+  return d.toLocaleDateString('pt-BR', Object.assign({ day: '2-digit', month: '2-digit' }, tz)) + ' ' + hm;
+}
+function sparklinePulse(serie) {
+  const v = Array.isArray(serie) ? serie.filter((x) => typeof x === 'number' && isFinite(x)) : [];
+  if (v.length < 6) return '';
+  const min = Math.min(...v), max = Math.max(...v), amp = (max - min) || 1;
+  const pts = v.map((x, i) => (i * 60 / (v.length - 1)).toFixed(1) + ',' + (16 - (x - min) / amp * 14).toFixed(1)).join(' ');
+  return '<svg class="owp-s" viewBox="0 0 60 18" aria-hidden="true"><polyline points="' + pts + '"/></svg>';
+}
+function blocoMarketPulse(snap, agora) {
+  const icone = '<svg viewBox="0 0 20 12" aria-hidden="true"><polyline points="0,7 5,7 7.5,2 11,11 13.5,5 15,7 20,7"/></svg>';
+  const cab = '<div class="owp-h"><span class="owp-t">' + icone + 'OW Market Pulse</span></div>';
+  const mapa = {};
+  ((snap && snap.macro) || []).forEach((m) => { if (m && m.id) mapa[m.id] = m; });
+  const fmt = (n, c) => n.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+  const horas = [];
+  const tiles = PULSE_INDICADORES.map(([id, nome, unidade, moeda, casas]) => {
+    const m = mapa[id];
+    const quando = m && m.source_timestamp ? new Date(m.source_timestamp) : null;
+    const valido = m && m.ok === true && typeof m.preco === 'number' && isFinite(m.preco) && quando && !isNaN(quando) && (agora - quando) < PULSE_VALIDADE_MS;
+    if (!valido) return '<div class="owp-i owp-na" role="group" aria-label="' + nome + ': indisponível"><span class="owp-n">' + nome + '<span class="owp-u">' + unidade + '</span></span><span class="owp-v"><span class="owp-p">—</span><span class="owp-d">indisponível</span></span></div>';
+    horas.push(quando);
+    const pct = typeof m.variacao_percent === 'number' && isFinite(m.variacao_percent) && Math.abs(m.variacao_percent) < 15 ? m.variacao_percent : null;
+    const dir = pct === null ? '' : pct >= 0.005 ? 'owp-up' : pct <= -0.005 ? 'owp-dn' : 'owp-eq';
+    const seta = dir === 'owp-up' ? '▲ +' : dir === 'owp-dn' ? '▼ −' : '';
+    const varTxt = pct === null ? '' : seta + fmt(Math.abs(pct), 2) + '%';
+    const varFala = pct === null ? '' : (dir === 'owp-up' ? ', alta de ' : dir === 'owp-dn' ? ', queda de ' : ', estável, ') + fmt(Math.abs(pct), 2) + '%';
+    return '<div class="owp-i ' + dir + '" role="group" aria-label="' + nome + ': ' + moeda + ' ' + fmt(m.preco, casas) + varFala + '">' +
+      '<span class="owp-n">' + nome + '<span class="owp-u">' + unidade + '</span></span>' +
+      '<span class="owp-v"><span class="owp-p"><small>' + moeda + '</small>' + fmt(m.preco, casas) + '</span><span class="owp-d">' + varTxt + '</span></span>' +
+      sparklinePulse(m.serie) + '</div>';
+  }).join('');
+  if (!horas.length) return '<section class="owp owp-off" aria-label="OW Market Pulse">' + cab + '<p class="owp-f">Indicadores indisponíveis no momento.</p></section>';
+  const maisAntiga = new Date(Math.min(...horas.map(Number)));
+  // Horário de Brasília. Fonte e atraso sempre visíveis: nunca "tempo real".
+  const rodape = (agora - maisAntiga > PULSE_ANTIGO_MS ? 'Última cotação: ' : 'Cotação de ') + horaPulse(maisAntiga, agora) + ' · com atraso · fonte: Yahoo Finance';
+  return '<section class="owp" aria-label="OW Market Pulse: indicadores do setor">' + cab + '<div class="owp-g">' + tiles + '</div><p class="owp-f">' + rodape + '</p></section>';
+}
+const CSS_MARKET_PULSE = '<style>' +
+  '.owp{margin:12px 0 14px;padding:9px 10px 7px;border:1px solid #203F50;border-radius:14px;background:#07131F linear-gradient(180deg,rgba(70,217,231,.07),rgba(70,217,231,0) 46%);box-shadow:inset 0 1px 0 rgba(70,217,231,.10),0 10px 28px -22px rgba(70,217,231,.45);font-family:var(--ui);color:#E6F6FF}' +
+  '.owp-h{display:flex;align-items:center;margin:0 2px 7px}' +
+  '.owp-t{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#46D9E7}' +
+  '.owp-t svg{width:18px;height:11px;fill:none;stroke:#46D9E7;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(70,217,231,.45))}' +
+  '.owp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}' +
+  '.owp-i{position:relative;min-width:0;padding:7px 10px 6px;border:1px solid #203F50;border-radius:10px;background:#0C202E}' +
+  '.owp-i::before{content:"";position:absolute;left:10px;right:10px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(70,217,231,.55),transparent)}' +
+  '.owp-n{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#91AEBE;white-space:nowrap}' +
+  '.owp-u{font-size:9.5px;font-weight:500;letter-spacing:.01em;text-transform:none;opacity:.85;overflow:hidden;text-overflow:ellipsis}' +
+  '.owp-v{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:3px}' +
+  '.owp-p{font-family:var(--mono);font-size:17px;font-weight:600;line-height:1.1;color:#E6F6FF;font-variant-numeric:tabular-nums;white-space:nowrap}' +
+  '.owp-p small{margin-right:3px;font-size:10px;font-weight:500;color:#91AEBE}' +
+  '.owp-d{font-family:var(--mono);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:#91AEBE}' +
+  '.owp-up .owp-d{color:#36E3AE}.owp-dn .owp-d{color:#FF7887}.owp-na .owp-d{font-family:var(--ui);font-weight:500;font-size:10px}' +
+  '.owp-s{display:block;width:100%;height:16px;margin-top:3px;fill:none;stroke:#46D9E7;stroke-width:1.2;opacity:.8}.owp-up .owp-s{stroke:#36E3AE}.owp-dn .owp-s{stroke:#FF7887}' +
+  '.owp-f{margin:6px 2px 0;font-size:9.5px;line-height:1.35;color:#91AEBE;letter-spacing:.01em}' +
+  '.owp-off .owp-h{margin-bottom:2px}' +
+  '@media(min-width:760px){.owp{padding:11px 14px 9px}.owp-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.owp-i{padding:9px 12px 8px}.owp-p{font-size:20px}.owp-n{font-size:11px}}' +
+  '</style>';
+
+/* ==== GIRO 24H DA HOME (25/12/2026, Consolidação 2027) — FUNCIONALIDADE PROTEGIDA ====
+   Faixa logo abaixo do cabeçalho, antes do OW Market Pulse. Mesma regra do Offshore Agora
+   (selecionarGiroOA: até 24 h; com menos de 3, completa com 24–48 h e diz "48 h"; acima de 48 h nunca),
+   montada no SSR da Home com a MESMA lista de notícias que a Home já busca (cache de borda de 5 min):
+   nenhuma consulta nova, nenhuma por visitante. Só matérias OWNews que passaram no controle de
+   revisão editorial (sem duplicata confirmada nem NOINDEX_EDITORIAL), sem título repetido; as que passaram
+   no controle de qualidade (_noIndice) abrem o giro. Títulos em inglês já saem na lista da Home. Cada manchete
+   mostra a hora real (Brasília). Não depende do Offshore Agora: continua quando ele sair. */
+const GIRO_HOME_MAX = 8;
+function chaveTituloGiro(t) {
+  return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 70);
+}
+function blocoGiroHome(noticias, agora) {
+  const ms = agora.getTime();
+  const vistos = new Set();
+  const lista = (noticias || []).filter((n) => n && n.id && n.title && n.buddy_source === 'ownews' && !DUPLICATAS_CONFIRMADAS[n.id] && !NOINDEX_EDITORIAL[n.id])
+    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
+    .filter((n) => { const k = chaveTituloGiro(n.title); if (!k || vistos.has(k)) return false; vistos.add(k); return true; });
+  const g = selecionarGiroOA(lista, ms, {});
+  // Relevância: as que passaram no controle de qualidade (ligação com o Brasil, no escopo) abrem o giro;
+  // dentro de cada grupo, a mais nova primeiro (sort estável).
+  const itens = g.itens.slice(0, GIRO_HOME_MAX).sort((a, b) => (b._noIndice ? 1 : 0) - (a._noIndice ? 1 : 0));
+  if (!itens.length) return '';
+  const lis = itens.map((n, i) => '<li class="g24-i"' + (i ? ' hidden' : '') + '><a href="/noticia?id=' + encodeURIComponent(n.id) + '">' +
+    '<time datetime="' + escaparHTML(new Date(Date.parse(n.published_at)).toISOString()) + '">' + escaparHTML(quandoBrtOA(n.published_at, ms)) + '</time>' +
+    '<span>' + escaparHTML(n.title) + '</span></a></li>').join('');
+  const nav = itens.length > 1 ? '<span class="g24-nav"><button type="button" class="g24-b" data-g24="-1" aria-label="Manchete anterior">‹</button>' +
+    '<span class="g24-c" aria-hidden="true">1/' + itens.length + '</span><button type="button" class="g24-b" data-g24="1" aria-label="Próxima manchete">›</button></span>' : '';
+  return '<section class="g24" id="giro24" aria-label="Giro ' + g.janela + 'h: manchetes do offshore" aria-roledescription="carrossel">' +
+    '<a class="g24-t" href="/noticias">GIRO ' + g.janela + 'H</a><ul class="g24-l">' + lis + '</ul>' + nav + '</section>';
+}
+// Alterna a cada 6 s com fade curto; pausa com o mouse, o foco, o toque ou a aba oculta; com
+// "movimento reduzido" não alterna sozinho (só pelos botões). Sem JS: fica a primeira manchete.
+const JS_GIRO_HOME = '<script>(function(){var r=document.getElementById("giro24");if(!r)return;var it=r.querySelectorAll(".g24-i");if(it.length<2)return;' +
+  'var c=r.querySelector(".g24-c"),i=0,p=0,t=null,red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;' +
+  'function ir(k){it[i].hidden=true;i=(k+it.length)%it.length;it[i].hidden=false;if(c)c.textContent=(i+1)+"/"+it.length;}' +
+  'function liga(){if(red||t)return;t=setInterval(function(){if(!p&&!document.hidden)ir(i+1);},6000);}' +
+  'r.addEventListener("click",function(e){var b=e.target.closest("[data-g24]");if(!b)return;ir(i+Number(b.getAttribute("data-g24")));p=1;});' +
+  '["mouseenter","focusin","touchstart"].forEach(function(n){r.addEventListener(n,function(){p=1;},{passive:true});});' +
+  '["mouseleave","focusout"].forEach(function(n){r.addEventListener(n,function(){p=0;});});liga();})();</script>';
+const CSS_GIRO_HOME = '<style>' +
+  '.g24{display:flex;align-items:center;gap:10px;min-width:0;margin:10px 0 0;padding:0 6px 0 0;height:40px;border:1px solid #1d3c63;border-radius:10px;background:#0a1a2f linear-gradient(90deg,rgba(22,139,255,.16),rgba(22,139,255,0) 40%);overflow:hidden}' +
+  '.g24-t{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 10px;background:#168bff;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-decoration:none;white-space:nowrap}' +
+  '.g24-l{flex:1;min-width:0;margin:0;padding:0;list-style:none}' +
+  '.g24-i a{display:flex;align-items:baseline;gap:8px;min-width:0;color:#e9f2fb;text-decoration:none;font-size:13.5px;line-height:1.3}' +
+  '.g24-i a:hover span,.g24-i a:focus-visible span{text-decoration:underline}' +
+  '.g24-i span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.g24-i time{flex:none;font-family:var(--mono);font-size:11px;color:#7fb9ff;font-variant-numeric:tabular-nums}' +
+  '.g24-i:not([hidden]){animation:g24f .35s ease-out}@keyframes g24f{from{opacity:0}to{opacity:1}}' +
+  '.g24-nav{flex:none;display:flex;align-items:center;gap:2px}' +
+  '.g24-b{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:#9cc7f5;font-size:19px;line-height:1;cursor:pointer}' +
+  '.g24-b:hover,.g24-b:focus-visible{background:rgba(22,139,255,.18);color:#fff}' +
+  '.g24-c{min-width:26px;text-align:center;font-family:var(--mono);font-size:10px;color:#7d90a6;font-variant-numeric:tabular-nums}' +
+  '@media(max-width:520px){.g24{height:56px}.g24-i a{display:block;font-size:13px}.g24-i span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}.g24-i time{display:block;font-size:10px;margin-bottom:1px}.g24-c{display:none}}' +
+  '@media(prefers-reduced-motion:reduce){.g24-i:not([hidden]){animation:none}}' +
+  '</style>';
+
 async function renderHomeServidor() {
   // Simplificação (19/12/2026): Agenda e placares de futebol saíram da Home (continuam em /agenda e /jogos).
   const vagasHome = blocoVagasHome(vagasAbertasEspecificas());
+  const pulse = obterSnapshotMercadoServidor(); // as duas leituras correm em paralelo
+  const noticiasP = obterNoticiasHomeServidor().then((n) => ({ n }), (erro) => ({ erro }));
   let estatica = homeEstatica();
   if (vagasHome) estatica = estatica.replace('<section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>', vagasHome);
-  const base = estatica;
+  // Topo da Home: cabeçalho → Giro 24h → OW Market Pulse → Minha Escala. "%GIRO24%" vira o Giro
+  // (ou nada, se não houver manchete válida ou as notícias falharem).
+  estatica = estatica.replace('<main class="container" id="conteudo">', '<main class="container" id="conteudo">%GIRO24%' + CSS_MARKET_PULSE + blocoMarketPulse(await pulse, new Date()));
+  const r = await noticiasP;
+  let giro = '';
+  try { giro = r.n ? blocoGiroHome(r.n, new Date()) : ''; } catch (e) { console.error('[home-giro] falhou:', e && e.message); }
+  const base = estatica.replace('%GIRO24%', () => giro ? CSS_GIRO_HOME + giro + JS_GIRO_HOME : '');
   try {
-    const noticias = await obterNoticiasHomeServidor();
-    return injetarNoticiasHome(base, noticias, new Date());
+    if (r.erro) throw r.erro;
+    return injetarNoticiasHome(base, r.n, new Date());
   } catch (erro) {
     console.error('[home-ssr] falhou, servindo Home estática:', erro && erro.message);
     return base;
@@ -7378,8 +7387,8 @@ const SONDA_SLUGS_SET = new Set([
    Notícias vêm do Supabase ao vivo (mesma leitura pública já usada em
    todo o site); páginas de função/salário vêm do cadastro real
    (FUNCOES_OFFSHORE). Sem endpoint técnico, sem rota de teste. */
-// QF1: /offshore-agora, /mercado, /quiz-offshore e /central-offshore fora do sitemap (painel ao vivo, quiz,
-// índice de links: sem texto próprio). Continuam no ar e no menu.
+// QF1: /offshore-agora e /central-offshore fora do sitemap (painel ao vivo, índice de links: sem texto próprio).
+// /mercado e /quiz-offshore saíram do site em 24/12/2026 (410).
 const ROTAS_ESTATICAS_SITEMAP = [
   "/", "/noticias", "/aeroportos", "/comece-aqui", "/empresas",
   "/funcoes", "/guias", "/minha-escala", "/radar",
@@ -8551,7 +8560,10 @@ const PAGINAS_RETIRADAS = {
   '/glossario': ['Glossário Offshore', [['/explica', 'OWNews Explica'], ['/funcoes', 'Funções a Bordo'], ['/certificados-offshore', 'Certificados Offshore']]],
   '/meus-certificados': ['Meus Certificados', [['/certificados-offshore', 'Certificados Offshore'], ['/minha-escala', 'Minha Escala']]],
   '/checklist-embarque': ['Checklist de Embarque', [['/guias/checklist-documentos', 'Checklist de documentos'], ['/minha-escala', 'Minha Escala']]],
-  '/conversor': ['Conversor Offshore', [['/minha-escala', 'Minha Escala'], ['/explica', 'OWNews Explica']]]
+  '/conversor': ['Conversor Offshore', [['/minha-escala', 'Minha Escala'], ['/explica', 'OWNews Explica']]],
+  // 24/12/2026 (Consolidação 2027, PR 1): Quiz e Mercado retirados; sem conteúdo equivalente.
+  '/quiz-offshore': ['Quiz Offshore', [['/explica', 'OWNews Explica'], ['/guias', 'Guias OWNews']]],
+  '/mercado': ['Mercado Offshore', [['/noticias', 'Notícias'], ['/empresas', 'Empresas do setor']]]
 };
 function pagina410([nome, links]) {
   const conteudo = breadcrumb([{ nome: "Home", href: "/" }, { nome: nome }]) +
@@ -9773,80 +9785,6 @@ const DATASET_AEROPORTOS_OFFSHORE = [
   { codigo:'SBOI', nome:'Oiapoque', cidade:'Oiapoque', uf:'AP', tipo:'Aeroporto', relevancia:'Apoio direto à exploração da Foz do Amazonas/Margem Equatorial.', fonteRelevancia:'OffVoos (painel dedicado) + descoberta de petróleo no Amapá já noticiada pelo OWNews', slugOffVoos:'oiapoque' },
   { codigo:'SBMQ', nome:'Macapá', cidade:'Macapá', uf:'AP', tipo:'Aeroporto', relevancia:'Hub logístico regional para a frente exploratória da Foz do Amazonas.', fonteRelevancia:'OffVoos (painel dedicado) + contexto da Margem Equatorial', slugOffVoos:'macapa' }
 ];
-
-/* ---------- /mercado ----------
-   MERCADO OFFSHORE (item 10 da missão) — commodities, moedas e o universo
-   completo de empresas monitoradas (públicas com cotação real + privadas
-   sem cotação, nunca inventada). Dados vêm ao vivo do mesmo endpoint
-   /mercado do coletor (arquitetura idêntica a /aeroportos): fonte →
-   coletor (Durable Object Alarm, ~5-10min) → cache (KV) → esta página.
-   Renderização client-side pra sempre refletir o cache mais recente sem
-   precisar de novo deploy a cada atualização de preço. */
-/* AdSense 3.0 (2026-10-17): painel por categoria real em vez de uma
-   coluna estreita por país. Indicadores em Energia/Moedas/Metais; empresas
-   pelos setores do próprio snapshot do coletor (campo `categoria`). O
-   contexto de cada grupo é renderizado no servidor (só afirmações gerais e
-   sustentáveis, sem recomendação); cotações continuam client-side. */
-const MERCADO_GRUPOS_MACRO = [
-  { id: 'energia', t: 'Energia', ids: ['brent', 'wti', 'gas_natural'], d: 'O Brent é a principal referência de preço para o petróleo produzido no Brasil e entra no cálculo do preço de referência usado pela ANP para royalties e participação especial. Preço sustentado tende a favorecer decisões de investimento em novos projetos; queda prolongada costuma adiar campanhas de perfuração.' },
-  { id: 'moedas', t: 'Moedas', ids: ['usd_brl', 'eur_brl'], d: 'Afretamento de sondas e embarcações, equipamentos importados e boa parte dos contratos do setor são cotados em dólar. A variação do câmbio afeta custos das operadoras no Brasil e a receita em reais de quem exporta petróleo.' },
-  { id: 'metais', t: 'Metais', ids: ['ouro', 'prata', 'minerio_ferro'], d: 'Referências globais de commodities acompanhadas como contexto macroeconômico. O minério de ferro é relevante para o aço usado em cascos, estruturas e dutos.' }
-];
-const MERCADO_SETORES = [
-  ['operadoras', 'Operadoras e petroleiras', 'Empresas que detêm concessões e partilhas e respondem pela produção. Os planos de investimento delas definem a demanda por sondas, FPSOs, embarcações e mão de obra.'],
-  ['perfuracao', 'Perfuração', 'Donas de sondas e navios-sonda. A taxa diária e a ocupação da frota acompanham as campanhas de perfuração das operadoras.'],
-  ['producao_fpso', 'Produção e FPSO', 'Construção, afretamento e operação de unidades de produção (FPSO), base dos grandes campos do pré-sal.'],
-  ['subsea_rov', 'Subsea e ROV', 'Equipamentos submarinos, instalação de linhas e serviços com ROV — etapa que liga o poço à unidade de produção.'],
-  ['apoio_maritimo', 'Apoio marítimo', 'Embarcações de apoio (PSV, AHTS, RSV, PLSV) que abastecem unidades, ancoram, instalam e fazem a logística no mar.'],
-  ['servicos_poco', 'Serviços de poço', 'Perfilagem, cimentação, completação, estimulação e tecnologia de reservatório contratadas pelas operadoras.'],
-  ['engenharia_epc', 'Engenharia e EPC', 'Projeto, construção e integração de unidades e grandes pacotes de equipamentos.']
-];
-function renderMercadoOffshore(){
-  const conteudo =
-    breadcrumb([{ nome: "Home", href: "/" }, { nome: "Mercado Offshore" }]) +
-    '<div class="hub-hero">' +
-    '<span class="eyebrow">Mercado Offshore</span>' +
-    '<h1>Mercado Offshore</h1>' +
-    '<p class="hub-lead">Petróleo, câmbio e as ações das empresas que movem o offshore, organizadas por setor. Cotações de referência com atraso, nunca em tempo real, e nenhuma recomendação de investimento.</p>' +
-    '<p class="mk-atualizado" id="mpAtualizado"></p>' +
-    '</div>' +
-    '<nav class="mk-ancoras" aria-label="Seções do Mercado"><a href="#indicadores">Indicadores</a>' + MERCADO_SETORES.map((x) => '<a href="#setor-' + x[0] + '">' + x[1] + '</a>').join('') + '</nav>' +
-    '<section id="indicadores" class="mk-macro">' + MERCADO_GRUPOS_MACRO.map((g) =>
-      '<div class="mk-grupo"><h2>' + g.t + '</h2><div class="mk-ind" id="mk-' + g.id + '" data-ids="' + g.ids.join(',') + '"><p class="agora-carregando">Carregando…</p></div><p class="mk-ctx">' + g.d + '</p></div>').join('') + '</section>' +
-    MERCADO_SETORES.map((x) => '<section class="mk-setor" id="setor-' + x[0] + '"><div class="mk-setor-head"><h2>' + x[1] + '</h2><p>' + x[2] + '</p></div><div class="mk-cards" data-setor="' + x[0] + '"></div></section>').join('') +
-    '<p class="mo-indisponivel" style="margin-top:16px">Fonte das cotações: Yahoo Finance (referência com atraso). Câmbio: referência diária. Empresas sem ticker são de capital fechado, subsidiárias ou estatais e aparecem sem preço — nunca estimamos valor. Variação exibida é a do último pregão disponível; “Fechado” indica bolsa sem negociação no momento.</p>' +
-    '<div class="hub-continue">' +
-    '<span class="hub-continue-label">Continue no OWNews</span>' +
-    '<a href="/offshore-agora">Offshore Agora →</a>' +
-    '<a href="/explica/oferta-permanente">Como funciona a Oferta Permanente →</a>' +
-    '<a href="/empresas">Empresas Offshore →</a>' +
-    '</div>' +
-    '<script>' +
-    '(function(){' +
-    'function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}' +
-    'function fmtPreco(p,m){if(typeof p!=="number")return "—";var s=m==="BRL"?"R$":m==="EUR"?"€":m==="USD"?"US$":(m||"");return s+" "+p.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}' +
-    'function fechado(it){return it&&(it.market_state==="CLOSED"||it.market_state==="POST"||it.market_state==="PRE");}' +
-    'function varHtml(it){if(!it||it.ok!==true||typeof it.variacao_percent!=="number")return "<span class=var-neutro>—</span>";if(fechado(it))return "<span class=var-neutro>Fechado</span>";var v=it.variacao_percent;var c=v>0.005?"var-alta":v<-0.005?"var-queda":"var-neutro";var s=v>0.005?"▲":v<-0.005?"▼":"●";return "<span class="+c+">"+s+" "+(v>0?"+":"")+v.toFixed(2)+"%</span>";}' +
-    'function card(e){var sem=e.sem_cotacao||e.ok!==true;var tag=e.ticker?esc(e.ticker)+(e.bolsa?" · "+esc(e.bolsa):""):(e.ownership==="SUBSIDIARY"?"Subsidiária":e.ownership==="JV"?"Joint venture":"Capital fechado");return "<div class=mk-card><div class=mk-card-top><span class=mk-nome>"+esc(e.nome)+"</span><span class=mk-tag>"+tag+"</span></div>"+(sem?"<div class=mk-sem>Sem cotação pública</div>":"<div class=mk-preco-row><span class=mk-preco>"+fmtPreco(e.preco,e.moeda)+"</span>"+varHtml(e)+"</div>")+"</div>";}' +
-    'function aplicar(snap){' +
-    'var at=document.getElementById("mpAtualizado");if(at&&snap.atualizado_em){at.textContent="Cotações coletadas às "+new Date(snap.atualizado_em).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"})+" (horário de Brasília)";}' +
-    'var mm={};(snap.macro||[]).forEach(function(m){mm[m.id]=m;});' +
-    'Array.prototype.slice.call(document.querySelectorAll(".mk-ind")).forEach(function(el){var itens=el.getAttribute("data-ids").split(",").map(function(id){return mm[id];}).filter(function(m){return m&&m.ok===true;});el.innerHTML=itens.length?itens.map(function(m){return "<div class=mk-ind-item><span class=mk-nome>"+esc(m.nome)+"</span><span class=mk-preco>"+fmtPreco(m.preco,m.moeda)+"</span>"+varHtml(m)+"</div>";}).join(""):"<p class=agora-carregando>Sem cotação válida agora.</p>";});' +
-    'var ps={};(snap.empresas||[]).forEach(function(e){(ps[e.categoria]=ps[e.categoria]||[]).push(e);});' +
-    'Array.prototype.slice.call(document.querySelectorAll(".mk-cards")).forEach(function(el){var l=(ps[el.getAttribute("data-setor")]||[]).slice().sort(function(a,b){return (a.ok===true?0:1)-(b.ok===true?0:1);});el.innerHTML=l.map(card).join("");if(!l.length)el.parentNode.hidden=true;});' +
-    '}' +
-    'fetch("https://shrill-pond-a915.olivercamaster.workers.dev/mercado").then(function(r){if(!r.ok)throw new Error("mercado "+r.status);return r.json();}).then(function(d){if(d&&d.snapshot)aplicar(d.snapshot);else throw new Error("sem snapshot");}).catch(function(e){Array.prototype.slice.call(document.querySelectorAll(".mk-ind")).forEach(function(el){el.innerHTML="<p class=agora-carregando>Cotações indisponíveis no momento.</p>";});console.warn("OWNews: mercado indisponível.",e);});' +
-    '})();' +
-    '</script>';
-
-  return paginaChrome(
-    "Mercado Offshore",
-    "Petróleo, câmbio e ações das empresas do offshore organizadas por setor — perfuração, FPSO, subsea, apoio marítimo e operadoras — com cotação de referência e contexto.",
-    conteudo,
-    "/mercado",
-    { eventoAbertura: "mercado_aberto" }
-  );
-}
 
 function renderAeroportosOffshore(){
   const porUF = {};
@@ -11153,7 +11091,6 @@ function renderOffshoreAgora(){
     '<h2 class="oa-h">Mercado <span class="dado-contexto" id="oaMercadoAtualizado"></span></h2>' +
     '<div class="mk-ind" id="oaMercadoMacro"><p class="agora-carregando">Carregando…</p></div>' +
     '<div id="oaMercadoOffshoreWrap" hidden><h3 class="oa-sub">Empresas do setor</h3><div class="mk-ind" id="oaMercadoOffshore"></div></div>' +
-    '<a class="hub-cta-secundario" href="/mercado">Mercado Offshore completo →</a>' +
     '</section>' +
     '</aside>' +
     '</div>' +
@@ -16350,17 +16287,6 @@ function renderCorrecoes(paginaReportada) {
   );
 }
 
-/* Quiz Offshore (05/12/2026): perguntas só das Dicas Offshore validadas, com a fonte de cada resposta. O jogo roda
-   em /js/quiz.js (asset estático, fora do worker); aqui ficam o texto da página e o ponto de montagem. */
-function renderQuizOffshore() {
-  const conteudo = breadcrumb([{ nome: "Home", href: "/" }, { nome: "Quiz Offshore" }]) +
-    '<div class="hub-hero"><span class="eyebrow">Quiz Offshore</span><h1>Quiz Offshore</h1>' +
-    '<p class="hub-lead">Dez perguntas sobre segurança, normas e rotina a bordo: NR-37, NR-35, CIPLAT, POB, CIR, Lei 5.811 e o vocabulário do dia a dia. Cada resposta vem com a explicação e a fonte.</p></div>' +
-    '<div id="quizApp"><noscript><p class="area-desc">O quiz precisa de JavaScript. As mesmas informações estão no <a href="/explica">OWNews Explica</a> e nas <a href="/funcoes">Funções a Bordo</a>.</p></noscript></div>' +
-    '<p class="area-desc" style="margin-top:18px">As perguntas saem das Dicas Offshore que o OWNews publica no Telegram, conferidas com a fonte oficial (normas do Ministério do Trabalho, Marinha do Brasil, Planalto, DECEA) ou com boa prática de segurança. Normas mudam: na dúvida, vale o procedimento da sua unidade.</p>' +
-    '<script src="/js/quiz.js?v=' + QUIZ_JS_VERSAO + '" defer></script>';
-  return paginaChrome("Quiz Offshore", "Teste o que você sabe sobre segurança, normas e rotina offshore: NR-37, NR-35, CIPLAT, POB, CIR e Lei 5.811, com explicação e fonte em cada resposta.", conteudo, "/quiz-offshore");
-}
 function renderTermosDeUso() {
   const conteudo =
     breadcrumb([{ nome: "Home", href: "/" }, { nome: "Termos de Uso" }]) +
@@ -21379,12 +21305,6 @@ export default {
       });
     }
 
-    if (url.pathname === "/mercado") {
-      return new Response(renderMercadoOffshore(), {
-        headers: { "Content-Type": "text/html; charset=UTF-8" }
-      });
-    }
-
     if (url.pathname === "/pesquisa-salarial") {
       return new Response(renderPesquisaSalarial(), {
         headers: { "Content-Type": "text/html; charset=UTF-8" }
@@ -21940,7 +21860,6 @@ export default {
       });
     }
 
-    if (url.pathname === "/quiz-offshore") return new Response(renderQuizOffshore(), { headers: { "Content-Type": "text/html; charset=UTF-8" } });
     if (url.pathname === "/termos-de-uso") {
       return new Response(renderTermosDeUso(), {
         headers: { "Content-Type": "text/html; charset=UTF-8" }
@@ -22216,11 +22135,6 @@ export default {
         '<span class="noticia-lateral-cta-texto">Notícias direto no Telegram</span>' +
         '</div>' +
         '<a class="noticia-lateral-cta-link" href="https://t.me/ownewsradar" target="_blank" rel="noopener noreferrer">ENTRAR NO CANAL ↗</a>' +
-        '</div>' +
-        '<div class="noticia-lateral-bloco">' +
-        '<span class="noticia-lateral-titulo-bloco">Mercado Offshore</span>' +
-        '<p class="noticia-lateral-cta-texto">Ações das empresas do ecossistema offshore, atualizadas ao vivo.</p>' +
-        '<a class="noticia-lateral-cta-link" href="/mercado">VER MERCADO →</a>' +
         '</div>' +
         '</aside>' +
         '</div>' +

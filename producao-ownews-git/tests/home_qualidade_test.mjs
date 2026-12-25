@@ -30,12 +30,10 @@ test('Home enxuta (19/12/2026): sem Giro/Últimas/M&E/Operações na Home; capas
 test('rótulo da manchete legível sobre foto clara', () => {
   expect(/\.lead \.eyebrow\{text-shadow:[^}]+\}/.test(FRONT));
 });
-test('Mercado Offshore: "R$" não se separa do valor', () => {
-  expect(FRONT.includes('.mo-preco,.mo-preco-row>span{white-space:nowrap}') && FRONT.includes('.mo-preco-row{display:flex;flex-wrap:wrap;'));
-});
-test('Mercado Agora: câmbio/commodity com variação ≥ 15% não aparece', () => {
-  const fn = FRONT.slice(FRONT.indexOf('function renderMercadoAgora(macro){'), FRONT.indexOf('const BOLSA_PAIS'));
-  expect(fn.includes("if (typeof m.variacao_percent === 'number' && Math.abs(m.variacao_percent) >= 15) return '';"));
+// Consolidação 2027, PR 1 (24/12/2026): o Mercado saiu do site. O script e o CSS do Mercado na Home
+// (mortos desde 19/12) foram removidos; os testes de formatação de cotação foram para o backup.
+test('Mercado: nada do script nem do CSS de cotações volta à Home', () => {
+  expect(!FRONT.includes('function renderMercadoAgora(') && !FRONT.includes('carregarMercadoAoVivo') && !FRONT.includes('.mo-preco') && !FRONT.includes('id="maStrip"'));
 });
 test('aba Home da barra inferior leva ao topo (âncora existe)', () => {
   expect(FRONT.includes('<a href="#top" class="active">') && !FRONT.includes('href="#inicio"'));

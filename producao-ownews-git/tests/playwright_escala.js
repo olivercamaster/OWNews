@@ -1,145 +1,108 @@
 /**
- * Playwright visual test — Minha Escala 4.0
- * Run: node tests/playwright_escala.js
- * Requires: @playwright/test installed, chromium available
+ * Playwright — Minha Escala (atualizado em 24/12/2026 para a tela atual).
  *
- * Tests: annual calendar collapse, AÇÕES buttons, feriados in HTML,
- *        cross-page consistency (next embarque matches on multiple sections).
+ * Local (sobe o servidor de teste do worker):  node tests/playwright_escala.js
+ * Produção:                                   PROD=https://ownews.com.br node tests/playwright_escala.js
+ *
+ * Em produção o teste marca o navegador como interno (ownews_interno=1) e
+ * bloqueia /api/* e analytics, para não entrar nas métricas.
+ * Chrome: o do Playwright instalado; CHROME=/caminho troca o executável.
  */
-let chromium;
-try { chromium = require("playwright").chromium; }
-catch(e) { chromium = require("/home/offshore/.npm/_npx/6bcb61ec6d5aea22/node_modules/playwright").chromium; }
+const { spawn } = require("child_process");
+const path = require("path");
+const { chromium } = require("playwright");
 
-const PROD_URL = "https://ownews.com.br";
-const CHROME = "/home/offshore/.cache/ms-playwright/chromium-1148/chrome-linux/chrome";
-const VIEWPORT = { width: 390, height: 844 };
-
+const VIEWPORTS = [["celular", { width: 390, height: 844 }], ["computador", { width: 1280, height: 900 }]];
 let passed = 0, failed = 0;
 function report(name, ok, reason) {
   if (ok) { console.log("  ✓ " + name); passed++; }
   else { console.log("  ✗ FAIL " + name + (reason ? ": " + reason : "")); failed++; }
 }
 
-async function run() {
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true });
-  const ctx = await browser.newContext({ viewport: VIEWPORT });
-  const page = await ctx.newPage();
-
-  try {
-    // ── 1. Page load ──────────────────────────────────────────
-    console.log("\n[LOAD] /minha-escala");
-    await page.goto(PROD_URL + "/minha-escala", { waitUntil: "networkidle", timeout: 30000 });
-    report("página carregou (200 implícito)", true);
-
-    // ── 2. Form presente ──────────────────────────────────────
-    const form = await page.$("#formEscala");
-    report("formEscala presente", !!form);
-
-    // ── 3. Abas presentes ─────────────────────────────────────
-    const tabCal = await page.$('[data-tab="calendario"]');
-    const tabAnual = await page.$('[data-tab="anual"]');
-    report('aba "calendario" presente', !!tabCal);
-    report('aba "anual" presente', !!tabAnual);
-
-    // ── 4. Aba Calendário é a ativa por padrão ────────────────
-    const tabCalClass = tabCal ? await tabCal.getAttribute("class") : "";
-    report("aba calendário ativa por padrão", tabCalClass.includes("ativo"));
-
-    // ── 5. Configurar escala 14x14 ────────────────────────────
-    await page.selectOption("#escTipo", "14x14");
-    await page.fill("#escData", "2026-01-01");
-    await page.selectOption("#escTipoRef", "embarquei");
-    await page.click('button[type="submit"]');
-    await page.waitForTimeout(800);
-
-    const resultado = await page.$("#resultadoEscala");
-    report("resultadoEscala renderizou após submit", !!resultado);
-
-    const calGrid = await page.$("#calGrid");
-    report("calGrid presente após submit", !!calGrid);
-
-    // ── 6. Abrir aba Anual ────────────────────────────────────
-    console.log("\n[ANUAL] Calendário Anual");
-    await page.click('[data-tab="anual"]');
-    await page.waitForTimeout(500);
-
-    const escalaAnualGrid = await page.$("#escalaAnualGrid");
-    report("escalaAnualGrid presente", !!escalaAnualGrid);
-
-    // ── 7. "VER MESES ANTERIORES" toggle ─────────────────────
-    const anteriorBtn = await page.$('[id^="escalaAntBtn"], button:has-text("ANTERIORES"), button:has-text("VER MES")');
-    if (anteriorBtn) {
-      report("botão VER MESES ANTERIORES presente", true);
-      await anteriorBtn.click();
-      await page.waitForTimeout(300);
-      report("toggle expandiu sem erro JS", true);
-    } else {
-      // Might be January (no past months in current year) — acceptable
-      const monthGrids = await page.$$(".esc-mes-grid, .esc-mes-mini");
-      report("calendário anual tem meses renderizados", monthGrids.length > 0, `count=${monthGrids.length}`);
-    }
-
-    // ── 8. Clicar em um dia no calendário mensal ──────────────
-    console.log("\n[DETALHE DIA] Painel do dia");
-    await page.click('[data-tab="calendario"]');
-    await page.waitForTimeout(300);
-
-    const diasCells = await page.$$(".cal-dia[data-d]");
-    if (diasCells.length > 0) {
-      await diasCells[0].click();
-      await page.waitForTimeout(300);
-      const detalhe = await page.$("#escalaDiaDetalhe");
-      report("escalaDiaDetalhe abriu ao clicar num dia", !!detalhe);
-
-      // ── 9. AÇÕES buttons presentes no detalhe ────────────────
-      const body = await page.content();
-      report("botão + DOBRA presente no detalhe", body.includes("DOBRA"));
-      report("botão + FÉRIAS presente no detalhe", body.includes("FÉRIAS") || body.includes("FERIAS"));
-      report("botão + DATA PESSOAL presente no detalhe", body.includes("PESSOAL") || body.includes("Data Pessoal"));
-    } else {
-      report("dias no calendário mensal", false, "nenhuma célula cal-dia encontrada");
-    }
-
-    // ── 10. Feriados no HTML renderizado ─────────────────────
-    console.log("\n[FERIADOS] Badges no HTML");
-    const html = await page.content();
-    // The calendar should have feriado references in the JS or HTML
-    report("datasImportantesDoAno presente no JS renderizado", html.includes("datasImportantesDoAno"));
-    report("Tiradentes presente na fonte JS", html.includes("Tiradentes"));
-    report("Finados presente na fonte JS", html.includes("Finados"));
-    report("Consciência Negra presente na fonte JS", html.includes("Consci"));
-    report("Proclamação da República presente na fonte JS", html.includes("Proclama"));
-
-    // ── 11. Central do Trabalhador — consistência ─────────────
-    console.log("\n[CONSISTÊNCIA] /central-do-trabalhador");
-    await page.goto(PROD_URL + "/central-do-trabalhador", { waitUntil: "networkidle", timeout: 20000 });
-    const centralHtml = await page.content();
-    report("central-do-trabalhador carregou", centralHtml.length > 5000);
-    report("próximo embarque presente na página", centralHtml.includes("embarque") || centralHtml.includes("Embarque"));
-
-    // ── 12. Sem erros JS críticos ─────────────────────────────
-    console.log("\n[ERRORS] Console JS");
-    const errors = [];
-    page.on("pageerror", err => errors.push(err.message));
-    await page.goto(PROD_URL + "/minha-escala", { waitUntil: "networkidle", timeout: 20000 });
-    await page.waitForTimeout(1000);
-    const fatalErrors = errors.filter(e =>
-      e.includes("SyntaxError") || e.includes("ReferenceError") || e.includes("TypeError")
-    );
-    report("sem erros JS críticos (Syntax/Reference/Type)", fatalErrors.length === 0,
-           fatalErrors.length ? fatalErrors[0].slice(0, 100) : "");
-
-  } catch (err) {
-    console.error("\nERROR:", err.message);
-    failed++;
-  } finally {
-    await browser.close();
-  }
-
-  console.log("\n" + "═".repeat(60));
-  console.log(`PLAYWRIGHT: ${passed}/${passed + failed} passed, ${failed} failed`);
-  console.log("═".repeat(60));
-  process.exit(failed > 0 ? 1 : 0);
+async function base() {
+  if (process.env.PROD) return { url: process.env.PROD.replace(/\/$/, ""), stop() {} };
+  const srv = spawn(process.execPath, [path.join(__dirname, "playwright_comunidade.js")],
+    { env: Object.assign({}, process.env, { SO_SERVIDOR: "1" }), stdio: ["ignore", "pipe", "ignore"] });
+  const url = await new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error("servidor local não subiu")), 60000);
+    srv.stdout.on("data", (d) => { const m = String(d).match(/http:\/\/localhost:\d+/); if (m) { clearTimeout(t); res(m[0]); } });
+  });
+  return { url, stop() { srv.kill(); } };
 }
 
-run();
+async function rodar(browser, BASE, nome, viewport) {
+  console.log("\n[" + nome.toUpperCase() + "]");
+  const ctx = await browser.newContext({ viewport });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ownews_interno", "1"); } catch (e) {} });
+  if (process.env.PROD) await ctx.route(/\/api\/|googlesyndication|google-analytics|googletagmanager|cloudflareinsights/, (r) => r.abort());
+  const page = await ctx.newPage();
+  const erros = [];
+  page.on("pageerror", (e) => erros.push(e.message));
+
+  const r = await page.goto(BASE + "/minha-escala", { waitUntil: "load", timeout: 45000 });
+  report("página carregou com 200", r && r.status() === 200, r && String(r.status()));
+  report("formEscala presente", !!(await page.$("#formEscala")));
+  const tabCal = await page.$('[data-tab="calendario"]');
+  report('abas "calendario" e "anual" presentes', !!tabCal && !!(await page.$('[data-tab="anual"]')));
+  report("aba calendário ativa por padrão", ((tabCal && (await tabCal.getAttribute("class"))) || "").includes("ativo"));
+
+  // Configura 14x14
+  await page.selectOption("#escalaTipo", "14x14");
+  await page.fill("#escalaData", "2026-12-20");
+  await page.selectOption("#escalaTipoRef", "embarquei");
+  await page.click('#formEscala button[type="submit"]');
+  await page.waitForSelector("#resultadoEscala:not([hidden])", { timeout: 10000 }).catch(() => {});
+  report("resultado aparece após montar a escala", await page.isVisible("#resultadoEscala"));
+  const salvo = await page.evaluate(() => { try { return JSON.stringify(localStorage).includes("14x14"); } catch (e) { return false; } });
+  report("escala salva no navegador", salvo);
+
+  const dias = await page.$$("#calGrid [data-utc]");
+  report("calendário do mês com dias", dias.length >= 28, "dias=" + dias.length);
+  const emb = await page.$$eval("#calGrid [data-utc]", (l) => l.filter((d) => /embarcado/.test(d.className)).length);
+  report("dias embarcados marcados no calendário", emb > 0, "embarcados=" + emb);
+
+  // Painel do dia
+  if (dias.length) {
+    await dias[Math.min(10, dias.length - 1)].click();
+    await page.waitForTimeout(400);
+    report("painel do dia abre ao tocar num dia", await page.isVisible("#escalaDiaDetalhe"));
+    const txt = (await page.textContent("#escalaDiaDetalhe")) || "";
+    report("painel do dia tem ações (dobra, férias, evento)", /DOBRA/i.test(txt) && /F[ÉE]RIAS/i.test(txt) && /EVENTO/i.test(txt), txt.slice(0, 80));
+    const fechar = await page.$("#btnFecharDiaDetalhe");
+    if (fechar && await fechar.isVisible()) await fechar.click();
+  }
+
+  // Escala anual
+  await page.click('[data-tab="anual"]');
+  await page.waitForTimeout(500);
+  const meses = await page.$$eval("#escalaAnualGrid [data-utc]", (l) => l.length);
+  report("escala anual renderizada", meses >= 300, "dias=" + meses);
+
+  // Feriados e consistência
+  const html = await page.content();
+  report("feriados nacionais no código da página", ["datasImportantesDoAno", "Tiradentes", "Finados", "Consci", "Proclama"].every((k) => html.includes(k)));
+  const lat = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  report("sem rolagem lateral", lat <= 1, "excesso=" + lat);
+  if (nome === "celular") await page.screenshot({ path: path.join(process.env.OUT || require("os").tmpdir(), "escala-" + nome + ".png") });
+
+  await page.goto(BASE + "/central-do-trabalhador", { waitUntil: "load", timeout: 45000 });
+  const central = (await page.textContent("body")) || "";
+  report("Central do Trabalhador mostra o status da escala", /EMBARCADO|FOLGA|embarque/i.test(central));
+
+  const fatais = erros.filter((e) => /SyntaxError|ReferenceError|TypeError/.test(e));
+  report("sem erros de JS críticos", fatais.length === 0, fatais[0]);
+  await ctx.close();
+}
+
+(async () => {
+  const srv = await base();
+  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  try {
+    for (const [n, v] of VIEWPORTS) await rodar(browser, srv.url, n, v);
+  } catch (err) { console.error("\nERROR:", err.message); failed++; }
+  finally { await browser.close(); srv.stop(); }
+  console.log("\n" + "═".repeat(60));
+  console.log(`PLAYWRIGHT ESCALA (${process.env.PROD ? "produção" : "local"}): ${passed}/${passed + failed} passed, ${failed} failed`);
+  console.log("═".repeat(60));
+  process.exit(failed > 0 ? 1 : 0);
+})();
