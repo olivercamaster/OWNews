@@ -6463,18 +6463,80 @@ const CSS_MARKET_PULSE = '<style>' +
   '@media(min-width:760px){.owp{padding:11px 14px 9px}.owp-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.owp-i{padding:9px 12px 8px}.owp-p{font-size:20px}.owp-n{font-size:11px}}' +
   '</style>';
 
+/* ==== GIRO 24H DA HOME (25/12/2026, Consolidação 2027) — FUNCIONALIDADE PROTEGIDA ====
+   Faixa logo abaixo do cabeçalho, antes do OW Market Pulse. Mesma regra do Offshore Agora
+   (selecionarGiroOA: até 24 h; com menos de 3, completa com 24–48 h e diz "48 h"; acima de 48 h nunca),
+   montada no SSR da Home com a MESMA lista de notícias que a Home já busca (cache de borda de 5 min):
+   nenhuma consulta nova, nenhuma por visitante. Só matérias OWNews que passaram no controle de
+   revisão editorial (sem duplicata confirmada nem NOINDEX_EDITORIAL), sem título repetido; as que passaram
+   no controle de qualidade (_noIndice) abrem o giro. Títulos em inglês já saem na lista da Home. Cada manchete
+   mostra a hora real (Brasília). Não depende do Offshore Agora: continua quando ele sair. */
+const GIRO_HOME_MAX = 8;
+function chaveTituloGiro(t) {
+  return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 70);
+}
+function blocoGiroHome(noticias, agora) {
+  const ms = agora.getTime();
+  const vistos = new Set();
+  const lista = (noticias || []).filter((n) => n && n.id && n.title && n.buddy_source === 'ownews' && !DUPLICATAS_CONFIRMADAS[n.id] && !NOINDEX_EDITORIAL[n.id])
+    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
+    .filter((n) => { const k = chaveTituloGiro(n.title); if (!k || vistos.has(k)) return false; vistos.add(k); return true; });
+  const g = selecionarGiroOA(lista, ms, {});
+  // Relevância: as que passaram no controle de qualidade (ligação com o Brasil, no escopo) abrem o giro;
+  // dentro de cada grupo, a mais nova primeiro (sort estável).
+  const itens = g.itens.slice(0, GIRO_HOME_MAX).sort((a, b) => (b._noIndice ? 1 : 0) - (a._noIndice ? 1 : 0));
+  if (!itens.length) return '';
+  const lis = itens.map((n, i) => '<li class="g24-i"' + (i ? ' hidden' : '') + '><a href="/noticia?id=' + encodeURIComponent(n.id) + '">' +
+    '<time datetime="' + escaparHTML(new Date(Date.parse(n.published_at)).toISOString()) + '">' + escaparHTML(quandoBrtOA(n.published_at, ms)) + '</time>' +
+    '<span>' + escaparHTML(n.title) + '</span></a></li>').join('');
+  const nav = itens.length > 1 ? '<span class="g24-nav"><button type="button" class="g24-b" data-g24="-1" aria-label="Manchete anterior">‹</button>' +
+    '<span class="g24-c" aria-hidden="true">1/' + itens.length + '</span><button type="button" class="g24-b" data-g24="1" aria-label="Próxima manchete">›</button></span>' : '';
+  return '<section class="g24" id="giro24" aria-label="Giro ' + g.janela + 'h: manchetes do offshore" aria-roledescription="carrossel">' +
+    '<a class="g24-t" href="/noticias">GIRO ' + g.janela + 'H</a><ul class="g24-l">' + lis + '</ul>' + nav + '</section>';
+}
+// Alterna a cada 6 s com fade curto; pausa com o mouse, o foco, o toque ou a aba oculta; com
+// "movimento reduzido" não alterna sozinho (só pelos botões). Sem JS: fica a primeira manchete.
+const JS_GIRO_HOME = '<script>(function(){var r=document.getElementById("giro24");if(!r)return;var it=r.querySelectorAll(".g24-i");if(it.length<2)return;' +
+  'var c=r.querySelector(".g24-c"),i=0,p=0,t=null,red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;' +
+  'function ir(k){it[i].hidden=true;i=(k+it.length)%it.length;it[i].hidden=false;if(c)c.textContent=(i+1)+"/"+it.length;}' +
+  'function liga(){if(red||t)return;t=setInterval(function(){if(!p&&!document.hidden)ir(i+1);},6000);}' +
+  'r.addEventListener("click",function(e){var b=e.target.closest("[data-g24]");if(!b)return;ir(i+Number(b.getAttribute("data-g24")));p=1;});' +
+  '["mouseenter","focusin","touchstart"].forEach(function(n){r.addEventListener(n,function(){p=1;},{passive:true});});' +
+  '["mouseleave","focusout"].forEach(function(n){r.addEventListener(n,function(){p=0;});});liga();})();</script>';
+const CSS_GIRO_HOME = '<style>' +
+  '.g24{display:flex;align-items:center;gap:10px;min-width:0;margin:10px 0 0;padding:0 6px 0 0;height:40px;border:1px solid #1d3c63;border-radius:10px;background:#0a1a2f linear-gradient(90deg,rgba(22,139,255,.16),rgba(22,139,255,0) 40%);overflow:hidden}' +
+  '.g24-t{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 10px;background:#168bff;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-decoration:none;white-space:nowrap}' +
+  '.g24-l{flex:1;min-width:0;margin:0;padding:0;list-style:none}' +
+  '.g24-i a{display:flex;align-items:baseline;gap:8px;min-width:0;color:#e9f2fb;text-decoration:none;font-size:13.5px;line-height:1.3}' +
+  '.g24-i a:hover span,.g24-i a:focus-visible span{text-decoration:underline}' +
+  '.g24-i span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.g24-i time{flex:none;font-family:var(--mono);font-size:11px;color:#7fb9ff;font-variant-numeric:tabular-nums}' +
+  '.g24-i:not([hidden]){animation:g24f .35s ease-out}@keyframes g24f{from{opacity:0}to{opacity:1}}' +
+  '.g24-nav{flex:none;display:flex;align-items:center;gap:2px}' +
+  '.g24-b{width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:#9cc7f5;font-size:19px;line-height:1;cursor:pointer}' +
+  '.g24-b:hover,.g24-b:focus-visible{background:rgba(22,139,255,.18);color:#fff}' +
+  '.g24-c{min-width:26px;text-align:center;font-family:var(--mono);font-size:10px;color:#7d90a6;font-variant-numeric:tabular-nums}' +
+  '@media(max-width:520px){.g24{height:56px}.g24-i a{display:block;font-size:13px}.g24-i span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}.g24-i time{display:block;font-size:10px;margin-bottom:1px}.g24-c{display:none}}' +
+  '@media(prefers-reduced-motion:reduce){.g24-i:not([hidden]){animation:none}}' +
+  '</style>';
+
 async function renderHomeServidor() {
   // Simplificação (19/12/2026): Agenda e placares de futebol saíram da Home (continuam em /agenda e /jogos).
   const vagasHome = blocoVagasHome(vagasAbertasEspecificas());
-  const pulse = obterSnapshotMercadoServidor(); // em paralelo com as notícias
+  const pulse = obterSnapshotMercadoServidor(); // as duas leituras correm em paralelo
+  const noticiasP = obterNoticiasHomeServidor().then((n) => ({ n }), (erro) => ({ erro }));
   let estatica = homeEstatica();
   if (vagasHome) estatica = estatica.replace('<section class="ed-section vagas-home-section" id="vagas-agora" hidden></section>', vagasHome);
-  // OW Market Pulse logo abaixo do cabeçalho, antes de Minha Escala.
-  estatica = estatica.replace('<main class="container" id="conteudo">', '<main class="container" id="conteudo">' + CSS_MARKET_PULSE + blocoMarketPulse(await pulse, new Date()));
-  const base = estatica;
+  // Topo da Home: cabeçalho → Giro 24h → OW Market Pulse → Minha Escala. "%GIRO24%" vira o Giro
+  // (ou nada, se não houver manchete válida ou as notícias falharem).
+  estatica = estatica.replace('<main class="container" id="conteudo">', '<main class="container" id="conteudo">%GIRO24%' + CSS_MARKET_PULSE + blocoMarketPulse(await pulse, new Date()));
+  const r = await noticiasP;
+  let giro = '';
+  try { giro = r.n ? blocoGiroHome(r.n, new Date()) : ''; } catch (e) { console.error('[home-giro] falhou:', e && e.message); }
+  const base = estatica.replace('%GIRO24%', () => giro ? CSS_GIRO_HOME + giro + JS_GIRO_HOME : '');
   try {
-    const noticias = await obterNoticiasHomeServidor();
-    return injetarNoticiasHome(base, noticias, new Date());
+    if (r.erro) throw r.erro;
+    return injetarNoticiasHome(base, r.n, new Date());
   } catch (erro) {
     console.error('[home-ssr] falhou, servindo Home estática:', erro && erro.message);
     return base;

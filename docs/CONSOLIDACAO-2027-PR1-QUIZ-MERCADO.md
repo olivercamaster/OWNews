@@ -68,3 +68,45 @@ A página /mercado continua retirada. No lugar dela, entra um painel compacto no
 | pacote | 1.661,80 KiB | 1.647,53 KiB (−14,27 KiB) |
 | gzip | 446,85 KiB | 443,54 KiB (−3,31 KiB) |
 | margem até 1.760.000 B | 78.380 B | 93.137 B |
+
+## Complemento obrigatório: Giro 24h no topo da Home (25/12/2026)
+**Funcionalidade protegida**, junto com o OW Market Pulse.
+
+**Ordem do topo:** cabeçalho → Giro 24h → OW Market Pulse → Minha Escala → Aeroportos → atalhos → Do Convés → Vagas → demais conteúdos.
+
+**Regra.** Usa `selecionarGiroOA`, a mesma do Offshore Agora:
+- matérias de até 24 h;
+- com menos de 3, completa com 24–48 h e o rótulo vira "GIRO 48H";
+- acima de 48 h, nunca;
+- cada manchete mostra a hora real (Brasília).
+
+**Seleção.**
+- Só matérias OWNews, em português, sem título repetido.
+- Fora as rejeitadas pela revisão editorial (duplicatas confirmadas, NOINDEX_EDITORIAL).
+- As que passaram no controle de qualidade (ligação com o Brasil) abrem o giro.
+
+**Dados.** A mesma leitura de notícias que a Home já fazia, no SSR com cache de borda de 5 min.
+- Nenhuma consulta nova, nenhuma por visitante.
+- Atualiza sozinho conforme o collector publica.
+- Não depende do Offshore Agora: continua quando ele sair.
+
+**Interação.**
+- Troca a cada 6 s, com fade curto.
+- Botões ‹ ›.
+- Pausa com mouse, foco, toque ou aba oculta.
+- Com "movimento reduzido", não troca sozinho.
+- Sem JS, fica a primeira manchete.
+
+**Altura fixa:** 56 px no celular, 40 px no computador. Não mexe na página ao trocar.
+
+**Sem manchete em 48 h ou falha nas notícias:** a faixa não aparece; a Home e o Market Pulse seguem.
+
+**Ajuste junto:** as leituras do mercado e das notícias da Home agora correm em paralelo (antes, em série).
+
+**Mantidos:** a migração do Giro para a página Notícias segue no PR 2, e a remoção do Offshore Agora no PR 3. Não desligar:
+- o collector e seus agendamentos de notícias;
+- o poller do Mercado.
+
+O teste `tests/giro_home_test.mjs` (11 casos) garante as duas dependências.
+
+**Tamanho:** worker.js 1.673.082 B (+6.219 B com o Giro) · pacote 1.652,29 KiB · gzip 445,07 KiB · margem 86.918 B.
