@@ -7406,9 +7406,34 @@ const ROTAS_ESTATICAS_SITEMAP = [
 /* Missão AdSense Recovery 1.0 — resposta em cache de borda (caches.default)
    para rotas geradas a partir do Supabase que mudam devagar (sitemaps, Home
    SSR). Custo zero adicional; falha de cache nunca derruba a rota. */
+/* Estabilidade 01 (25/12/2026): parâmetros de campanha (links de redes
+   sociais, newsletter, anúncios) não mudam o conteúdo da página, mas cada
+   valor diferente virava uma entrada nova no cache e obrigava o Worker a
+   gerar o HTML de novo. Saem da CHAVE do cache, nunca da URL do leitor. */
+const PARAMS_CAMPANHA_CACHE = /^(utm_[a-z_]+|fbclid|gclid|gbraid|wbraid|msclkid|igshid|ttclid|twclid|mc_cid|mc_eid)$/i;
+function chaveCacheBorda(request) {
+  const u = new URL(request.url);
+  for (const nome of [...u.searchParams.keys()]) if (PARAMS_CAMPANHA_CACHE.test(nome)) u.searchParams.delete(nome);
+  return new Request(u.toString(), { method: 'GET' });
+}
+
+/* Estabilidade 01: rotas públicas pesadas que eram geradas a cada visita
+   (foram as que deram 503 por CPU em 24/12). O conteúdo não depende de
+   quem pede (nenhuma lê cookie, sessão ou cabeçalho do leitor). Só GET no
+   domínio oficial; 404, redirecionamentos e erros nunca entram no cache. */
+function ttlCacheBorda(request) {
+  if (request.method !== 'GET') return 0;
+  const u = new URL(request.url);
+  if (u.hostname !== 'ownews.com.br') return 0;
+  const p = u.pathname;
+  if (p === '/noticias' || p === '/vagas' || p === '/noticia' || p === '/do-conves' || p.startsWith('/do-conves/')) return 300;
+  if (p === '/api/buddy/feed') return 120;
+  return 0;
+}
+
 async function respostaCacheada(request, ctx, ttlSegundos, gerar) {
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
-  const chave = new Request(new URL(request.url).toString(), { method: 'GET' });
+  const chave = chaveCacheBorda(request);
   if (cache) {
     try {
       const emCache = await cache.match(chave);
@@ -7423,7 +7448,9 @@ async function respostaCacheada(request, ctx, ttlSegundos, gerar) {
     } catch { /* cache indisponível: segue para gerar */ }
   }
   const resposta = await gerar();
-  if (cache && resposta && resposta.ok) {
+  // Resposta degradada (fallback) ou com cookie nunca vai para o cache compartilhado.
+  const podeGuardar = resposta && resposta.ok && !resposta.headers.has('Set-Cookie') && !resposta.headers.has('X-OWNews-Sem-Cache');
+  if (cache && podeGuardar) {
     const paraCache = new Response(resposta.clone().body, resposta);
     paraCache.headers.set('Cache-Control', 'public, max-age=' + ttlSegundos);
     try {
@@ -7433,8 +7460,9 @@ async function respostaCacheada(request, ctx, ttlSegundos, gerar) {
   }
   if (resposta && resposta.ok) {
     const paraCliente = new Response(resposta.body, resposta);
-    paraCliente.headers.set('Cache-Control', 'public, max-age=60');
-    paraCliente.headers.set('X-OWNews-Cache', 'MISS');
+    paraCliente.headers.set('Cache-Control', podeGuardar ? 'public, max-age=60' : 'no-store');
+    paraCliente.headers.set('X-OWNews-Cache', podeGuardar ? 'MISS' : 'BYPASS');
+    paraCliente.headers.delete('X-OWNews-Sem-Cache');
     return paraCliente;
   }
   return resposta;
@@ -20885,7 +20913,16 @@ function nlRenderCancelar(status) {
 }
 
 export default {
+  // Estabilidade 01: rotas públicas pesadas passam pelo cache de borda
+  // (ver ttlCacheBorda); todo o resto segue direto para o roteador.
   async fetch(request, env, ctx) {
+    const ttlBorda = ttlCacheBorda(request);
+    if (ttlBorda) return respostaCacheada(request, ctx, ttlBorda, () => rotearOWNews(request, env, ctx));
+    return rotearOWNews(request, env, ctx);
+  }
+};
+
+async function rotearOWNews(request, env, ctx) {
     if (/^\/radar-offshore(\/|$)/.test(new URL(request.url).pathname)) return rotaRadarOffshore(request, env);
     const url = new URL(request.url);
     futebolConfigurar(env);
@@ -21969,7 +22006,7 @@ export default {
          identidade visual do site. Corrigido: o fallback só é usado agora
          se o template rico realmente lançar uma exceção (try/catch),
          preservando a intenção original do comentário abaixo. */
-      const respostaFallbackNoticia = new Response('<!doctype html><html lang="pt-BR"><head><meta name="google-adsense-account" content="ca-pub-7540734255466089"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://ownews.com.br' + escaparHTML(urlBasicaNoticia) + '"><meta property="og:title" content="' + escaparHTML(artigo.title) + '"><meta name="robots" content="noindex,follow"><meta property="og:description" content="' + escaparHTML(String(artigo.title || '').slice(0, 160)) + '"><meta property="og:image" content="' + escaparHTML(imgBasicaNoticia) + '"><title>' + escaparHTML(artigo.title) + ' | OWNews</title></head><body>' + conteudoBasicoNoticia + '</body></html>', { headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
+      const respostaFallbackNoticia = new Response('<!doctype html><html lang="pt-BR"><head><meta name="google-adsense-account" content="ca-pub-7540734255466089"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://ownews.com.br' + escaparHTML(urlBasicaNoticia) + '"><meta property="og:title" content="' + escaparHTML(artigo.title) + '"><meta name="robots" content="noindex,follow"><meta property="og:description" content="' + escaparHTML(String(artigo.title || '').slice(0, 160)) + '"><meta property="og:image" content="' + escaparHTML(imgBasicaNoticia) + '"><title>' + escaparHTML(artigo.title) + ' | OWNews</title></head><body>' + conteudoBasicoNoticia + '</body></html>', { headers: { 'Content-Type': 'text/html; charset=UTF-8', 'X-OWNews-Sem-Cache': '1' } });
 
       try {
       const agoraNoticia = new Date();
@@ -22207,11 +22244,11 @@ export default {
           };
         }).filter(Boolean).slice(0, 20);
         return new Response(JSON.stringify({ articles, schema_version: 2, updated_at: new Date().toISOString() }), {
-          headers: {
+          headers: Object.assign({
             "Content-Type": "application/json; charset=UTF-8",
             "Access-Control-Allow-Origin": "*",
             "Cache-Control": "public, max-age=300"
-          }
+          }, articles.length ? {} : { "X-OWNews-Sem-Cache": "1" }) // feed vazio (Supabase fora) não fica 2 min no cache
         });
       } catch (errFeed) {
         return new Response(JSON.stringify({ ok: false, erro: String(errFeed) }), {
@@ -22473,5 +22510,4 @@ export default {
     }
 
     return pagina404();
-  }
-};
+}
