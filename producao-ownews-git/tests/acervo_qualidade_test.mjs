@@ -81,10 +81,15 @@ test('sitemap: painéis sem texto próprio fora; páginas continuam no menu', ()
   });
   ['/noticias', '/aeroportos', '/radar', '/vagas', '/carreiras', '/minha-escala'].forEach((r) => expect(lista.includes('"' + r + '"'), r + ' saiu do sitemap'));
 });
-test('Home: noindex comum não ocupa vaga; urgente pode', () => {
+test('Home (26/12): vitrine aberta — no índice, na vitrine (internacional OWNews) ou urgente; manchete prefere o índice', () => {
   const i = W.indexOf('function selecionarHomeServidor(');
   const f = W.slice(i, W.indexOf('\nfunction ', i + 10));
-  expect(f.includes("n._noIndice !== false || urgenteHome(n)"));
+  expect(f.includes("n._noIndice !== false || n._naVitrine === true || urgenteHome(n)"), 'vaga');
+  expect(f.includes("const vitrine = (n) => n._noIndice !== false ||"), 'manchete prefere o índice');
+  const v = W.slice(W.indexOf('function noticiaNaVitrine('), W.indexOf('function descricaoMetaSegura('));
+  expect(v.includes('DUPLICATAS_CONFIRMADAS[artigo.id]') && v.includes('NOINDEX_EDITORIAL[artigo.id]') && v.includes("estado !== 'INDEXABLE'") && v.includes('noticiaNoEscopo('), 'vitrine mantém duplicata, noindex revisado, incompleta e fora de escopo fora');
+  expect(!v.includes('triagemEditorial('), 'só a ligação com o Brasil sai da vitrine');
+  expect(/robotsNoticia = indexacaoNoticia\.estado === 'INDEXABLE' && noticiaNoIndice\(artigo, camadaEditorial\)/.test(W), 'noindex da notícia não muda');
 });
 test('Leia também: pool só com OWNews indexável', () => {
   expect(W.includes('buddy_source=eq.ownews') && /noticiaNoIndice\(n, resolverCamadaEditorial\(n\)\)/.test(W));

@@ -4845,8 +4845,15 @@ function selecaoInternacional(titulo) {
   if (SEL_EMPRESA_BR.test(t) && SEL_ACAO.test(t)) return { publicar: true, motivo: 'empresa_no_brasil' };
   if (SEL_ATIVO_OG.test(t) && SEL_ACAO_OG.test(t) && !SEL_FORA_OG.test(t)) return { publicar: true, motivo: 'oleo_gas_offshore' };
   if ((SEL_ATIVO_OG.test(t) || SEL_ATIVO_OG2.test(t) || SEL_EMPRESA_OG.test(t) || SEL_EMPRESA_BR.test(t)) && (SEL_ACAO_OG.test(t) || SEL_ACAO_OG2.test(t)) && !SEL_FORA_OG.test(t)) return { publicar: true, motivo: 'oleo_gas_offshore' };
+  // 26/12/2026 (Oliver: "abra mais o filtro"): qualquer título internacional de petróleo e gás
+  // offshore (mesmo vocabulário da allow-list da imprensa em inglês) entra, mesmo sem verbo de
+  // contrato/ação. Continuam fora: eólica, cabos, GNL, hidrogênio, ondas, solar (SEL_FORA_OG) e
+  // aviso corporativo de resultado/assembleia/webcast. Segue classe C (fora do índice no portal)
+  // e passa pelo mesmo gate de IA, fidelidade e duplicidade de sempre.
+  if (noticiaRelevanteImprensaEn(t) && !SEL_FORA_OG.test(t) && !SEL_AVISO_CORPORATIVO.test(t)) return { publicar: true, motivo: 'oleo_gas_offshore_amplo' };
   return { publicar: false, motivo: 'internacional_rotina' };
 }
+const SEL_AVISO_CORPORATIVO = /\b(earnings|results|quarter(ly)?|q[1-4]|half[- ]year|annual (general )?meeting|agm|annual report|dividends?|webcast|conference call|share buy-?backs?|investor (day|presentation))\b/i;
 /* Classe editorial (interna, nunca exibida): A = fonte oficial/primária brasileira; B = imprensa
    brasileira ou internacional com ligação com o Brasil; C = internacional publicada (fica fora do
    índice no portal — noticiaNoIndice); D = não publicada. */
@@ -8544,9 +8551,17 @@ export class EditorialPoller {
     // especializada BR: Portos e Navios + MegaWhat, ver
     // executarAtualizacaoImprensaBR). A/B seguem garantidos a cada ~3h
     // pelos 2 crons fixos, independentemente desta rotação.
-    const turnoAnterior = (await this.state.storage.get("turno")) ?? 4;
-    const proximoTurno = (turnoAnterior + 1) % 5;
-    const grupo = turnoAnterior === 0 ? "A" : turnoAnterior === 1 ? "B" : turnoAnterior === 2 ? "C" : turnoAnterior === 3 ? "D" : "E";
+    // 26/12/2026 (Oliver: "notícias sempre novas o tempo todo"): a rotação
+    // de 5 turnos lia a imprensa (C = PetroNotícias/epbr/FUP/Sindipetro/
+    // Macaé/Agência Brasil, D = internacional) só a cada 5 h, enquanto os
+    // órgãos oficiais (A/B), que quase não publicam, já têm 2 crons fixos.
+    // Agora a varredura horária privilegia a imprensa: C e D a cada 3 h,
+    // E e A a cada 6 h; B segue só nos crons fixos. Mesmo orçamento de
+    // subrequests por execução — só muda QUAL grupo roda em cada hora.
+    const ROTACAO_EDITORIAL = ["C", "D", "E", "C", "D", "A"];
+    const turnoAnterior = Number((await this.state.storage.get("turno")) ?? 0) || 0;
+    const proximoTurno = (turnoAnterior + 1) % ROTACAO_EDITORIAL.length;
+    const grupo = ROTACAO_EDITORIAL[turnoAnterior % ROTACAO_EDITORIAL.length];
     await this.state.storage.put("turno", proximoTurno);
 
     const inicio = Date.now();

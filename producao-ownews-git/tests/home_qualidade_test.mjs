@@ -61,10 +61,10 @@ test('menu principal: EMBARQUE, VAGAS, DO CONVÉS, RADAR, NOTÍCIAS, CARREIRA (d
   expect(FRONT.includes('${NAV_PRINCIPAL_ITENS}') && FRONT.includes("NAV_PRINCIPAL_ITENS +\n    '<div class=\"nav-mais\" id=\"navMaisHub\">'"), 'Home e páginas internas usam o mesmo menu');
   expect(!FRONT.includes('class="shop-btn" href='), 'loja fora do topo');
 });
-test('/noticias: vitrine real com ATÉ 10, mesmo critério do índice, sem paginação', () => {
+test('/noticias: vitrine real com ATÉ 10, critério da vitrine (índice sem a exigência de Brasil, 26/12), sem paginação', () => {
   expect(FRONT.includes('const NOTICIAS_VITRINE_MAX = 10;') && FRONT.includes('if (out.length >= NOTICIAS_VITRINE_MAX) break;'), 'teto 10');
   const sel = FRONT.slice(FRONT.indexOf('function selecionarVitrineNoticias('), FRONT.indexOf('async function paginaNoticias('));
-  expect(sel.includes('noticiaNoIndice(n, resolverCamadaEditorial(n))') && sel.includes('ehMateriaThin(n, null)') && sel.includes('textoEmIngles(n.title)'), 'gate');
+  expect(sel.includes('noticiaNaVitrine(n, resolverCamadaEditorial(n))') && sel.includes('ehMateriaThin(n, null)') && sel.includes('textoEmIngles(n.title)'), 'gate');
   expect(!/pagina=|offset=|\?p=/.test(FRONT.slice(FRONT.indexOf('async function paginaNoticias('), FRONT.indexOf('function homeSsrMarkup('))), 'paginação');
   expect(FRONT.includes('if (url.pathname === "/noticias") {') && !FRONT.includes('Response.redirect("https://ownews.com.br/#ultimas", 301)'), 'rota');
 });
