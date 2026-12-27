@@ -13,7 +13,7 @@ export default {
   metaDescricao: 'Oliver Camacam reflete sobre a diferença entre certificados, treinamentos e experiência prática na formação de um profissional offshore.',
   categoria: 'Carreira',
   tags: ['Cursos offshore', 'Certificados offshore', 'Experiência profissional', 'Primeiro embarque', 'Qualificação offshore', 'Desenvolvimento profissional', 'Trabalho embarcado', 'Formação profissional offshore'],
-  publicadoEm: '2026-12-27T07:00:00-03:00',
+  publicadoEm: '2026-12-27T06:00:00-03:00',
   destaque: 'O certificado te habilita, mas o que te torna profissional é você estar ali diariamente na rotina.',
   pergunta: 'O que quase 18 anos de offshore ensinaram a você que nenhum curso, treinamento ou certificado seria capaz de ensinar?',
   stories: [
