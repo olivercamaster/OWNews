@@ -29,7 +29,24 @@ test('internacional: só entra com Brasil, trabalhador/acidente, grande evento o
   nao('DEME and Prysmian start cable installation for Dutch offshore grid connections');
   nao('MOL and Deutsche ReGas shake hands on FSRU for German LNG terminal');
   nao('SBM Offshore Half Year 2026 Earnings');
-  nao('Chevron keeps ADES’ 2007-built jack-up rig busy in Angolan waters for another year');
+  // 26/12/2026 (Oliver: "abra mais o filtro"): sonda internacional com mais um ano de trabalho passou a entrar.
+  sim('Chevron keeps ADES’ 2007-built jack-up rig busy in Angolan waters for another year', 'oleo_gas_offshore_amplo');
+});
+
+test('26/12 filtro aberto: internacional de petróleo e gás offshore entra; eólica, cabo, GNL e aviso corporativo continuam fora', () => {
+  const sim = (t) => assert.equal(W.selecaoInternacional(t).publicar, true, t);
+  const nao = (t) => assert.equal(W.selecaoInternacional(t).publicar, false, t);
+  sim('Oil prices edge higher as Middle East tensions persist');
+  sim('Equinor updates Johan Castberg production outlook');
+  sim('Semi-submersible rig heads to Norway after yard stay');
+  sim('Deepwater exploration well spuds offshore Namibia');
+  nao('SBM Offshore Half Year 2026 Earnings');
+  nao('Transocean to host fourth quarter results conference call');
+  nao('Equinor annual general meeting notice');
+  nao('Floating wind farm reaches financial close');
+  nao('LNG carrier order placed in Korea');
+  nao('Hydrogen pilot plant opens at former refinery site');
+  nao('ASL Acoustic Profiler Reveals Vertical Migration of Midge Larvae in Lake Malawi');
 });
 
 test('nacional: Petrobras + E&P/operação é pauta; Petrobras sozinha não', () => {
