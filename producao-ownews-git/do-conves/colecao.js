@@ -19,7 +19,8 @@ export const DC_CAPITULOS = {
   'em-2019-eu-quis-abandonar-o-offshore': 7,
   'quanto-custa-nao-estar-em-casa': 8, // 23/12/2026: número congelado na publicação
   'nenhuma-operacao-vale-uma-vida': 9, // 24/12/2026: número congelado na publicação
-  'o-certificado-te-habilita': 10 // 27/12/2026: número congelado na publicação
+  'o-certificado-te-habilita': 10, // 27/12/2026: número congelado na publicação
+  'quem-cuida-de-quem-lidera': 11 // 27/12/2026: número congelado na publicação
 };
 // Categoria temática (classificação editorial; o texto não muda). Sem categoria → "Do Convés".
 export const DC_CATEGORIAS = {
