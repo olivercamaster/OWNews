@@ -519,7 +519,7 @@ def _check_home_thin_filter():
     # Topo Fresco (2026-10-20): thin/duplicada nunca entra em vaga editorial —
     # o antigo fallback "se tudo for thin, usa a lista inteira" saiu (o topo
     # mostra menos em vez de promover matéria sem texto OWNews).
-    expect_in("const validas = noticias.filter((n) => !ehMateriaThin(n, null) && (n._noIndice !== false || urgenteHome(n)))", fn, "thin e fora do índice (salvo urgente) filtrados antes de tudo")
+    expect_in("const validas = noticias.filter((n) => !ehMateriaThin(n, null) && (n._noIndice !== false || n._naVitrine === true || urgenteHome(n)))", fn, "thin e fora da vitrine (salvo urgente) filtrados antes de tudo (vitrine aberta 26/12)")
     expect(fn.index("const validas") < fn.index("hero = melhorHome"), "filtro antes do hero")
     expect("semThin.length >= 3 ? semThin : noticias" not in fn, "fallback que promovia thin voltou")
 
@@ -754,7 +754,7 @@ def _check_home_enxuta():
 def _check_vitrine_noticias():
     w = worker()
     expect_in("const NOTICIAS_VITRINE_MAX = 10;", w, "teto 10")
-    expect_in("if (!noticiaNoIndice(n, resolverCamadaEditorial(n))) continue;", w, "mesmo critério do índice")
+    expect_in("if (!noticiaNaVitrine(n, resolverCamadaEditorial(n))) continue;", w, "critério da vitrine (índice sem a exigência de Brasil, 26/12)")
     expect_in('if (url.pathname === "/noticias") {', w, "rota /noticias")
     expect_in('"/", "/noticias", ', w, "/noticias no sitemap")
     expect_not_in('Response.redirect("https://ownews.com.br/#ultimas", 301)', w, "301 antigo")

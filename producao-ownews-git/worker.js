@@ -5551,6 +5551,16 @@ function noticiaNoIndice(artigo, camada) {
   return triagemEditorial({ titulo: artigo.title, corpo: camada && camada.corpo, buddy: camada && camada.buddy_summary, fonte: artigo.image_credit }).indexavel;
 }
 
+// 26/12/2026 (Oliver: "notícias sempre novas o tempo todo"): a VITRINE (Home e /noticias) usa a régua
+// do índice sem a exigência de ligação com o Brasil. Matéria internacional de offshore escrita pelo OWNews
+// aparece para o leitor; continua fora do sitemap e com noindex (noticiaNoIndice segue igual). Duplicata,
+// noindex editorial revisado à mão, matéria incompleta e fora de escopo continuam fora da vitrine.
+function noticiaNaVitrine(artigo, camada) {
+  if (!artigo || DUPLICATAS_CONFIRMADAS[artigo.id] || NOINDEX_EDITORIAL[artigo.id]) return false;
+  if (classificarIndexacaoNoticia(artigo, camada).estado !== 'INDEXABLE') return false;
+  return noticiaNoEscopo(artigo.title, [camada && camada.corpo, camada && camada.buddy_summary].join(' '));
+}
+
 /* Meta description sem cortar palavra: frase completa quando cabe; senão
    corta no último espaço e marca com reticências. */
 function descricaoMetaSegura(texto, max) {
@@ -5587,6 +5597,7 @@ async function obterNoticiasHomeServidor() {
   // Matéria com título em inglês nunca vai para a Home (barreira de idioma; a origem é o coletor).
   return Array.isArray(lista) ? lista.filter((n) => !textoEmIngles(n.title)).map((n) => Object.assign({}, n, {
     _noIndice: noticiaNoIndice(n, resolverCamadaEditorial(n)),
+    _naVitrine: noticiaNaVitrine(n, resolverCamadaEditorial(n)),
     title: n.title ? tituloCorrigido(n.id, decodificarEntidadesHTMLServidor(n.title)) : n.title,
     summary: n.summary ? decodificarEntidadesHTMLServidor(n.summary) : n.summary
   })) : [];
@@ -5649,7 +5660,9 @@ function selecionarHomeServidor(noticias, agoraMs) {
   // QF1 (21/12/2026): vaga de destaque só para notícia no índice (em 21/12 as 3 da Home eram noindex) ou
   // urgente (acidente, vazamento…). O resto segue publicado. Sem marca (_noIndice ausente) = no índice.
   const urgenteHome = (n) => PALAVRAS_BREAKING_SERVIDOR.some((p) => String(n.title || '').toLowerCase().includes(p));
-  const validas = noticias.filter((n) => !ehMateriaThin(n, null) && (n._noIndice !== false || urgenteHome(n)))
+  // 26/12/2026: vitrine aberta (noticiaNaVitrine) — internacional escrita pelo OWNews completa o bloco;
+  // a manchete continua preferindo o que está no índice (ver `vitrine` abaixo).
+  const validas = noticias.filter((n) => !ehMateriaThin(n, null) && (n._noIndice !== false || n._naVitrine === true || urgenteHome(n)))
     .sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
   const recentes = validas.filter((n) => { const h = horasHome(n, agoraMs); return Number.isFinite(h) && h >= -HOME_TOLERANCIA_FUTURO_H && h <= HOME_ULTIMAS_MAX_H; });
   const semana = validas.filter((n) => { const h = horasHome(n, agoraMs); return Number.isFinite(h) && h > HOME_ULTIMAS_MAX_H && h <= HOME_RESERVA_MAX_H; });
@@ -5783,7 +5796,7 @@ function selecionarVitrineNoticias(lista, agoraMs) {
     const t = Date.parse(n && n.published_at);
     if (!Number.isFinite(t) || t < limite || t > agoraMs + 15 * 60000) continue;
     if (textoEmIngles(n.title) || ehMateriaThin(n, null)) continue;
-    if (!noticiaNoIndice(n, resolverCamadaEditorial(n))) continue;
+    if (!noticiaNaVitrine(n, resolverCamadaEditorial(n))) continue;
     const chave = String(n.original_url || n.id).toLowerCase();
     if (vistas.has(chave)) continue;
     vistas.add(chave);
