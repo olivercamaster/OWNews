@@ -143,9 +143,11 @@ _worker_content = None
 
 
 def worker():
+    """Fonte do Worker: worker.js + dados/*.js (Fase A, 29/12/2026: dados puros em módulos)."""
     global _worker_content
     if _worker_content is None:
-        _worker_content = WORKER_JS.read_text(encoding="utf-8")
+        dados = sorted((ROOT / "dados").glob("*.js")) if (ROOT / "dados").is_dir() else []
+        _worker_content = "\n".join([WORKER_JS.read_text(encoding="utf-8")] + [p.read_text(encoding="utf-8") for p in dados])
     return _worker_content
 
 
