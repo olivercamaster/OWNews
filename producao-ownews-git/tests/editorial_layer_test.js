@@ -21,7 +21,11 @@ const fs = require("fs");
 const path = require("path");
 
 const WORKER = path.join(__dirname, "..", "worker.js");
-const src = fs.readFileSync(WORKER, "utf8");
+// Fase A (29/12/2026): os dados puros foram para dados/*.js; a fonte do Worker
+// é o worker.js mais esses módulos (mesmo conteúdo de antes, outro arquivo).
+const DADOS = path.join(__dirname, "..", "dados");
+const src = fs.readFileSync(WORKER, "utf8") + "\n" + fs.readdirSync(DADOS).filter((f) => f.endsWith(".js")).sort()
+  .map((f) => fs.readFileSync(path.join(DADOS, f), "utf8")).join("\n");
 
 function entre(ini, fim) {
   let a = src.indexOf(ini);

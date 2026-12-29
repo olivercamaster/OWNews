@@ -19,6 +19,20 @@ const tamanho = Buffer.byteLength(FRONT);
 test("worker.js com margem >= 12% abaixo de 2.000.000 bytes (" + tamanho + ")", () => {
   expect(tamanho <= 1760000, tamanho + " bytes");
 });
+// Fase A (29/12/2026): mover dados para dados/*.js não pode esconder crescimento.
+// A capacidade continua medida sobre worker.js + dados/, contra o MESMO limite.
+const DADOS = path.join(RAIZ, "dados");
+const tamDados = fs.existsSync(DADOS) ? fs.readdirSync(DADOS).filter((f) => f.endsWith(".js"))
+  .reduce((s, f) => s + fs.statSync(path.join(DADOS, f)).size, 0) : 0;
+test("capacidade: worker.js + dados/ (" + (tamanho + tamDados) + ") <= 1.760.000 bytes, o mesmo limite", () => {
+  expect(tamanho + tamDados <= 1760000, (tamanho + tamDados) + " bytes");
+});
+test("dados/ só tem dado puro: nenhum módulo importa outro arquivo", () => {
+  for (const f of fs.existsSync(DADOS) ? fs.readdirSync(DADOS).filter((x) => x.endsWith(".js")) : []) {
+    const t = fs.readFileSync(path.join(DADOS, f), "utf8");
+    expect(!/^\s*import\s/m.test(t) && !/\bfunction\b|=>/.test(t.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "")), f + " tem import ou função");
+  }
+});
 test("CSS das páginas internas é Static Asset com versão = sha256 do arquivo", () => {
   const css = fs.readFileSync(path.join(RAIZ, "public", "css", "paginas.css"), "utf8");
   const v = crypto.createHash("sha256").update(css).digest("hex").slice(0, 10);
