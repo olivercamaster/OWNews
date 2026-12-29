@@ -14,7 +14,7 @@ export default {
   publicadoEm: '2026-12-22T17:45:00-03:00',
   destaque: 'Quem pede não tem direito de errar. Quem é convidado tem a sua segunda chance.',
   realces: [1, 43],
-  links: [['/carreiras', 'Carreira Offshore'], ['/do-conves/sem-o-meu-time-eu-nao-sou-ninguem', 'Sem o meu time, eu não sou ninguém'], ['/do-conves', 'Todos os editoriais do Do Convés']],
+  links: [['/carreiras', 'Carreira Offshore'], ['/do-conves/sem-o-meu-time-eu-nao-sou-ninguem', 'Sem o meu time, eu não sou ninguém'], ['/do-conves/voce-foi-promovido-e-agora', 'Capítulo 12 — Você foi promovido. E agora?'], ['/do-conves', 'Todos os editoriais do Do Convés']],
   corpo: [
     "Eu costumo dizer uma coisa que pode parecer um pouco dura:",
     "Quem pede não tem direito de errar. Quem é convidado tem a sua segunda chance.",
