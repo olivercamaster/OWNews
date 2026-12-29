@@ -1,0 +1,19 @@
+<!-- Início da resposta (29/12/2026) do endereço antigo ?format=feed&type=rss: HTML, não RSS. -->
+<!doctype html>
+<!--[if lt IE 7]> <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="pt-BR"> <![endif]-->
+<!--[if IE 7]>    <html class="no-js lt-ie9 lt-ie8" lang="pt-BR"> <![endif]-->
+<!--[if IE 8]>    <html class="no-js lt-ie9" lang="pt-BR"> <![endif]-->
+<!--[if IE 9]>    <html class="no-js lt-ie10" lang="pt-BR"> <![endif]-->
+<!--[if gt IE 8]><!--> <html class="no-js" lang="pt-BR"> <!--<![endif]-->
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name='viewport' content='width=device-width, initial-scale=1, user-scalable=yes' />
+    <link rel="profile" href="https://gmpg.org/xfn/11" />
+    <link rel="pingback" href="https://www.portosenavios.com.br/xmlrpc.php" />
+    <title>Notícias &#8211; Portos e Navios</title>
+<meta name='robots' content='max-image-preview:large' />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SJSVLTL1TG"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SJSVLTL1TG');</script>
+<script>(function(){var m=/Mobile|Android|iPhone|iPod|BlackBerry|Opera Mini|IEMobile|webOS/i.test(navigator.userAgent);function f(){if(window.jnewsoption){window.jnewsoption.ismobile=m;}}f();document.addEventListener("DOMContentLoaded",f);})();</script>
+<meta content="website" property="og:type">
+<meta content="Entidades pedem a Lula sanção do projeto que prorroga isenção do AFRMM" property="og:title">
+<meta content="Portos e Navios" prop

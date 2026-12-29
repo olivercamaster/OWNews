@@ -19427,8 +19427,16 @@ async function ccColetarSistema(env) {
     if (fontesComErro.length > 0) {
       partes.push(`Erro: ${fontesComErro.map((f) => f.fonte).join(", ")}.`);
     }
+    // Monitor por fonte (29/12/2026): fonte parada (zero itens, indisponível,
+    // conteúdo que não é feed) há 24 h ou mais deixa o Editorial em Atenção;
+    // "sem publicar há 10 dias" é só aviso (fontes pequenas são lentas).
+    const alertasMonitor = saude.monitor_fontes && Array.isArray(saude.monitor_fontes.alertas) ? saude.monitor_fontes.alertas : [];
+    const fontesParadas = alertasMonitor.filter((a) => a.nivel !== "aviso");
+    const fontesSemPublicar = alertasMonitor.filter((a) => a.nivel === "aviso");
+    if (fontesParadas.length > 0) partes.push(`Fontes paradas: ${fontesParadas.map((a) => a.texto).join("; ")}.`);
+    if (fontesSemPublicar.length > 0) partes.push(`Aviso: ${fontesSemPublicar.map((a) => a.texto).join("; ")}.`);
     const temFalhasTrad = saude.traducao && saude.traducao.falhas_ultima_exec > 0;
-    const temErroFontes = fontesComErro.length > 0;
+    const temErroFontes = fontesComErro.length > 0 || fontesParadas.length > 0;
     const ok = saude.HOME_FRESHNESS === "OK" && !temFalhasTrad && !temErroFontes;
     return { ok, detalhe: partes.length ? partes.join(" ") : "Sem dados de pipeline disponíveis." };
   })() : { ok: false, detalhe: "Coletor não respondeu — sem dados de pipeline." };
