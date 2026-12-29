@@ -1551,7 +1551,7 @@ async function coletarANP(env) {
     .filter(item => noticiaRelevante(item.title))
     .slice(0, 5);
 
-  return processarNoticiasComDedupe(env, "ANP", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "ANP", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 function extrairLinksANP(html) {
@@ -1597,7 +1597,7 @@ async function coletarMME(env) {
     .filter(item => noticiaRelevante(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "MME", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "MME", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 function extrairLinksMME(html) {
@@ -1659,7 +1659,7 @@ async function coletarPPSA(env) {
     .filter((item) => item.title && item.url && noticiaRelevante(item.title))
     .slice(0, 5);
 
-  return processarNoticiasComDedupe(env, "PPSA", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "PPSA", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* ---------- EPE ---------- */
@@ -1674,7 +1674,7 @@ async function coletarEPE(env) {
     .filter((item) => noticiaRelevante(item.title))
     .slice(0, 5);
 
-  return processarNoticiasComDedupe(env, "EPE", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "EPE", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* Data da EPE (corrigido em 2026-09-27, auditoria do funil): a PÁGINA DA
@@ -1876,7 +1876,7 @@ async function coletarANTAQ(env) {
     .filter((item) => noticiaRelevante(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "ANTAQ", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "ANTAQ", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* 21/11/2026: a ANTAQ migrou para o novo gov.br (Volto/React) — a página de notícias virou um app sem links no
@@ -1924,7 +1924,7 @@ async function coletarPetroNoticias(env) {
     .filter((item) => noticiaRelevante(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "PetroNotícias", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "PetroNotícias", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* ---------- Transocean (RSS oficial, IR — drilling, fonte primária) ----------
@@ -1944,7 +1944,7 @@ async function coletarTransocean(env) {
     .filter((item) => noticiaRelevanteInternacionalEn(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "Transocean", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Transocean", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* ---------- SBM Offshore (RSS oficial, newsroom — FPSO, fonte primária) ----------
@@ -1964,7 +1964,7 @@ async function coletarSBMOffshore(env) {
     .filter((item) => noticiaRelevanteInternacionalEn(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "SBM Offshore", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "SBM Offshore", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* ---------- Agência Brasil / Economia (RSS oficial, EBC — cobertura
@@ -1990,7 +1990,7 @@ async function coletarAgenciaBrasilEconomia(env) {
     .filter((item) => noticiaRelevante(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "Agência Brasil", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Agência Brasil", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* ---------- Sindipetro NF / FUP (RSS oficial — sindical, fonte primária) ----------
@@ -2057,7 +2057,7 @@ async function coletarSindipetroNF(env) {
     .filter((item) => noticiaRelevanteSindicalPetroleiro(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "Sindipetro NF", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Sindipetro NF", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 const FUP_FEED_URL = "https://fup.org.br/feed/";
@@ -2071,7 +2071,7 @@ async function coletarFUP(env) {
     .filter((item) => noticiaRelevanteSindicalPetroleiro(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "FUP", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "FUP", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* ---------- Eixos (RSS oficial — imprensa especializada em energia, fonte
@@ -2096,7 +2096,7 @@ async function coletarEixos(env) {
     .filter((item) => noticiaRelevante(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "Eixos", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Eixos", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* ---------- Notícias Macaé (RSS oficial — imprensa local, fonte
@@ -2130,8 +2130,16 @@ const NOTICIAS_MACAE_FEED_URL = "https://www.noticiasmacae.com/feed";
    verificação: "Busca por novos poços é vital para conter declínio do
    pré-sal, diz Magda", "OceanPact assina acordo para expansão de base
    no Açu". Usa noticiaRelevante() padrão (feed também traz muita pauta
-   portuária/logística pura, que o filtro já separa). */
-const PORTOS_NAVIOS_FEED_URL = "https://www.portosenavios.com.br/noticias?format=feed&type=rss";
+   portuária/logística pura, que o filtro já separa).
+
+   29/12/2026: o site migrou de Joomla para WordPress (~12/12). O endereço
+   antigo (?format=feed&type=rss) passou a devolver a página HTML com
+   HTTP 200, e a coleta ficou 17 dias com 0 itens, sem erro. Novo endereço:
+   o feed de categoria "Notícias" que o próprio site anuncia no
+   <link rel="alternate" type="application/rss+xml">. robots.txt:
+   "User-agent: * / Allow: /", Content-Signal search=yes, ai-train=no,
+   use=reference (não treinamos modelo; cada matéria cita e linka a fonte). */
+const PORTOS_NAVIOS_FEED_URL = "https://www.portosenavios.com.br/noticias/indice-de-noticias-do-dia/feed";
 
 async function coletarPortosENavios(env) {
   validarAmbiente(env);
@@ -2142,7 +2150,7 @@ async function coletarPortosENavios(env) {
     .filter((item) => noticiaRelevante(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "Portos e Navios", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Portos e Navios", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* MegaWhat: imprensa de energia BR (UOL). Pauta majoritariamente
@@ -2164,7 +2172,7 @@ async function coletarMegaWhat(env) {
     .filter((item) => noticiaRelevante(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "MegaWhat", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "MegaWhat", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* Offshore Energy (offshore-energy.biz): imprensa internacional 100%
@@ -2185,7 +2193,7 @@ async function coletarOffshoreEnergy(env) {
     .filter((item) => noticiaRelevanteImprensaEn(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "Offshore Energy", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Offshore Energy", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* Marine Technology News: imprensa internacional de tecnologia marinha
@@ -2205,7 +2213,7 @@ async function coletarMarineTechnologyNews(env) {
     .filter((item) => noticiaRelevanteImprensaEn(item.title))
     .slice(0, 10);
 
-  return processarNoticiasComDedupe(env, "Marine Technology News", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Marine Technology News", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 /* OE Digital (Offshore Engineer) e World Oil (09/12/2026): imprensa internacional especializada com RSS aberto, para
@@ -2230,7 +2238,7 @@ async function coletarOEDigital(env) {
   validarAmbiente(env);
   const brutos = extrairItensRSSGenerico(await baixarPagina(OE_DIGITAL_FEED_URL), "OE Digital");
   const noticias = brutos.filter((item) => tituloOffshoreEn(item.title)).slice(0, 10);
-  return processarNoticiasComDedupe(env, "OE Digital", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "OE Digital", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 async function coletarWorldOil(env) {
   validarAmbiente(env);
@@ -2240,7 +2248,7 @@ async function coletarWorldOil(env) {
     return m ? Object.assign({}, item, { publishedAt: `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}T12:00:00Z` }) : item;
   });
   const noticias = brutos.filter((item) => tituloOffshoreEn(item.title)).slice(0, 10);
-  return processarNoticiasComDedupe(env, "World Oil", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "World Oil", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 async function coletarNoticiasMacae(_env) {
@@ -2296,6 +2304,10 @@ function extrairItensRSSGenerico(xml, nomeFonte) {
 
     adicionarUnico(encontrados, { title, url, source: nomeFonte, publishedAt });
   }
+  // Monitor de fontes (29/12/2026): resposta que nem parece feed (ex.: página
+  // HTML com 200 depois de migração do site) é erro de interpretação, não
+  // "fonte sem notícia". Propriedade do array; não muda o conteúdo.
+  encontrados.formatoFeed = /<rss[\s>]|<feed[\s>]|<rdf:RDF[\s>]/i.test(String(xml || '').slice(0, 4000)) ? 'feed' : 'nao_feed';
   return encontrados;
 }
 
@@ -2603,6 +2615,104 @@ async function registrarExecucaoEmKV(env, dados) {
     await env.SAUDE_KV.put("ultima_execucao", JSON.stringify(dados));
   } catch {
     // observabilidade nunca pode quebrar o coletor
+  }
+  await registrarMonitorFontes(env, dados);
+}
+
+/* ---------- Monitor por fonte (29/12/2026) ----------
+   Motivo: o Portos e Navios ficou 17 dias com 0 itens (site migrou e o feed
+   antigo passou a devolver HTML com 200) sem nenhum alerta, porque
+   "ultima_execucao" só guarda a rodada mais recente e "ok: true" com zero
+   itens parecia normal. Agora cada rodada atualiza, por fonte, o último
+   estado e desde quando ela falha. Uma chave de KV, 1 leitura e 1 escrita
+   por rodada; só estados e datas (nenhum dado pessoal).
+   Estados:
+     COLETANDO           leu itens e publicou algo nesta rodada
+     SEM_NOVAS           funcionando: leu itens, nada novo/relevante entrou
+     ZERO_BRUTOS         respondeu, mas a leitura não achou nenhum item
+     INDISPONIVEL        HTTP de erro, tempo esgotado ou falha de rede
+     ERRO_INTERPRETACAO  resposta não é feed ou erro ao interpretar
+   Vão para /saude → Command Center:
+     nivel "alerta": falha contínua (ZERO_BRUTOS/INDISPONIVEL/ERRO_INTERPRETACAO)
+       ≥ 24 h; deixa o Editorial em Atenção.
+     nivel "aviso": lendo itens, mas sem nenhuma publicação há ≥ 10 dias;
+       só informa (fontes pequenas como PPSA/MME passam semanas sem pauta). */
+const MONITOR_FONTES_CHAVE = "monitor_fontes";
+const MONITOR_FALHA_ALERTA_H = 24;
+const MONITOR_SEM_PUBLICAR_ALERTA_D = 10;
+const MONITOR_ROTULOS = {
+  COLETANDO: "coletando", SEM_NOVAS: "funcionando, sem notícia nova",
+  ZERO_BRUTOS: "zero itens na leitura", INDISPONIVEL: "indisponível",
+  ERRO_INTERPRETACAO: "erro ao interpretar o conteúdo"
+};
+
+function classificarResultadoFonte(r) {
+  if (!r || typeof r !== "object" || r.adiada_orcamento) return null;
+  if (r.ok === false) {
+    return /HTTP \d|falhou|timeout|timed out|abort|network|fetch/i.test(String(r.erro || "")) ? "INDISPONIVEL" : "ERRO_INTERPRETACAO";
+  }
+  if (r.formato_feed === "nao_feed") return "ERRO_INTERPRETACAO";
+  if (typeof r.brutos === "number" && r.brutos === 0) return "ZERO_BRUTOS";
+  return (r.inseridas || 0) > 0 ? "COLETANDO" : "SEM_NOVAS";
+}
+
+function atualizarMonitorFontes(anterior, resultados, agoraIso) {
+  const monitor = Object.assign({}, anterior && typeof anterior === "object" ? anterior : {});
+  for (const [id, r] of Object.entries(resultados || {})) {
+    const status = classificarResultadoFonte(r);
+    if (!status) continue;
+    const e = Object.assign({}, monitor[id] || {});
+    const falha = status === "ZERO_BRUTOS" || status === "INDISPONIVEL" || status === "ERRO_INTERPRETACAO";
+    e.status = status;
+    e.em = agoraIso;
+    if (!e.desde) e.desde = agoraIso;
+    if (falha) { if (!e.falha_desde) e.falha_desde = agoraIso; } else { e.ultimo_ok_em = agoraIso; delete e.falha_desde; }
+    if ((r.inseridas || 0) > 0) e.ultima_insercao_em = agoraIso;
+    if (typeof r.brutos === "number") e.brutos = r.brutos;
+    if (r.erro) e.erro = String(r.erro).slice(0, 120); else delete e.erro;
+    monitor[id] = e;
+  }
+  return monitor;
+}
+
+function alertasMonitorFontes(monitor, agoraMs) {
+  const alertas = [];
+  const nomeDe = (id) => ((FONTES_REGISTRY.find((f) => f.id === id) || {}).nome) || id;
+  const dur = (ms) => ms >= 48 * 3600000 ? Math.floor(ms / 86400000) + " dias" : Math.floor(ms / 3600000) + " h";
+  for (const [id, e] of Object.entries(monitor || {})) {
+    if (!e || !e.status) continue;
+    if (e.falha_desde) {
+      const ms = agoraMs - Date.parse(e.falha_desde);
+      if (ms >= MONITOR_FALHA_ALERTA_H * 3600000) alertas.push({ fonte: id, nome: nomeDe(id), nivel: "alerta", tipo: e.status, ha_horas: Math.floor(ms / 3600000), texto: nomeDe(id) + ": " + MONITOR_ROTULOS[e.status] + " há " + dur(ms) });
+      continue;
+    }
+    const base = e.ultima_insercao_em || e.desde;
+    const ms = base ? agoraMs - Date.parse(base) : 0;
+    if (ms >= MONITOR_SEM_PUBLICAR_ALERTA_D * 86400000) alertas.push({ fonte: id, nome: nomeDe(id), nivel: "aviso", tipo: "SEM_PUBLICAR", ha_horas: Math.floor(ms / 3600000), texto: nomeDe(id) + ": lendo itens, mas nada publicado há " + dur(ms) + (e.ultima_insercao_em ? "" : " (desde o início do monitor)") });
+  }
+  return alertas;
+}
+
+async function registrarMonitorFontes(env, dados) {
+  try {
+    if (!env.SAUDE_KV || !dados || !dados.resultados) return;
+    const anterior = JSON.parse((await env.SAUDE_KV.get(MONITOR_FONTES_CHAVE)) || "null");
+    const monitor = atualizarMonitorFontes(anterior, dados.resultados, dados.fim || new Date().toISOString());
+    await env.SAUDE_KV.put(MONITOR_FONTES_CHAVE, JSON.stringify(monitor));
+  } catch {
+    // monitor nunca pode quebrar o coletor
+  }
+}
+
+async function obterMonitorFontes(env) {
+  try {
+    if (!env.SAUDE_KV) return null;
+    const monitor = JSON.parse((await env.SAUDE_KV.get(MONITOR_FONTES_CHAVE)) || "null");
+    if (!monitor) return null;
+    const alertas = alertasMonitorFontes(monitor, Date.now());
+    return { fontes: monitor, alertas, regras: { falha_continua_h: MONITOR_FALHA_ALERTA_H, sem_publicar_dias: MONITOR_SEM_PUBLICAR_ALERTA_D } };
+  } catch {
+    return null;
   }
 }
 
@@ -2976,6 +3086,7 @@ async function avaliarSaudeEditorial(env) {
       sources_active_24h: [],
       automacao,
       fontes: classificarSaudeFontes(execucaoKV),
+      monitor_fontes: await obterMonitorFontes(env),
       telegram: telegramStatus,
       offvoos: offvoosStatus,
       mercado: mercadoStatus,
@@ -3055,6 +3166,7 @@ async function avaliarSaudeEditorial(env) {
     sources_active_24h: fontesAtivas24h,
     automacao,
     fontes: classificarSaudeFontes(execucaoKV),
+    monitor_fontes: await obterMonitorFontes(env),
     telegram: telegramStatus,
     offvoos: offvoosStatus,
     mercado: mercadoStatus,
@@ -5897,7 +6009,7 @@ async function coletarPetrobras(env) {
     .filter(item => !item.title.toLowerCase().startsWith("aviso de pauta"))
     .slice(0, 5);
 
-  return processarNoticiasComDedupe(env, "Petrobras", noticias, { brutos: brutos.length });
+  return processarNoticiasComDedupe(env, "Petrobras", noticias, { brutos: brutos.length, formato: brutos.formatoFeed });
 }
 
 function extrairLinksPetrobras(html) {
@@ -5982,6 +6094,7 @@ async function processarNoticias(env, fonte, noticias, contexto = {}) {
   const resultado = {
     ok: true,
     fonte,
+    ...(contexto.formato ? { formato_feed: contexto.formato } : {}),
     // "brutos" = tudo que o parser achou na página/API antes do filtro de
     // relevância; "encontradas" (nome histórico, mantido) = só o que passou
     // no filtro e chegou até aqui pra ser processado (ver seção F, 2026-09-17).
